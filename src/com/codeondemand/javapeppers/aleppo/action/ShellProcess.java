@@ -4,6 +4,7 @@ import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -187,7 +188,7 @@ public class ShellProcess extends RecordProcessor {
     private boolean capture_stderr = true;
 
     private final static int sleep_time = 10;
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ShellProcess");
+    private static final Logger logger = LogManager.getLogger(ShellProcess.class);
 
     public void done() {
         // TODO Auto-generated method stub

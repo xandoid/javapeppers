@@ -9,6 +9,7 @@ import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.aleppo.reader.FileSourceReader;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import javax.net.ssl.HttpsURLConnection;
 import java.io.*;
@@ -194,7 +195,7 @@ public class SOAPHTTPProcess extends RecordProcessor {
     // Class specific log4j logger
 
     // Class specific log4j logger
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DBTableCompare");
+    private static final Logger logger = LogManager.getLogger(SOAPHTTPProcess.class);
 
     @Override
     public void done() {

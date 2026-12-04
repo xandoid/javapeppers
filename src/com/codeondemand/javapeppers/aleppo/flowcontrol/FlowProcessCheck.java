@@ -9,6 +9,7 @@ import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import com.codeondemand.javapeppers.habanero.util.db.DbUtil;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.sql.*;
 import java.util.Properties;
@@ -29,21 +30,42 @@ public class FlowProcessCheck extends AleppoRunnable {
     @Override
     public void run() {
 
-        if (processData != null && (props = (Properties) processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY)) != null) {
-            c = buildDBConnection();
+        try {
+            if (processData != null
+                    && processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) instanceof Properties p) {
+                props = p;
+                c = buildDBConnection();
 
-            flow_id = Long.parseLong(processData.getField("FLOW_ID").getData().toString());
-            cfg_id = Integer.parseInt(processData.getField("CFG_ID").getData().toString());
-            result.setProcess_result(checkResults());
-        } else {
-            logger.error("No properties object available");
+                flow_id = Long.parseLong(processData.getField("FLOW_ID").getData().toString());
+                cfg_id = Integer.parseInt(processData.getField("CFG_ID").getData().toString());
+                result.setProcess_result(checkResults());
+            } else {
+                logger.error("No properties object available");
+            }
+        } finally {
+            closeConnection();
+            setChanged();
+            notifyObservers(result);
         }
-        setChanged();
-        notifyObservers(result);
+    }
+
+    private void closeConnection() {
+        if (c != null) {
+            try {
+                c.close();
+            } catch (SQLException e) {
+                logger.warn("Error closing database connection: {}", e.toString());
+            }
+            c = null;
+        }
     }
 
     private boolean checkResults() {
-        boolean retval = false;
+        if (c == null) {
+            logger.error("No database connection available");
+            return false;
+        }
+        boolean retval = true;
         int okcount = 0;
         int stepcount = 0;
         int oldstep = 0;
@@ -79,6 +101,7 @@ public class FlowProcessCheck extends AleppoRunnable {
             stmt.close();
         } catch (SQLException e) {
             logger.error(e.toString());
+            retval = false;
         }
 
         logger.debug("result check: steps=" + stepcount + "  okcount=" + okcount);
@@ -98,6 +121,7 @@ public class FlowProcessCheck extends AleppoRunnable {
                 pstmt.executeUpdate();
             } catch (SQLException e) {
                 logger.error(e.toString());
+                retval = false;
             }
 
             if (stepcount == okcount && addNewTrigger) {
@@ -108,10 +132,10 @@ public class FlowProcessCheck extends AleppoRunnable {
                     pstmt2.executeUpdate();
                 } catch (SQLException e) {
                     logger.error(e.toString());
+                    retval = false;
                 }
             }
         }
-        retval = true;
         return retval;
     }
 
@@ -121,7 +145,7 @@ public class FlowProcessCheck extends AleppoRunnable {
         String dburl = props.getProperty("db.url"); //$NON-NLS-1$
         String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
         String dbpwd = null;
-        if (props.getProperty("db.encrypted.pwd").equals("true")) {
+        if ("true".equals(props.getProperty("db.encrypted.pwd"))) {
             dbpwd = MiscUtil.decodeB64String(props.getProperty("db.pwd")); //$NON-NLS-1$
         } else {
             dbpwd = props.getProperty("db.pwd"); //$NON-NLS-1$
@@ -140,7 +164,7 @@ public class FlowProcessCheck extends AleppoRunnable {
     private long flow_id = 0L;
     private int cfg_id = 0;
     private boolean addNewTrigger = false;
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FlowProcessCheck");
+    private static final Logger logger = LogManager.getLogger(FlowProcessCheck.class);
     Properties props = null;
     protected FlowResult result = new FlowResult();
 }

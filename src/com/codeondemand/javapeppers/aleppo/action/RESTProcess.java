@@ -9,6 +9,7 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -120,7 +121,7 @@ public class RESTProcess extends RecordProcessor {
     protected String urlstring = null;
     protected URLConnection urlconn = null;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("RESTProcess");
+    private static final Logger logger = LogManager.getLogger(RESTProcess.class);
 
     @Override
     public void done() {

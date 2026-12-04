@@ -16,6 +16,19 @@ import java.util.*;
 
 public class MiscUtil {
 
+    /**
+     * Returns the value, or a mask if the key looks like it holds a credential
+     * (pwd, password, secret, token). Use when logging property values.
+     */
+    public static String maskIfSensitive(String key, String value) {
+        if (key == null || value == null) {
+            return value;
+        }
+        String k = key.toLowerCase(Locale.ROOT);
+        boolean sensitive = k.contains("pwd") || k.contains("password") || k.contains("secret") || k.contains("token");
+        return sensitive ? "********" : value;
+    }
+
     private static Base64 urlSafeCodec = new Base64(true);
     private static Base64 secondCodec = new Base64(false);
     private static Hex hexCodec = new Hex();

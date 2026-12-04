@@ -9,6 +9,7 @@ import com.codeondemand.javapeppers.habanero.util.misc.GetFileList;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import com.codeondemand.javapeppers.poblano.email.SMTPEmailAgent;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import javax.activation.DataHandler;
 import javax.activation.DataSource;
@@ -139,7 +140,7 @@ public class SendMail extends RecordProcessor {
     private Session session = null;
     private boolean initialized = false;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SendMail");
+    private static final Logger logger = LogManager.getLogger(SendMail.class);
 
     @Override
     public void done() {

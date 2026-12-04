@@ -4,7 +4,9 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
+import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Properties;
 
@@ -21,19 +23,20 @@ import java.util.Properties;
  */
 public class NullRunnable extends AleppoRunnable {
 
+    private static final Logger logger = LogManager.getLogger(NullRunnable.class);
+
     @Override
     public void run() {
-        Properties p = null;
-        if (processData != null && (p = (Properties) processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY)) != null) {
-            for (Object o : p.keySet()) {
-                String key = (String) o;
-                logger.debug(key + ":" + p.getProperty(key));
+        try {
+            if (processData != null
+                    && processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) instanceof Properties p) {
+                for (String key : p.stringPropertyNames()) {
+                    logger.debug("{}:{}", key, MiscUtil.maskIfSensitive(key, p.getProperty(key)));
+                }
             }
+        } finally {
+            setChanged();
+            notifyObservers(true);
         }
-        setChanged();
-        notifyObservers(true);
     }
-
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("NullRunnable");
-
 }

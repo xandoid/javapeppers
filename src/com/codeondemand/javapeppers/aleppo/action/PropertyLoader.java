@@ -5,6 +5,7 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Properties;
 
@@ -21,11 +22,9 @@ public class PropertyLoader extends RecordProcessor {
         if (props != null && input != null) {
             // If there is already a global set of properties, then add/update the properties with
             // the values read from this process node.
-            if (input.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) != null) {
-                Properties temp = (Properties) input.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY);
-                for (Object o : props.keySet()) {
-                    String key = (String) o;
-                    temp.put(key, props.get(key));
+            if (input.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) instanceof Properties temp) {
+                for (String key : props.stringPropertyNames()) {
+                    temp.setProperty(key, props.getProperty(key));
                 }
             } else {
                 input.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY, props.clone());
@@ -43,9 +42,8 @@ public class PropertyLoader extends RecordProcessor {
 
             // This just logs the properties that are being loaded.
             if (props != null) {
-                for (Object o : props.keySet()) {
-                    String key = (String) o;
-                    logger.debug("property " + key + " = " + props.getProperty(key));
+                for (String key : props.stringPropertyNames()) {
+                    logger.debug("property {} = {}", key, MiscUtil.maskIfSensitive(key, props.getProperty(key)));
                 }
                 retval = true;
             } else {
@@ -57,7 +55,7 @@ public class PropertyLoader extends RecordProcessor {
     }
 
     private Properties props = null;
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("PropertyLoader");
+    private static final Logger logger = LogManager.getLogger(PropertyLoader.class);
 
     @Override
     public void done() {

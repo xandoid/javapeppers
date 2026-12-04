@@ -2,6 +2,7 @@ package com.codeondemand.javapeppers.aleppo.action;
 
 import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.sql.SQLException;
 
@@ -72,5 +73,5 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
 
     }
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ExecuteDB2Procedure");
+    private static final Logger logger = LogManager.getLogger(ExecuteDB2Procedure.class);
 }
