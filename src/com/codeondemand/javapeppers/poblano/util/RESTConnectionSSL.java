@@ -2,7 +2,7 @@ package com.codeondemand.javapeppers.poblano.util;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
-import sun.net.www.protocol.https.HttpsURLConnectionImpl;
+import javax.net.ssl.HttpsURLConnection;
 
 import java.io.*;
 import java.net.URL;
@@ -58,10 +58,10 @@ public class RESTConnectionSSL {
     public String doRESTRequest() {
         String retval = null;
 
-        HttpsURLConnectionImpl urlconn = null;
+        HttpsURLConnection urlconn = null;
         BufferedReader in = null;
         try {
-            urlconn = (HttpsURLConnectionImpl) url.openConnection();
+            urlconn = (HttpsURLConnection) url.openConnection();
             if (urlconn != null) {
                 urlconn.setReadTimeout(30000);
             }
@@ -140,9 +140,9 @@ public class RESTConnectionSSL {
     public String doRESTRequestBig() {
         String retval = null;
         InputStream istream = null;
-        HttpsURLConnectionImpl urlconn = null;
+        HttpsURLConnection urlconn = null;
         try {
-            urlconn = (HttpsURLConnectionImpl) url.openConnection();
+            urlconn = (HttpsURLConnection) url.openConnection();
 
         } catch (Exception e) {
             // do nothing.

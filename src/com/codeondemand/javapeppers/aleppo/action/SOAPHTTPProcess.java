@@ -14,7 +14,6 @@ import javax.net.ssl.HttpsURLConnection;
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.security.Security;
 
 public class SOAPHTTPProcess extends RecordProcessor {
 
@@ -75,7 +74,6 @@ public class SOAPHTTPProcess extends RecordProcessor {
         }
         logger.debug("Using java home as: " + foo);
 
-        Security.addProvider(new com.sun.net.ssl.internal.ssl.Provider());
         // SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory
         // .getDefault();
 
