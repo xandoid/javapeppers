@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -28,9 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * ExcelReaderEventModel thread parses the file and hands each row to the
  * reader through a listener, then waits for read() to take it.
  * <p>
- * The reader can hang (see the missing-workbook test), so every test runs
- * with a timeout on a separate thread: a hang fails the test instead of
- * stalling the build.
+ * The reader has hung in the past (a missing workbook, and a race in the
+ * hand-over), so every test runs with a timeout on a separate thread: a hang
+ * fails the test instead of stalling the build.
  */
 @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class ExcelEventReaderTest {
@@ -179,9 +178,6 @@ class ExcelEventReaderTest {
         assertEquals(3, readAll(open(p, params)).size());
     }
 
-    @Disabled("Bug: a row whose last column is empty is never emitted. A row is only "
-            + "handed over when a cell in the last column is seen, so the next row's "
-            + "cells overwrite it and it is silently lost.")
     @Test
     void aRowWithAnEmptyLastCellIsNotDropped() throws IOException {
         Path wb = workbook("gap.xls", new Object[][]{{"a", "b", "c"}, {"g", "h", null}, {"i", "j", "k"}});
@@ -193,9 +189,6 @@ class ExcelEventReaderTest {
                 Map.of("A", "i", "B", "j", "C", "k")), readAll(reader));
     }
 
-    @Disabled("Bug: without col.list, readLine() reads cells until it finds a null and "
-            + "runs off the end of a full row (ArrayIndexOutOfBoundsException). With "
-            + "col.maxCol set wider than the data, no row is ever emitted at all.")
     @Test
     void withoutColListEveryCellOfAFullRowIsRead() throws IOException {
         ExcelEventReader reader = open(props(workbook("people.xls", PEOPLE)));
@@ -206,12 +199,52 @@ class ExcelEventReaderTest {
         assertEquals(List.of("alice", "30.0", "Boston"), List.copyOf(rows.get(1).values()));
     }
 
-    @Disabled("Bug: if the workbook can't be opened, the parsing thread dies with a "
-            + "NullPointerException without signalling the end, and read() spins forever.")
     @Test
     void aMissingWorkbookEndsTheReadInsteadOfHanging() {
         ExcelEventReader reader = open(props(dir.resolve("missing.xls"), "col.list", "0:A"));
 
         assertNull(reader.read());
+    }
+
+    @Test
+    void aLastRowWithAnEmptyLastCellIsStillRead() throws IOException {
+        Path wb = workbook("tail.xls", new Object[][]{{"a", "b", "c"}, {"d", "e", null}});
+        ExcelEventReader reader = open(props(wb, "col.list", "0:A|1:B|2:C"));
+
+        assertEquals(List.of(
+                Map.of("A", "a", "B", "b", "C", "c"),
+                Map.of("A", "d", "B", "e", "C", "")), readAll(reader));
+    }
+
+    @Test
+    void readingTheFirstSheetStopsAtItsEnd() throws IOException {
+        Path wb = workbook("two.xls", PEOPLE, new Object[][]{{"x", "y", "z"}});
+        ExcelEventReader reader = open(props(wb, "col.list", "0:NAME"));
+
+        assertEquals(List.of("name", "alice", "bob"), readAll(reader).stream().map(r -> r.get("NAME")).toList());
+    }
+
+    @Test
+    void readsEveryRowOfALargerSheet() throws IOException {
+        // Excel stores rows in blocks of 32, so this crosses several blocks.
+        Object[][] rows = new Object[100][];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = new Object[]{"r" + i, i};
+        }
+        ExcelEventReader reader = open(props(workbook("big.xls", rows), "col.list", "0:ID|1:N"));
+
+        List<Map<String, Object>> got = readAll(reader);
+        assertEquals(100, got.size());
+        assertEquals(Map.of("ID", "r99", "N", "99.0"), got.get(99));
+    }
+
+    @Test
+    void withoutColListEmptyCellsReadAsEmptyStringsAcrossTheSheetWidth() throws IOException {
+        ExcelEventReader reader = open(props(workbook("people.xls", PEOPLE), "col.maxCol", "4"));
+
+        List<Map<String, Object>> rows = readAll(reader);
+
+        assertEquals(3, rows.size());
+        assertEquals(List.of("bob", "41.0", "Denver", ""), List.copyOf(rows.get(2).values()));
     }
 }
