@@ -71,7 +71,11 @@ public class RESTProcess extends RecordProcessor {
     protected URL createURL(RecordCapsule input) {
         URL retval = null;
         if (urlstring != null) {
-            String temp = input.replaceTokens(urlstring);
+            // Encode each substituted field value so characters such as
+            // & = ? # { } " | in record data can't break or alter the URL.
+            // URLEncoder turns spaces into "+", matching the old behavior.
+            String temp = input.replaceTokens(urlstring,
+                    v -> java.net.URLEncoder.encode(v, java.nio.charset.StandardCharsets.UTF_8));
             temp = temp.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
             try {
                 retval = new URI(temp).toURL();
