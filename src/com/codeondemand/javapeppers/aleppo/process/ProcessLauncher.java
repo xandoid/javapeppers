@@ -27,7 +27,9 @@ import java.util.Observer;
 public class ProcessLauncher implements Observer {
 
     public boolean process(ArrayList<RecordConnector> c) {
-        success = false;
+        // update() may set this to false from a connector thread while we
+        // wait; the joins below make that write visible here.
+        success = c != null;
         System.err.println(new GregorianCalendar().getTime());
         // Allocate space for enough threads to run
         // all of the connectors.
@@ -55,7 +57,6 @@ public class ProcessLauncher implements Observer {
                         threads[i].join();
                     }
                 }
-                success = true;
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 success = false;

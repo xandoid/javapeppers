@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.aleppo.process;
 import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import com.codeondemand.javapeppers.aleppo.testsupport.CapturingWriter;
 import com.codeondemand.javapeppers.aleppo.testsupport.ListSource;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -47,10 +46,6 @@ class ProcessLauncherTest {
         assertFalse(new ProcessLauncher().process(null));
     }
 
-    @Disabled("Bug: a connector that misses minrows is never reported. RecordConnector.run() "
-            + "notifies the delivered count (never negative) instead of moveAll()'s -1, and "
-            + "ProcessLauncher.process() sets success = true after the joins, overwriting "
-            + "anything update() set.")
     @Test
     void reportsFailureWhenAConnectorMissesMinRows() {
         RecordConnector conn = connector(3, CapturingWriter.destination());
@@ -58,5 +53,26 @@ class ProcessLauncherTest {
         ArrayList<RecordConnector> connectors = new ArrayList<>(List.of(conn));
 
         assertFalse(new ProcessLauncher().process(connectors));
+    }
+
+    @Test
+    void oneFailingConnectorFailsTheWholeRunButTheOthersStillComplete() {
+        var ok = CapturingWriter.destination();
+        RecordConnector failing = connector(3, CapturingWriter.destination());
+        failing.setMinRows(10);
+        ArrayList<RecordConnector> connectors = new ArrayList<>(List.of(connector(5, ok), failing));
+
+        assertFalse(new ProcessLauncher().process(connectors));
+        assertEquals(5, ok.writer().records().size());
+    }
+
+    @Test
+    void aLauncherCanSucceedAfterAnEarlierFailedRun() {
+        ProcessLauncher launcher = new ProcessLauncher();
+        RecordConnector failing = connector(3, CapturingWriter.destination());
+        failing.setMinRows(10);
+        launcher.process(new ArrayList<>(List.of(failing)));
+
+        assertTrue(launcher.process(new ArrayList<>(List.of(connector(3, CapturingWriter.destination())))));
     }
 }

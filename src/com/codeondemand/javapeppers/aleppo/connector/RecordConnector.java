@@ -397,10 +397,11 @@ public class RecordConnector extends FlowNode implements Runnable {
     public void run() {
 
         logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.4")); //$NON-NLS-1$
-        moveAll();
-        //close();
+        // Observers (ProcessLauncher, MQTTProcessLauncher) treat a negative
+        // count as failure, so pass on moveAll()'s -1 when minrows wasn't met.
+        long result = moveAll();
         setChanged();
-        notifyObservers(delivered);
+        notifyObservers(result < 0L ? -1L : delivered);
     }
 
     private long maxrows = Long.MAX_VALUE;

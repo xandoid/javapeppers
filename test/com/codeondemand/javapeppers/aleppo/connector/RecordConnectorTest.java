@@ -180,6 +180,19 @@ class RecordConnectorTest {
     }
 
     @Test
+    void runNotifiesMinusOneWhenMinRowsIsNotMet() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), CapturingWriter.destination().destination());
+        conn.setMinRows(10);
+        RecordingObserver observer = new RecordingObserver();
+        conn.addObserver(observer);
+
+        conn.run();
+
+        assertEquals(List.of(-1L), observer.notifications().stream().map(Notification::arg).toList());
+    }
+
+    @Test
     void finishingClosesTheSourceAndDestinationsAndCallsDoneOnProcessors() {
         ListSource source = numbered(2);
         var out = CapturingWriter.destination();

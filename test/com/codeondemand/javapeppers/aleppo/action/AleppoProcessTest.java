@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.flowcontrol.FlowResult;
 import com.codeondemand.javapeppers.aleppo.testsupport.ScriptedRunnable;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.TreeMap;
@@ -77,9 +76,6 @@ class AleppoProcessTest {
         assertEquals(2, field(process.processRecord(record("N", 2)), "N"));
     }
 
-    @Disabled("Bug: the result is sticky. A runnable that throws never notifies, so "
-            + "process_result keeps the previous record's value and a failed run is "
-            + "treated as a success.")
     @Test
     void aRunnableThatThrowsAfterASuccessStillDropsTheRecord() {
         ScriptedRunnable.script(true, ScriptedRunnable.THROW);
