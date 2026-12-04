@@ -11,8 +11,14 @@ import org.apache.logging.log4j.LogManager;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.text.SimpleDateFormat;
+import java.util.EnumSet;
 import java.util.GregorianCalendar;
+import java.util.Set;
 import java.util.StringTokenizer;
 
 /**
@@ -126,6 +132,57 @@ public class FileRecordWriter extends DestinationWriter {
     }
 
     /**
+     * Applies the "chmod" parameter to the output file. Numeric modes (644, 0755)
+     * and rwx strings (rw-r--r--) are applied directly; anything else, such as
+     * symbolic (u+x) or setuid/sticky (4755) modes, is passed to the chmod
+     * command as a separate argument, without a shell. Failures are logged but
+     * do not fail initialization.
+     */
+    private void applyPermissions(Path path, String mode) {
+        try {
+            Set<PosixFilePermission> perms = null;
+            if (mode.matches("0?[0-7]{3}")) {
+                perms = fromOctal(Integer.parseInt(mode, 8));
+            } else if (mode.matches("[r-][w-][x-][r-][w-][x-][r-][w-][x-]")) {
+                perms = PosixFilePermissions.fromString(mode);
+            }
+
+            if (perms != null) {
+                Files.setPosixFilePermissions(path, perms);
+            } else {
+                Process p = new ProcessBuilder("chmod", mode, path.toString())
+                        .redirectErrorStream(true).start();
+                String output = new String(p.getInputStream().readAllBytes()).trim();
+                int rc = p.waitFor();
+                if (rc != 0) {
+                    logger.error("chmod {} {} failed (exit {}): {}", mode, path, rc, output);
+                }
+            }
+        } catch (UnsupportedOperationException e) {
+            logger.warn("chmod ignored: file system does not support POSIX permissions for {}", path);
+        } catch (IOException e) {
+            logger.error("chmod {} {} failed: {}", mode, path, e.toString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            logger.error("chmod {} {} interrupted", mode, path);
+        }
+    }
+
+    private static Set<PosixFilePermission> fromOctal(int mode) {
+        PosixFilePermission[] bits = {
+                PosixFilePermission.OTHERS_EXECUTE, PosixFilePermission.OTHERS_WRITE, PosixFilePermission.OTHERS_READ,
+                PosixFilePermission.GROUP_EXECUTE, PosixFilePermission.GROUP_WRITE, PosixFilePermission.GROUP_READ,
+                PosixFilePermission.OWNER_EXECUTE, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_READ};
+        Set<PosixFilePermission> perms = EnumSet.noneOf(PosixFilePermission.class);
+        for (int i = 0; i < bits.length; i++) {
+            if ((mode & (1 << i)) != 0) {
+                perms.add(bits[i]);
+            }
+        }
+        return perms;
+    }
+
+    /**
      * Allows initialization with a previously opened File.
      *
      * @param file An open file which allows reading.
@@ -151,7 +208,7 @@ public class FileRecordWriter extends DestinationWriter {
                     wrtr = new BufferedWriter(new FileWriter(file, append));
                     currentFile = file.getAbsolutePath();
                     if (pmap.containsKey("chmod")) {
-                        Runtime.getRuntime().exec("chmod " + pmap.get("chmod") + " " + currentFile);
+                        applyPermissions(file.toPath(), pmap.get("chmod").toString().trim());
                     }
 
                     logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile //$NON-NLS-1$
