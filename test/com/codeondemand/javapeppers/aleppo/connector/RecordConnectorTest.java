@@ -123,6 +123,30 @@ class RecordConnectorTest {
     }
 
     @Test
+    void minRowsCountsRecordsReadNotMoveAttempts() {
+        RecordConnector exactlyEnough = new RecordConnector();
+        exactlyEnough.initialize(numbered(3), CapturingWriter.destination().destination());
+        exactlyEnough.setMinRows(3);
+
+        RecordConnector oneShort = new RecordConnector();
+        oneShort.initialize(numbered(3), CapturingWriter.destination().destination());
+        oneShort.setMinRows(4);
+
+        assertEquals(4L, exactlyEnough.moveAll());
+        assertEquals(-1L, oneShort.moveAll());
+    }
+
+    @Test
+    void recordsDroppedByAProcessorStillCountTowardMinRows() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), CapturingWriter.destination().destination());
+        conn.addProcess(new FnProcessor(r -> null));
+        conn.setMinRows(3);
+
+        assertEquals(4L, conn.moveAll());
+    }
+
+    @Test
     void duplicateModeSendsEveryRecordToEveryDestination() {
         var first = CapturingWriter.destination();
         var second = CapturingWriter.destination();
