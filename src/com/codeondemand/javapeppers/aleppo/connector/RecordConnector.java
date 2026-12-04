@@ -36,6 +36,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         boolean retval = true;
 
         moved = 0L;
+        read = 0L;
         if (src != null) {
             retval = src.closeSource() && retval;
         }
@@ -162,6 +163,7 @@ public class RecordConnector extends FlowNode implements Runnable {
             // If there is a record, then process it and push it to
             // the destination
             if (recin != null) {
+                read++;
                 // Add global properties specified for the connector.
                 if (props != null) {
                     addGlobalProperties(recin);
@@ -260,7 +262,9 @@ public class RecordConnector extends FlowNode implements Runnable {
             retval = moved;
 
         }
-        if (retval < minrows) {
+        // minrows counts records actually read from the source, not move
+        // attempts (moved includes the final read that finds no record).
+        if (read < minrows) {
             retval = -1L;
         }
 
@@ -412,6 +416,7 @@ public class RecordConnector extends FlowNode implements Runnable {
     private Vector<RecordDestination> dst = new Vector<>();
     // private RecordFilter filt = null;
     private long moved = 0L;
+    private long read = 0L;
     private long delivered = 0L;
     private boolean doHeader = false;
     Vector<RecordProcessor> processors = new Vector<>();
