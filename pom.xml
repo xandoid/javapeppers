@@ -128,7 +128,7 @@
             <version>4.13.2</version>
         </dependency>
 
-        <!-- Tests (src/test/java) -->
+        <!-- Tests (test/) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -140,18 +140,15 @@
     <build>
         <!-- Non-standard layout: sources live directly under src/ -->
         <sourceDirectory>src</sourceDirectory>
-        <!-- Tests live under src/test/java, which is inside the main source root,
-             so the main compile and resources exclude test/** (relative to src/). -->
-        <testSourceDirectory>src/test/java</testSourceDirectory>
+        <!-- Tests live in a top-level test/ directory, kept outside src/ so no
+             source root is nested inside another (IntelliJ mis-handles that). -->
+        <testSourceDirectory>test</testSourceDirectory>
         <resources>
             <resource>
                 <directory>src</directory>
                 <includes>
                     <include>**/*.properties</include>
                 </includes>
-                <excludes>
-                    <exclude>test/**</exclude>
-                </excludes>
             </resource>
         </resources>
 
@@ -160,16 +157,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <configuration>
-                            <excludes>
-                                <exclude>test/**</exclude>
-                            </excludes>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
