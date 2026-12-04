@@ -292,12 +292,21 @@ public class RecordCapsule extends DataCapsule {
      * @return A String with the tokens substituted with the DataCapsule values.
      */
     public String replaceTokens(String input) {
+        return replaceTokens(input, java.util.function.UnaryOperator.identity());
+    }
+
+    /**
+     * Like {@link #replaceTokens(String)}, but passes each field value through
+     * {@code encoder} before substituting it, e.g. to URL-encode values placed
+     * into a URL template without touching the template itself.
+     */
+    public String replaceTokens(String input, java.util.function.UnaryOperator<String> encoder) {
         String retval = input;
         for (int i = 0; i < this.getFieldCount(); i++) {
             if (!this.getField(i).isNull) {
                 String token = "%" + this.getField(i).getName().trim() + "%";
                 if (retval.contains(token)) {
-                    retval = retval.replace(token, this.getField(i).getData().toString());
+                    retval = retval.replace(token, encoder.apply(this.getField(i).getData().toString()));
                 }
             }
         }
