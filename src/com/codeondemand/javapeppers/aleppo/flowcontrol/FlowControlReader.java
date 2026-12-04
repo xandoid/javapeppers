@@ -10,6 +10,7 @@ import com.codeondemand.javapeppers.aleppo.reader.SourceReader;
 import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -179,6 +180,6 @@ public class FlowControlReader extends SourceReader {
 
     Statement pstmt = null;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FlowControlReader");
+    private static final Logger logger = LogManager.getLogger(FlowControlReader.class);
     // Properties props = null;
 }

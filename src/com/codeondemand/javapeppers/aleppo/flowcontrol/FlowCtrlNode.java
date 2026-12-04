@@ -6,6 +6,7 @@ package com.codeondemand.javapeppers.aleppo.flowcontrol;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.action.AleppoProcess;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Observable;
 
@@ -25,6 +26,6 @@ public class FlowCtrlNode extends AleppoProcess {
         }
     }
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FlowCtrlNode");
+    private static final Logger logger = LogManager.getLogger(FlowCtrlNode.class);
 
 }
