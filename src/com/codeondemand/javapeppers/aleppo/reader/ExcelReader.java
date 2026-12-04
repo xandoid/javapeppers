@@ -11,7 +11,7 @@ import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.CellValue;
 import org.apache.poi.ss.usermodel.FormulaEvaluator;
 
@@ -64,14 +64,14 @@ public class ExcelReader extends SourceReader implements FilenameFilter {
                             HSSFCell c = row.getCell(i);
                             String value = "";
                             if (c != null) {
-                                if (c.getCellType() == Cell.CELL_TYPE_FORMULA) {
+                                if (c.getCellType() == CellType.FORMULA) {
                                     data = evaluator.evaluate(c);
                                     if (data != null) {
-                                        if (data.getCellType() == Cell.CELL_TYPE_STRING) {
+                                        if (data.getCellType() == CellType.STRING) {
                                             value = data.getStringValue();
                                         }
-                                        if (data.getCellType() == Cell.CELL_TYPE_NUMERIC) {
-                                            value = new Double(data.getNumberValue()).toString();
+                                        if (data.getCellType() == CellType.NUMERIC) {
+                                            value = Double.toString(data.getNumberValue());
                                         }
                                     }
                                 } else {
