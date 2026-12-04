@@ -46,6 +46,10 @@ public class AleppoProcess extends RecordProcessor implements Observer {
             process.setParameters(pmap);
             process.setProcessData(input);
 
+            // Clear the previous record's outcome. A runnable that throws
+            // never notifies, and must not inherit an earlier success.
+            process_result = false;
+
             Thread procThread = new Thread(process);
 
             procThread.start();
