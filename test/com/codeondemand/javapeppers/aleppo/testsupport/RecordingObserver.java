@@ -1,31 +1,51 @@
 package com.codeondemand.javapeppers.aleppo.testsupport;
 
+import com.codeondemand.javapeppers.aleppo.common.FlowEventListener;
+import com.codeondemand.javapeppers.aleppo.common.FlowNode;
+import com.codeondemand.javapeppers.aleppo.connector.ConnectorListener;
+import com.codeondemand.javapeppers.aleppo.connector.MultiplexConnector;
+import com.codeondemand.javapeppers.aleppo.connector.MultiplexListener;
+import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
+
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Observable;
-import java.util.Observer;
 
 /**
- * Records every notification it receives.
- * <p>
- * This is the only place the aleppo tests touch java.util.Observer. When the
- * Observer/Observable migration lands, adapt this class to the new listener
- * interface and the tests' assertions should not need to change.
+ * Records every event it receives, from any of the aleppo listener interfaces
+ * the tests need: connectors finishing, multiplexers finishing, and flow
+ * events published by nodes.
  */
-@SuppressWarnings("deprecation")
-public class RecordingObserver implements Observer {
+public class RecordingObserver implements ConnectorListener, MultiplexListener, FlowEventListener {
 
-    /** One notification: who sent it and what it carried. */
+    /** One event: who sent it and what it carried. */
     public record Notification(Object source, Object arg) {
+    }
+
+    /** What a RecordConnector reports when it finishes. */
+    public record ConnectorFinished(long delivered, boolean minRowsMet) {
     }
 
     private final List<Notification> received = new ArrayList<>();
 
-    @Override
-    public synchronized void update(Observable source, Object arg) {
+    private synchronized void record(Object source, Object arg) {
         received.add(new Notification(source, arg));
         notifyAll();
+    }
+
+    @Override
+    public void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
+        record(connector, new ConnectorFinished(delivered, minRowsMet));
+    }
+
+    @Override
+    public void allConnectorsFinished(MultiplexConnector multiplexer) {
+        record(multiplexer, null);
+    }
+
+    @Override
+    public void flowEvent(FlowNode source, Object event) {
+        record(source, event);
     }
 
     public synchronized List<Notification> notifications() {

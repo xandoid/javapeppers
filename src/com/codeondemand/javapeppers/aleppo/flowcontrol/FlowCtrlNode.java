@@ -5,10 +5,9 @@ package com.codeondemand.javapeppers.aleppo.flowcontrol;
 
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.action.AleppoProcess;
+import com.codeondemand.javapeppers.aleppo.action.AleppoRunnable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import java.util.Observable;
 
 /**
  * This class extends AleppoProcess and expects that the AleppoRunnable
@@ -19,10 +18,12 @@ import java.util.Observable;
  */
 public class FlowCtrlNode extends AleppoProcess {
 
-    public void update(Observable o, Object data) {
-        logger.debug(AleppoMessages.getString("FlowCtrlNode.0") + o.getClass().getCanonicalName()); //$NON-NLS-1$
-        if (data instanceof FlowResult) {
-            super.update(o, ((FlowResult) data).getProcess_result());
+    /** Only FlowResult outcomes count; a plain success/failure is ignored. */
+    @Override
+    public void runnableFinished(AleppoRunnable runnable, boolean success, FlowResult flowResult) {
+        logger.debug(AleppoMessages.getString("FlowCtrlNode.0") + runnable.getClass().getCanonicalName()); //$NON-NLS-1$
+        if (flowResult != null) {
+            super.runnableFinished(runnable, success, flowResult);
         }
     }
 

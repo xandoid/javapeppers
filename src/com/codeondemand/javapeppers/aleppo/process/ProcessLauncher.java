@@ -3,13 +3,12 @@
  */
 package com.codeondemand.javapeppers.aleppo.process;
 
+import com.codeondemand.javapeppers.aleppo.connector.ConnectorListener;
 import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import org.apache.logging.log4j.LogManager;
 
 import java.util.ArrayList;
 import java.util.GregorianCalendar;
-import java.util.Observable;
-import java.util.Observer;
 
 /**
  * ProcessLauncher is the the process control hub for Aleppo dataflow processes,
@@ -24,10 +23,10 @@ import java.util.Observer;
  *
  * @author gfa
  */
-public class ProcessLauncher implements Observer {
+public class ProcessLauncher implements ConnectorListener {
 
     public boolean process(ArrayList<RecordConnector> c) {
-        // update() may set this to false from a connector thread while we
+        // connectorFinished() may set this to false from a connector thread while we
         // wait; the joins below make that write visible here.
         success = c != null;
         System.err.println(new GregorianCalendar().getTime());
@@ -38,7 +37,7 @@ public class ProcessLauncher implements Observer {
             Thread[] threads = new Thread[c.size()];
             for (int i = 0; i < c.size(); i++) {
                 RecordConnector r = c.get(i);
-                r.addObserver(this);
+                r.addConnectorListener(this);
                 Thread t = new Thread(r);
                 threads[i] = t;
                 logger.debug("Starting thread for connector: " + t);
@@ -80,15 +79,11 @@ public class ProcessLauncher implements Observer {
         }
     }
 
-    public void update(Observable o, Object arg) {
-        if (o instanceof RecordConnector && arg instanceof Long) {
-            // If the return value is negative, that indicates that
-            // less than the minimum required records were moved.
-            if ((Long) arg < 0L) {
-                success = false;
-            }
-            logger.debug("Connector reports delivering " + arg + " record.");
+    public void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
+        if (!minRowsMet) {
+            success = false;
         }
+        logger.debug("Connector reports delivering " + delivered + " record(s); minrows met: " + minRowsMet);
     }
 
     private boolean success = true;

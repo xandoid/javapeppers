@@ -1,18 +1,16 @@
 package com.codeondemand.javapeppers.aleppo.observer;
 
-import java.util.Observable;
-import java.util.Observer;
+import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 
-public class SimpleConsoleOutput extends NullObserver implements Observer {
+public class SimpleConsoleOutput extends NullObserver {
 
 
     @Override
-    public void update(Observable arg0, Object arg1) {
-        // TODO Auto-generated method stub
-        if (arg1 != null) {
-            System.out.println(arg0.getClass().getSimpleName() + " : " + arg1.toString());
+    public void flowEvent(FlowNode source, Object event) {
+        if (event != null) {
+            System.out.println(source.getClass().getSimpleName() + " : " + event.toString());
         } else {
-            System.out.println(arg0.getClass().getSimpleName() + ": null argument received.");
+            System.out.println(source.getClass().getSimpleName() + ": null argument received.");
         }
 
     }

@@ -13,7 +13,7 @@ import java.util.Properties;
 /**
  * This class provides a place holder that can be used as a null
  * processing step in a dataflow.  It always sends a notification
- * of success -- notifyObserver(true) -- before it exits the
+ * of success -- reportOutcome(true) -- before it exits the
  * run method.
  * <p>
  * It logs the properties it is passed to the debug stream of
@@ -35,8 +35,7 @@ public class NullRunnable extends AleppoRunnable {
                 }
             }
         } finally {
-            setChanged();
-            notifyObservers(true);
+            reportOutcome(true);
         }
     }
 }

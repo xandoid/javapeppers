@@ -1,12 +1,11 @@
 package com.codeondemand.javapeppers.habanero.util.process;
 
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 import org.apache.logging.log4j.LogManager;
 
-import java.util.Observable;
-import java.util.Observer;
 import java.util.Properties;
 
-public abstract class Process extends Observable implements Observer, Runnable {
+public abstract class Process implements Runnable {
 
     // ***********************************************************************
     // Constructors
@@ -36,16 +35,24 @@ public abstract class Process extends Observable implements Observer, Runnable {
         return true;
     }
     // ***********************************************************************
-    // Implementation for Observer interface
+    // Completion listeners
     // ***********************************************************************
 
-/*	*/
-    /**
-     * This update will occur when an underlying objects have changed.
-     *//*
-    public synchronized void update(Observable o, Object arg) {
+    /** Adds a listener to be told when this process finishes. */
+    public void addProcessListener(ProcessListener listener) {
+        listeners.add(listener);
+    }
 
-	}*/
+    public void removeProcessListener(ProcessListener listener) {
+        listeners.remove(listener);
+    }
+
+    /** Subclasses call this when they finish, with a process-specific result. */
+    protected void fireProcessFinished(Object result) {
+        listeners.fire(l -> l.processFinished(this, result));
+    }
+
+    private final ListenerList<ProcessListener> listeners = new ListenerList<>();
 
 
 /*	public void run() {

@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.process;
 
+import com.codeondemand.javapeppers.aleppo.connector.ConnectorListener;
 import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import com.codeondemand.javapeppers.poblano.mqtt.base.MqttSubscriber;
@@ -10,8 +11,6 @@ import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.*;
 
 import java.util.ArrayList;
-import java.util.Observable;
-import java.util.Observer;
 import java.util.Properties;
 
 /**
@@ -27,7 +26,7 @@ import java.util.Properties;
  *
  * @author gfa
  */
-public class MQTTProcessLauncher extends MqttSubscriber implements Observer, MqttCallback {
+public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorListener, MqttCallback {
 
     public boolean process(ArrayList<RecordConnector> c) {
 
@@ -36,7 +35,7 @@ public class MQTTProcessLauncher extends MqttSubscriber implements Observer, Mqt
         Thread[] threads = new Thread[c.size()];
         for (int i = 0; i < c.size(); i++) {
             RecordConnector r = c.get(i);
-            r.addObserver(this);
+            r.addConnectorListener(this);
             Thread t = new Thread(r);
             threads[i] = t;
             logger.debug("Starting thread for connector: " + t);
@@ -101,15 +100,11 @@ public class MQTTProcessLauncher extends MqttSubscriber implements Observer, Mqt
         bar = p;
     }
 
-    public void update(Observable o, Object arg) {
-        if (o instanceof RecordConnector && arg instanceof Long) {
-            // If the return value is negative, that indicates that
-            // less than the minimum required records were moved.
-            if ((Long) arg < 0L) {
-                success = false;
-            }
-            logger.debug("Connector reports delivering " + arg + " record.");
+    public void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
+        if (!minRowsMet) {
+            success = false;
         }
+        logger.debug("Connector reports delivering " + delivered + " record(s); minrows met: " + minRowsMet);
     }
 
     private boolean success = true;

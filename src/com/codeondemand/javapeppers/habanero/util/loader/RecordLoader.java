@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.habanero.util.loader;
 import com.codeondemand.javapeppers.habanero.util.process.Process;
 
 import java.util.LinkedList;
-import java.util.Observable;
 import java.util.Properties;
 
 public class RecordLoader extends Process {
@@ -22,15 +21,8 @@ public class RecordLoader extends Process {
     }
 
     //***********************************************************************
-    // Implementation for Observer interface
+    // Implementation for Runnable interface
     //***********************************************************************
-
-    /**
-     * This update will occur when an underlying objects have changed.
-     */
-    public synchronized void update(Observable o, Object arg) {
-        // TO-DO: what is this?
-    }
 
     public void run() {
         // TODO Auto-generated method stub

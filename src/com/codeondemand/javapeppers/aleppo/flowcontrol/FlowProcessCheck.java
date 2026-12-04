@@ -44,8 +44,7 @@ public class FlowProcessCheck extends AleppoRunnable {
             }
         } finally {
             closeConnection();
-            setChanged();
-            notifyObservers(result);
+            reportOutcome(result);
         }
     }
 

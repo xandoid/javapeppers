@@ -35,8 +35,7 @@ public class ErrorRunnable extends AleppoRunnable {
         String foo = null;
         @SuppressWarnings({"null", "unused"}) int bar = foo.length();
 
-        setChanged();
-        notifyObservers(result_value);
+        reportOutcome(result_value);
     }
 
     private static final Logger logger = LogManager.getLogger(ErrorRunnable.class);

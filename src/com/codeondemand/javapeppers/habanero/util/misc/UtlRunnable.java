@@ -3,14 +3,13 @@
 // --------------------------------------------------------------------------
 package com.codeondemand.javapeppers.habanero.util.misc;
 
-import java.util.Observable;
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 
 
 /**
- * This is a simple wrapper class which allows a Runnable object to act as
- * an Observable, allowing other Objects to act as Observers and be notified
- * when it is done.  Note that this class does not provide any of the logic
- * related to notification, which needs to be handled by other objects.
+ * This is a simple wrapper class which allows a Runnable object to notify
+ * listeners, for example when it is done.  Note that this class does not
+ * decide when to notify; subclasses call {@link #fireEvent()}.
  * <p>
  * It is not intended that this Object provide any useful functionality.
  * You should subclass it to provide useful behavior.
@@ -19,7 +18,13 @@ import java.util.Observable;
  * @version 1.0
  */
 
-public class UtlRunnable extends Observable implements Runnable {
+public class UtlRunnable implements Runnable {
+
+    /** Told when the runnable signals an event (see {@link UtlRunnable#fireEvent()}). */
+    @FunctionalInterface
+    public interface Listener {
+        void runnableEvent(UtlRunnable source);
+    }
 
     //***********************************************************************
     // Constructors
@@ -45,8 +50,21 @@ public class UtlRunnable extends Observable implements Runnable {
     protected Thread myThread = null;
 
     //***********************************************************************
-    // Implementation for Observer interface
+    // Listeners
     //***********************************************************************
+    public void addListener(Listener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(Listener listener) {
+        listeners.remove(listener);
+    }
+
+    protected void fireEvent() {
+        listeners.fire(l -> l.runnableEvent(this));
+    }
+
+    private final ListenerList<Listener> listeners = new ListenerList<>();
 
     //***********************************************************************
     // Private data and methods

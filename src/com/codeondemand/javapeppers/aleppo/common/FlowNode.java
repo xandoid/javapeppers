@@ -11,9 +11,9 @@ package com.codeondemand.javapeppers.aleppo.common;
  * 03Dec2015 gfa			Added a getParameter convenience method.
  */
 
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 import org.apache.logging.log4j.LogManager;
 
-import java.util.Observable;
 import java.util.Properties;
 import java.util.TreeMap;
 
@@ -29,11 +29,14 @@ import java.util.TreeMap;
  * It also stores a RecordCapsule object containing information such as
  * properties and dynamic data that is passing through the dataflow channel.
  *
+ * A node can publish events (such as monitoring statistics) to the
+ * FlowEventListeners added to it; see {@link #fireFlowEvent(Object)}.
+ *
  * @author gfa
  *
  *
  */
-public abstract class FlowNode extends Observable {
+public abstract class FlowNode {
 
     /**
      * Provides a mechanism to easily bring in key/value table (in a TreeMap
@@ -94,6 +97,22 @@ public abstract class FlowNode extends Observable {
         }
         return retval;
     }
+
+    /** Adds a listener for the events this node publishes. */
+    public void addFlowEventListener(FlowEventListener listener) {
+        flowEventListeners.add(listener);
+    }
+
+    public void removeFlowEventListener(FlowEventListener listener) {
+        flowEventListeners.remove(listener);
+    }
+
+    /** Publishes an event to every FlowEventListener added to this node. */
+    protected void fireFlowEvent(Object event) {
+        flowEventListeners.fire(l -> l.flowEvent(this, event));
+    }
+
+    private final ListenerList<FlowEventListener> flowEventListeners = new ListenerList<>();
 
     /**
      * Properties to be set by the RecordConnector for use by the Reader to

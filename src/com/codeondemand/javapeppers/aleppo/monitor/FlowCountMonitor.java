@@ -88,8 +88,7 @@ public class FlowCountMonitor extends MonitorProcess {
                 bldr.add("interval_per_sec", intervalPerSec.longValue());
                 bldr.add("count", cnt);
                 String foo = bldr.build().toString();
-                this.setChanged();
-                this.notifyObservers(foo);
+                fireFlowEvent(foo);
             }
 
         }

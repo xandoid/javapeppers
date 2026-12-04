@@ -6,7 +6,7 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
-import java.util.Observable;
+import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 
 /**
  * This class writes to an MQTT compliant broker. The broker infomation needs to
@@ -44,7 +44,7 @@ public class MqttOutput extends NullObserver {
         }
     }
 
-    public void update(Observable f, Object data) {
+    public void flowEvent(FlowNode source, Object data) {
         if (!initialized) {
             initialized = doInitialization();
         }

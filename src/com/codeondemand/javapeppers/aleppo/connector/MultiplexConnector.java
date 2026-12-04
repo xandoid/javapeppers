@@ -4,13 +4,21 @@ import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.aleppo.destination.RecordDestination;
 import com.codeondemand.javapeppers.aleppo.source.RecordSource;
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 import org.apache.logging.log4j.LogManager;
 
-import java.util.Observable;
-import java.util.Observer;
 import java.util.Vector;
 
-public class MultiplexConnector extends Observable implements Observer {
+public class MultiplexConnector implements ConnectorListener {
+
+    /** Adds a listener to be told once every connector has finished. */
+    public void addListener(MultiplexListener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(MultiplexListener listener) {
+        listeners.remove(listener);
+    }
 
     public boolean initialize(RecordSource[] srcs, RecordDestination[] dsts, RecordProcessor[] filts) {
 
@@ -64,7 +72,7 @@ public class MultiplexConnector extends Observable implements Observer {
         connectors.add(retval);
         retval.setMode(mode);
         retval.setDoHeader(doHeader);
-        retval.addObserver(this);
+        retval.addConnectorListener(this);
         incrementActiveSrcCount();
         return retval;
     }
@@ -100,19 +108,17 @@ public class MultiplexConnector extends Observable implements Observer {
         return retval;
     }
 
-    public synchronized void update(Observable o, Object arg) {
+    public synchronized void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
 
-        logger.debug(AleppoMessages.getString("MultiplexConnector.1") + o.toString() + AleppoMessages.getString("MultiplexConnector.2") //$NON-NLS-1$ //$NON-NLS-2$
-                + arg.toString());
-        if (o instanceof RecordConnector) {
-            decrementActiveSrcCount();
-            if (activesrccount < 1 && initialized) {
-                setChanged();
-                notifyObservers();
-            }
+        logger.debug(AleppoMessages.getString("MultiplexConnector.1") + connector + AleppoMessages.getString("MultiplexConnector.2") //$NON-NLS-1$ //$NON-NLS-2$
+                + delivered);
+        decrementActiveSrcCount();
+        if (activesrccount < 1 && initialized) {
+            listeners.fire(l -> l.allConnectorsFinished(this));
         }
     }
 
+    private final ListenerList<MultiplexListener> listeners = new ListenerList<>();
     private boolean initialized = false;
     private int mode = RecordConnector.CONNECT_MODE_DUPLICATE;
     private int activesrccount = 0;

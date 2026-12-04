@@ -14,7 +14,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.util.*;
 
-public class ExcelEventReader extends SourceReader implements FilenameFilter, Observer {
+public class ExcelEventReader extends SourceReader implements FilenameFilter, ExcelReaderEventModel.Listener {
 
     @Override
     public boolean close() {
@@ -153,7 +153,7 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ob
             rdr.setLastColumn(maxCol);
             rdr.initializeModel(workbook, worksheet_number);
             Thread foo = new Thread(rdr);
-            rdr.addObserver(this);
+            rdr.addListener(this);
             foo.start();
 
         } else {
@@ -219,18 +219,18 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ob
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ExcelEventReader");
 
-    public void update(Observable arg0, Object arg1) {
+    public void rowAvailable(ExcelReaderEventModel model) {
         synchronized (lock) {
             currentRow++;
-            if (arg1 instanceof Boolean) {
-                Boolean temp = (Boolean) arg1;
-                if (temp) {
-                    ready = true;
-                } else {
-                    ready = true;
-                    finished = true;
-                }
-            }
+            ready = true;
+        }
+    }
+
+    public void readingFinished(ExcelReaderEventModel model) {
+        synchronized (lock) {
+            currentRow++;
+            ready = true;
+            finished = true;
         }
     }
 

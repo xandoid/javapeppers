@@ -3,11 +3,9 @@ package com.codeondemand.javapeppers.habanero.util.process;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
-import java.util.Observable;
-import java.util.Observer;
 import java.util.Properties;
 
-public abstract class ProcessLauncher extends Observable implements Observer {
+public abstract class ProcessLauncher implements ProcessListener {
 
     /**
      * This method should initializes the process launcher by locating and
@@ -101,7 +99,7 @@ public abstract class ProcessLauncher extends Observable implements Observer {
     private void setObserver(Process process) {
         if (process != null) {
             logger.debug("Adding observer to " + process.toString());
-            process.addObserver(this);
+            process.addProcessListener(this);
         } else {
             logger.error("Not observable process has been created.");
         }
@@ -130,14 +128,14 @@ public abstract class ProcessLauncher extends Observable implements Observer {
     }
 
     // ***********************************************************************
-    // Implementation for Observer interface
+    // Implementation for ProcessListener interface
     // ***********************************************************************
 
     /**
-     * This update will occur when an object being monitored has changed. In
+     * Called when the monitored process finishes. In
      * this case, we are just outputting total processing time.
      */
-    public synchronized void update(Observable o, Object arg) {
+    public synchronized void processFinished(Process finished, Object result) {
 
         StringBuilder sbuff = new StringBuilder("Total process time:");
         long endTime = new java.util.Date().getTime();

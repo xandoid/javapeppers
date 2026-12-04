@@ -12,8 +12,6 @@ import com.codeondemand.javapeppers.aleppo.flowcontrol.FlowResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.Observable;
-import java.util.Observer;
 
 /**
  * An AleppoProcess extends the functionality of a RecordProcessor to allow the
@@ -27,7 +25,7 @@ import java.util.Observer;
  *
  * @author gfa
  */
-public class AleppoProcess extends RecordProcessor implements Observer {
+public class AleppoProcess extends RecordProcessor implements RunnableListener {
 
     public RecordCapsule processRecord(RecordCapsule input) {
         RecordCapsule retval = null;
@@ -98,7 +96,7 @@ public class AleppoProcess extends RecordProcessor implements Observer {
                 Object temp = Class.forName(runnable_name).getDeclaredConstructor().newInstance();
                 if (temp instanceof AleppoRunnable) {
                     process = (AleppoRunnable) temp;
-                    process.addObserver(this);
+                    process.addRunnableListener(this);
                     logger.debug(AleppoMessages.getString("AleppoProcess.7")  //$NON-NLS-1$
                             + process.getClass().toString());
                     retval = true;
@@ -118,32 +116,15 @@ public class AleppoProcess extends RecordProcessor implements Observer {
     /**
      * Records the outcome of the AleppoRunnable executed by this AleppoProcess.
      *
-     * @param o   The Observable Object which sent the message
-     * @param arg The notification information
+     * @param runnable   The runnable that finished
+     * @param success    Whether it succeeded
+     * @param flowResult The detailed result for flow-control steps, or null
      */
-    public void update(Observable o, Object arg) {
-
-        if (arg instanceof Boolean) {
-            process_result = (Boolean) arg;
-        } else if (arg instanceof FlowResult) {
-            process_result = ((FlowResult) arg).getProcess_result();
-            logger.debug(AleppoMessages.getString("AleppoProcess.9") + o.getClass().toString() + //$NON-NLS-1$
-                    AleppoMessages.getString("AleppoProcess.10") + arg.toString()); //$NON-NLS-1$
-        }
-
-        String message = AleppoMessages.getString("AleppoProcess.11"); //$NON-NLS-1$
-        // I don't think the Observable could ever be null, but just in case.
-        if (o != null) {
-            message = message + o.getClass().toString() + AleppoMessages.getString("AleppoProcess.12"); //$NON-NLS-1$
-        }
-
-        if (arg != null) {
-            message = message + arg.toString();
-        } else {
-            message = message + AleppoMessages.getString("AleppoProcess.13"); //$NON-NLS-1$
-        }
-
-        logger.debug(message);
+    public void runnableFinished(AleppoRunnable runnable, boolean success, FlowResult flowResult) {
+        process_result = success;
+        Object detail = flowResult != null ? flowResult : success;
+        logger.debug(AleppoMessages.getString("AleppoProcess.11") //$NON-NLS-1$
+                + runnable.getClass() + AleppoMessages.getString("AleppoProcess.12") + detail); //$NON-NLS-1$
     }
 
     private boolean initialized = false;

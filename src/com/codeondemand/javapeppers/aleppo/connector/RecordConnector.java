@@ -9,6 +9,7 @@ import com.codeondemand.javapeppers.aleppo.destination.RecordDestination;
 import com.codeondemand.javapeppers.aleppo.filter.RecordFilter;
 import com.codeondemand.javapeppers.aleppo.source.AbstractRecordSource;
 import com.codeondemand.javapeppers.aleppo.source.RecordSource;
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
@@ -282,11 +283,13 @@ public class RecordConnector extends FlowNode implements Runnable {
         return true;
     }
 
-    public boolean addObserver(Object f) {
-        if (f != null) {
-            observers.add(f);
-        }
-        return true;
+    /** Adds a listener to be told when this connector finishes (see {@link #run()}). */
+    public void addConnectorListener(ConnectorListener listener) {
+        connectorListeners.add(listener);
+    }
+
+    public void removeConnectorListener(ConnectorListener listener) {
+        connectorListeners.remove(listener);
     }
 
     public boolean addProcess(RecordProcessor f) {
@@ -401,11 +404,9 @@ public class RecordConnector extends FlowNode implements Runnable {
     public void run() {
 
         logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.4")); //$NON-NLS-1$
-        // Observers (ProcessLauncher, MQTTProcessLauncher) treat a negative
-        // count as failure, so pass on moveAll()'s -1 when minrows wasn't met.
-        long result = moveAll();
-        setChanged();
-        notifyObservers(result < 0L ? -1L : delivered);
+        // moveAll() returns -1 when fewer than minrows records were read.
+        boolean minRowsMet = moveAll() >= 0L;
+        connectorListeners.fire(l -> l.connectorFinished(this, delivered, minRowsMet));
     }
 
     private long maxrows = Long.MAX_VALUE;
@@ -420,7 +421,7 @@ public class RecordConnector extends FlowNode implements Runnable {
     private long delivered = 0L;
     private boolean doHeader = false;
     Vector<RecordProcessor> processors = new Vector<>();
-    Vector<Object> observers = new Vector<>();
+    private final ListenerList<ConnectorListener> connectorListeners = new ListenerList<>();
     private int split_index = 0;
 
     private int mode = CONNECT_MODE_DUPLICATE;
