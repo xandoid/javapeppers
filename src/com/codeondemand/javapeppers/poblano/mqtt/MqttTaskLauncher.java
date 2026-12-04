@@ -203,7 +203,7 @@ public class MqttTaskLauncher {
      */
     public void startTask(MqttTaskInfo info) {
         try {
-            Object foo = Class.forName(info.getClassname()).newInstance();
+            Object foo = Class.forName(info.getClassname()).getDeclaredConstructor().newInstance();
             if (MqttTaskNode.class.isInstance(foo)) {
 
                 logger.debug("instantiating:" + foo + "\n");

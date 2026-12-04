@@ -14,6 +14,8 @@ import org.apache.logging.log4j.Logger;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 
@@ -72,8 +74,8 @@ public class RESTProcess extends RecordProcessor {
             String temp = input.replaceTokens(urlstring);
             temp = temp.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
             try {
-                retval = new URL(temp);
-            } catch (IOException e) {
+                retval = new URI(temp).toURL();
+            } catch (IOException | URISyntaxException | IllegalArgumentException e) {
                 logger.error(e.toString());
             }
         }

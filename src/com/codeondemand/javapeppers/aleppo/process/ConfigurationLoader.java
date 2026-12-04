@@ -263,12 +263,12 @@ public class ConfigurationLoader {
         if (name != null && name.length() > 0) {
             logger.debug(AleppoMessages.getString("ConfigurationLoader.8") + name); //$NON-NLS-1$
             try {
-                Object temp = Class.forName(name).newInstance();
+                Object temp = Class.forName(name).getDeclaredConstructor().newInstance();
                 if (temp != null && temp instanceof SourceConcentrator) {
                     retval = (SourceConcentrator) temp;
                     retval.setSource(src);
                 }
-            } catch (InstantiationException | ClassNotFoundException | IllegalAccessException e) {
+            } catch (ReflectiveOperationException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
             }
@@ -282,7 +282,7 @@ public class ConfigurationLoader {
         if (name != null && name.length() > 0) {
             logger.debug(AleppoMessages.getString("ConfigurationLoader.9") + name); //$NON-NLS-1$
             try {
-                Object temp = Class.forName(name).newInstance();
+                Object temp = Class.forName(name).getDeclaredConstructor().newInstance();
                 if (temp != null && temp instanceof AggregateSource) {
                     retval = (AggregateSource) temp;
                     logger.debug(AleppoMessages.getString("ConfigurationLoader.10") //$NON-NLS-1$
@@ -294,7 +294,7 @@ public class ConfigurationLoader {
                         }
                     }
                 }
-            } catch (InstantiationException | ClassNotFoundException | IllegalAccessException e) {
+            } catch (ReflectiveOperationException e) {
                 logger.error(e.toString());
             }
         }
@@ -310,7 +310,7 @@ public class ConfigurationLoader {
         if (name != null) {
             Object temp = null;
             try {
-                temp = Class.forName(name).newInstance();
+                temp = Class.forName(name).getDeclaredConstructor().newInstance();
                 if (temp instanceof RecordSource) {
                     retval = (RecordSource) temp;
 
@@ -329,7 +329,7 @@ public class ConfigurationLoader {
                 } else {
                     logger.error(AleppoMessages.getString("ConfigurationLoader.13")); //$NON-NLS-1$
                 }
-            } catch (InstantiationException | ClassNotFoundException | IllegalAccessException e) {
+            } catch (ReflectiveOperationException e) {
                 logger.error(e.toString());
             }
         }
@@ -694,8 +694,8 @@ public class ConfigurationLoader {
         logger.debug(AleppoMessages.getString("ConfigurationLoader.53") + name); //$NON-NLS-1$
         Object retval = null;
         try {
-            retval = Class.forName(name).newInstance();
-        } catch (InstantiationException | ClassNotFoundException | IllegalAccessException e) {
+            retval = Class.forName(name).getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
             logger.error(e.toString());
         }
         return retval;

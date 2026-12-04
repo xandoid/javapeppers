@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *
  * @deprecated Use the com.codeondemand.javapeppers.aleppo framework
  */
+@Deprecated
 public class XMLListProcessor extends UtlRunnable {
 
     //***********************************************************************
