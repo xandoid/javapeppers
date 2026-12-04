@@ -56,7 +56,6 @@ public class RESTProcess extends RecordProcessor {
         if (pmap.containsKey("password")) {
             password = (String) pmap.get("password");
         }
-        url = createURL(input);
         return retval;
     }
 
@@ -88,6 +87,12 @@ public class RESTProcess extends RecordProcessor {
 
     protected String doRESTRequest(RecordCapsule input) {
         String retval = null;
+        // Build the URL from this record so %field% tokens get its values.
+        url = createURL(input);
+        if (url == null) {
+            logger.error(AleppoMessages.getString("RESTProcess.4")); //$NON-NLS-1$
+            return null;
+        }
         try {
             urlconn = url.openConnection();
             String basicauth = "Basic " + new String(Base64.encodeBase64(new String(username + ":" + password).getBytes()));
