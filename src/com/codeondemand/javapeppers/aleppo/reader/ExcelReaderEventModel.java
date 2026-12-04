@@ -236,8 +236,8 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
     private Object[] retRow = null;
     private int currentColumn = 0;
     private int lastColumn = -1;
-    private Boolean continue_flg = true;
-    private Boolean finished = false;
+    private volatile boolean continue_flg = true;
+    private volatile boolean finished = false;
     private boolean data_record = false;
     private final Object finish_lock = new Object();
     private final Object continue_lock = new Object();

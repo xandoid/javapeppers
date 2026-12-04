@@ -209,13 +209,13 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ex
     private ArrayList<Integer> colList = null;
     private ArrayList<String> colNames = null;
     private String wbpattern = null;
-    private Boolean ready = false;
+    private volatile boolean ready = false;
     private final Object lock = new Object();
     private final Object lock2 = new Object();
 
     @SuppressWarnings("unused")
     private Integer oldRow = -1;
-    private Boolean finished = false;
+    private volatile boolean finished = false;
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ExcelEventReader");
 
@@ -229,8 +229,11 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ex
     public void readingFinished(ExcelReaderEventModel model) {
         synchronized (lock) {
             currentRow++;
-            ready = true;
+            // Set finished before ready: read() wakes as soon as it sees
+            // ready, and must then see finished, or it re-reads the last
+            // row and waits forever for one that never comes.
             finished = true;
+            ready = true;
         }
     }
 
