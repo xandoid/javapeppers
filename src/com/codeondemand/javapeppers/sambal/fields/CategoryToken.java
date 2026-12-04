@@ -29,7 +29,7 @@ public class CategoryToken extends TokenField {
                 try {
                     // String token =
                     foo.nextToken();
-                    int value = new Integer(foo.nextToken());
+                    int value = Integer.valueOf(foo.nextToken());
                     totalcount += value;
                 } catch (NumberFormatException nfe) {
                     nfe.printStackTrace();
@@ -50,7 +50,7 @@ public class CategoryToken extends TokenField {
             if (foo.countTokens() == 2) {
                 try {
                     String token = foo.nextToken();
-                    int value = new Integer(foo.nextToken());
+                    int value = Integer.valueOf(foo.nextToken());
                     value = (int) (value * factor);
                     for (int j = 0; j < value; j++) {
                         tlist[index++] = token;

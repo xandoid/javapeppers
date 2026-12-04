@@ -18,7 +18,7 @@ import java.util.Hashtable;
 public abstract class MqttTaskNode extends MqttSubscriber implements MqttCallback {
 
     public MqttTaskNode() {
-        this.name = new String(new Integer(this.hashCode()).toString());
+        this.name = new String(Integer.valueOf(this.hashCode()).toString());
     }
 
     public MqttTaskNode(String name) {

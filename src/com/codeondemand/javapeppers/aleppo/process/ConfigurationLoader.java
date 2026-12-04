@@ -26,7 +26,7 @@ import org.w3c.dom.*;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
+import com.codeondemand.javapeppers.habanero.util.xml.SafeXmlParsers;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -41,7 +41,7 @@ public class ConfigurationLoader {
             logger.error(AleppoMessages.getString(AleppoMessages.getString("ConfigurationLoader.11"))); //$NON-NLS-1$
         } else {
             try {
-                DocumentBuilder dbldr = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+                DocumentBuilder dbldr = SafeXmlParsers.newDocumentBuilder();
                 Document doc = dbldr.parse(new ByteArrayInputStream(configString.getBytes()));
                 NodeList flowlist = doc.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_DATAFLOW_TAG);
 
@@ -55,7 +55,7 @@ public class ConfigurationLoader {
                         Element c = (Element) connlist.item(i);
                         Attr a = c.getAttributeNode("instances");
                         if (a != null) {
-                            int instances = new Integer(a.getValue());
+                            int instances = Integer.valueOf(a.getValue());
                             for (int j = 0; j < instances; j++) {
                                 instance_num = j;
                                 retval.add(createConnector(c));
@@ -553,7 +553,7 @@ public class ConfigurationLoader {
         dst.initialize(wrtr, bldr);
         String maxrec = d.getAttribute(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_MAXROWS);
         if (maxrec != null && maxrec.length() > 0) {
-            dst.setMaxRecordCount(new Long(maxrec));
+            dst.setMaxRecordCount(Long.valueOf(maxrec));
         }
         retval = dst;
         return retval;

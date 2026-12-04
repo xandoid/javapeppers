@@ -25,7 +25,7 @@ public class FlowCountMonitor extends MonitorProcess {
             System.out.println(name + ":" + (getRecordCount() + 1) / elapsed_time_sec + ":" + (getRecordCount() + 1));
 
         } else {
-            System.out.println(new Double((getRecordCount() + 1) / elapsed_time_sec).longValue() + ":" + (getRecordCount() + 1));
+            System.out.println(Double.valueOf((getRecordCount() + 1) / elapsed_time_sec).longValue() + ":" + (getRecordCount() + 1));
 
         }
     }
@@ -61,7 +61,7 @@ public class FlowCountMonitor extends MonitorProcess {
             double tot_time_sec = (current_time - start_time) / 1000.0;
             Long cnt = getRecordCount() + 1;
             Double intervalPerSec = (double) interval / interval_time_sec;
-            Double totPerSec = new Double(cnt) / tot_time_sec;
+            Double totPerSec = Double.valueOf(cnt) / tot_time_sec;
             if (decimals) {
                 showCount(name, cnt, String.valueOf(totPerSec), String.valueOf(intervalPerSec));
             } else {

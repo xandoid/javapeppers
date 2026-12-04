@@ -76,9 +76,9 @@ public class MsgCounterField extends JPanel implements MqttCallback {
         topicLabel.setAlignmentX(LEFT_ALIGNMENT);
         FontMetrics fm = topicLabel.getFontMetrics(topicLabel.getFont());
         topicLabel.setPreferredSize(new Dimension(10 * fm.charWidth('A'), fm.getHeight()));
-        counterField.setText(new Integer(init_value).toString());
+        counterField.setText(Integer.valueOf(init_value).toString());
         startTimeField.setText("");
-        elapsedTimeField.setText(new Integer(0).toString());
+        elapsedTimeField.setText(Integer.valueOf(0).toString());
         topicLabel.setText(topic);
         add(topicLabel);
         add(counterField);
@@ -136,7 +136,7 @@ public class MsgCounterField extends JPanel implements MqttCallback {
 
     @Override
     public void messageArrived(String arg0, MqttMessage arg1) throws Exception {
-        counterField.setText(new Integer(counter++).toString());
+        counterField.setText(Integer.valueOf(counter++).toString());
         if (!firstMessageReceived) {
             firstMessageReceived = true;
             start = new GregorianCalendar();
@@ -145,7 +145,7 @@ public class MsgCounterField extends JPanel implements MqttCallback {
         }
         GregorianCalendar now = new GregorianCalendar();
         long t2 = now.getTimeInMillis();
-        elapsedTimeField.setText(new Long(t2 - t1).intValue() + "");
+        elapsedTimeField.setText(Long.valueOf(t2 - t1).intValue() + "");
 
     }
 
