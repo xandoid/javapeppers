@@ -5,6 +5,8 @@ import org.apache.logging.log4j.LogManager;
 import javax.net.ssl.HttpsURLConnection;
 
 import java.io.*;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.TreeMap;
 
@@ -22,9 +24,9 @@ public class RESTConnectionSSL {
         if (urlstring != null) {
             String temp = urlstring.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
             try {
-                url = new URL(temp);
+                url = new URI(temp).toURL();
                 retval = true;
-            } catch (IOException e) {
+            } catch (IOException | URISyntaxException | IllegalArgumentException e) {
                 logger.error(e.toString());
             }
         }

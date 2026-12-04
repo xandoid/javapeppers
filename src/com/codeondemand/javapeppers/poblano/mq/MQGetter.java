@@ -5,6 +5,7 @@
 package com.codeondemand.javapeppers.poblano.mq;
 
 import com.ibm.mq.*;
+import com.ibm.mq.constants.CMQC;
 
 public class MQGetter {
 
@@ -31,7 +32,7 @@ public class MQGetter {
     public boolean connect(String qm, String queue) {
         boolean success = false;
         try {
-            int openOptions = MQC.MQOO_INPUT_AS_Q_DEF | MQC.MQOO_INQUIRE;
+            int openOptions = CMQC.MQOO_INPUT_AS_Q_DEF | CMQC.MQOO_INQUIRE;
             mq_q_mgr = new MQQueueManager(qm);
             requestQueue = mq_q_mgr.accessQueue(queue, openOptions, null, null, null);
             success = true;

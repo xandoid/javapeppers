@@ -14,6 +14,8 @@ import org.apache.logging.log4j.Logger;
 import javax.net.ssl.HttpsURLConnection;
 import java.io.*;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 
 public class SOAPHTTPProcess extends RecordProcessor {
@@ -107,8 +109,8 @@ public class SOAPHTTPProcess extends RecordProcessor {
 
             URL u = null;
             try {
-                u = new URL(url);
-            } catch (MalformedURLException e) {
+                u = new URI(url).toURL();
+            } catch (MalformedURLException | URISyntaxException | IllegalArgumentException e) {
                 logger.error(e.toString() + ":" + url);
             }
             logger.debug("URL Class:" + u);

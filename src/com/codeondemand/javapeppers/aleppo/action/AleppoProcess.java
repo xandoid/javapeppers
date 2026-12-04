@@ -91,7 +91,7 @@ public class AleppoProcess extends RecordProcessor implements Observer {
             runnable_name = (String) pmap.get(AleppoConstants.ALEPPO_CLASS_RUNNABLE_KEY);
             try {
                 // Attempt to create the specified object.
-                Object temp = Class.forName(runnable_name).newInstance();
+                Object temp = Class.forName(runnable_name).getDeclaredConstructor().newInstance();
                 if (temp instanceof AleppoRunnable) {
                     process = (AleppoRunnable) temp;
                     process.addObserver(this);
@@ -104,7 +104,7 @@ public class AleppoProcess extends RecordProcessor implements Observer {
                     temp = null;
                     logger.error(AleppoMessages.getString("AleppoProcess.8")); //$NON-NLS-1$
                 }
-            } catch (InstantiationException | ClassNotFoundException | IllegalAccessException e) {
+            } catch (ReflectiveOperationException e) {
                 logger.error(e);
             }
         }
