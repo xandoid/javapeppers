@@ -69,6 +69,12 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
     }
 
     public void startProcess() {
+        if (factory == null) {
+            // initializeModel couldn't open the workbook (already logged).
+            logger.error("No workbook to read");
+            finished();
+            return;
+        }
         // construct out HSSFRequest object
         HSSFRequest req = new HSSFRequest();
 
@@ -77,19 +83,26 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
         // process our events based on the document input stream
         factory.processEvents(req, din);
 
+        // Hand over the last row if the sheet's EOF record didn't already.
+        flushPendingRow();
+
         finished();
     }
 
     public void finished() {
         // once all the events are processed close our file input stream
         try {
-            fin.close();
+            if (fin != null) {
+                fin.close();
+            }
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
         // and our document input stream (don't want to leak these!)
-        din.close();
+        if (din != null) {
+            din.close();
+        }
         finished = true;
 
     }
@@ -109,10 +122,19 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
             if (((BOFRecord) record).getType() == BOFRecord.TYPE_WORKSHEET) {
                 sheetcount++;
                 rowcount = 0;
+                pendingRow = -1;
             }
         }
 
         if (slist.contains(sheetcount)) {
+            // Cells arrive row by row. When a cell for a new row shows up,
+            // the previous row is complete, so hand it over first.
+            int row = rowOf(record);
+            if (row >= 0 && row != pendingRow) {
+                flushPendingRow();
+                pendingRow = row;
+            }
+
             // System.out.println( "sid: "+ record.getSid());
             switch (record.getSid()) {
                 // the BOFRecord can represent either the beginning of a sheet or
@@ -185,29 +207,55 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                     }
                     break;
             }
-            if (data_record && (currentColumn >= lastColumn - 1)) {
-                if (rowcount >= startRow) {
-                    continue_flg = false;
-
-                    retRow = new Object[currentRow.length];
-                    for (int i = 0; i < currentRow.length; i++) {
-                        if (currentRow[i] != null) {
-                            retRow[i] = currentRow[i].toString();
-                        }
-                        currentRow[i] = null;
-                    }
-
-                    //System.out.println("row: " + rowcount + " start: " + startRow);
-                    listeners.fire(l -> l.rowAvailable(this));
-                    currentColumn = 0;
-                    data_record = false;
-                    while (!continue_flg) {
-                        Thread.yield();
-                    }
-                }
-                rowcount++;
+            if (record.getSid() == EOFRecord.sid) {
+                // End of the sheet: hand over its last row.
+                flushPendingRow();
             }
         }
+    }
+
+    /** The sheet row a cell record belongs to, or -1 if the record isn't a cell. */
+    private static int rowOf(Record record) {
+        if (record instanceof CellValueRecordInterface cell) {
+            return cell.getRow();
+        }
+        if (record instanceof MulBlankRecord mulBlank) {
+            return mulBlank.getRow();
+        }
+        return -1;
+    }
+
+    /**
+     * Hands the row collected so far to the listeners, if it has any data and
+     * is past the start row, and waits until the reader has taken it. Rows
+     * are emitted when complete, whichever columns they have values in.
+     */
+    private void flushPendingRow() {
+        if (data_record) {
+            if (rowcount >= startRow) {
+                // Must be cleared before notifying, or the reader's
+                // setContinue(true) could be overwritten and we'd wait forever.
+                continue_flg = false;
+
+                retRow = new Object[currentRow.length];
+                for (int i = 0; i < currentRow.length; i++) {
+                    if (currentRow[i] != null) {
+                        retRow[i] = currentRow[i].toString();
+                    }
+                }
+
+                listeners.fire(l -> l.rowAvailable(this));
+                while (!continue_flg) {
+                    Thread.yield();
+                }
+            }
+            rowcount++;
+        }
+        if (currentRow != null) {
+            java.util.Arrays.fill(currentRow, null);
+        }
+        currentColumn = 0;
+        data_record = false;
     }
 
     public void setSheetToListenFor(int num) {
@@ -236,23 +284,24 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
     private Object[] retRow = null;
     private int currentColumn = 0;
     private int lastColumn = -1;
+    private int pendingRow = -1;
     private volatile boolean continue_flg = true;
     private volatile boolean finished = false;
     private boolean data_record = false;
-    private final Object finish_lock = new Object();
     private final Object continue_lock = new Object();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ExcelReaderEventModel");
 
     public void run() {
-        startProcess();
-        synchronized (finish_lock) {
-            while (!finished) {
-                Thread.yield();
-            }
+        try {
+            startProcess();
+        } catch (RuntimeException e) {
+            logger.error("Error reading workbook: " + e);
+        } finally {
+            // Always signal the end, even after a failure; otherwise
+            // ExcelEventReader.read() would wait forever for another row.
+            listeners.fire(l -> l.readingFinished(this));
         }
-        listeners.fire(l -> l.readingFinished(this));
-        // TODO Auto-generated method stub
     }
 
     public Object[] getCurrentRow() {

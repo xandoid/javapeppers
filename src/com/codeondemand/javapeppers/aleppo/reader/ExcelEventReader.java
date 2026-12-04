@@ -63,11 +63,11 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ex
                 rc.addDataCapsule(new DataCapsule(colNames.get(idx++), value), false);
             }
         } else {
-            int i = colOffset;
-            while (row[i] != null) {
-                Object data = row[i].toString();
+            // Every column across the sheet's width; empty cells read as "",
+            // as they do with col.list.
+            for (int i = colOffset; i < row.length; i++) {
+                Object data = row[i] == null ? "" : row[i].toString();
                 rc.addDataCapsule(new DataCapsule("cell:" + currentRow + ":" + i, data), false);
-                i++;
             }
         }
 
