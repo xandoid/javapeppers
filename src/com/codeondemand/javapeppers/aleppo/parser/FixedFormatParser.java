@@ -35,7 +35,7 @@ public class FixedFormatParser extends KeyedRecordParser {
 
                             case Types.INTEGER:
                                 try {
-                                    data = new Float(temp).intValue();
+                                    data = Float.valueOf(temp).intValue();
                                 } catch (NumberFormatException nfe) {
                                     if (temp.trim().equals(".")) {
                                         logger.debug("Treating . as null entry");
@@ -47,7 +47,7 @@ public class FixedFormatParser extends KeyedRecordParser {
                             // Convert decimal values to float so that we
                             //	can normalize the format.
                             case Types.DECIMAL:
-                                data = new Float(temp);
+                                data = Float.valueOf(temp);
                                 break;
                             default:
                                 data = temp;

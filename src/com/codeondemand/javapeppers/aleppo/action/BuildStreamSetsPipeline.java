@@ -222,5 +222,5 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
     private String hdfs_uid = null;
     private boolean initialized = false;
     private String ingestid = null;
-    private String ltime = new Long(System.currentTimeMillis()).toString();
+    private String ltime = Long.valueOf(System.currentTimeMillis()).toString();
 }

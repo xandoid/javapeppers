@@ -213,8 +213,8 @@ public class FieldFrequency extends MonitorProcess {
             }
 
             if (dc.getData() instanceof Number && minmap.get(name) instanceof Number) {
-                Double foo = new Double(dc.getData().toString());
-                Double bar = new Double(minmap.get(name).toString());
+                Double foo = Double.valueOf(dc.getData().toString());
+                Double bar = Double.valueOf(minmap.get(name).toString());
                 if (foo <= bar) {
                     minmap.put(name, foo);
                 }
@@ -223,8 +223,8 @@ public class FieldFrequency extends MonitorProcess {
             }
 
             if (dc.getData() instanceof Number && maxmap.get(name) instanceof Number) {
-                Double foo = new Double(dc.getData().toString());
-                Double bar = new Double(maxmap.get(name).toString());
+                Double foo = Double.valueOf(dc.getData().toString());
+                Double bar = Double.valueOf(maxmap.get(name).toString());
                 if (foo > bar) {
                     maxmap.put(name, foo);
                 }

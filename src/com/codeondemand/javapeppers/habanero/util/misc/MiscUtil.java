@@ -589,7 +589,7 @@ public class MiscUtil {
                     int n = Integer.parseInt(String.valueOf(foo[i]));
                     n = n * 2;
                     if (n > 9) {
-                        char[] bar = new Integer(n).toString().toCharArray();
+                        char[] bar = Integer.valueOf(n).toString().toCharArray();
                         sum += Integer.parseInt(String.valueOf(bar[0]));
                         sum += Integer.parseInt(String.valueOf(bar[1]));
                     } else {

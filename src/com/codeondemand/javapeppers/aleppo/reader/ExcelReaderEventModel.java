@@ -142,7 +142,7 @@ public class ExcelReaderEventModel extends Observable implements HSSFListener, R
                 case NumberRecord.sid:
                     NumberRecord numrec = (NumberRecord) record;
                     if (numrec.getColumn() < currentRow.length) {
-                        currentRow[numrec.getColumn()] = new Double(numrec.getValue()).toString();
+                        currentRow[numrec.getColumn()] = Double.valueOf(numrec.getValue()).toString();
                         //System.out.println("adding " + numrec.getValue());
                         data_record = true;
                         currentColumn = numrec.getColumn();

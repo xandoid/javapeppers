@@ -64,9 +64,9 @@ public class FieldStatistics extends MonitorProcess {
             DataCapsule dc = rc.getField(i);
             if (stats.containsKey(dc.getName()) && !dc.isNull()) {
                 if (stats.get(dc.getName()) instanceof SummaryStatistics) {
-                    ((SummaryStatistics) stats.get(dc.getName())).addValue(new Double(dc.getData().toString()));
+                    ((SummaryStatistics) stats.get(dc.getName())).addValue(Double.valueOf(dc.getData().toString()));
                 } else {
-                    ((DescriptiveStatistics) stats.get(dc.getName())).addValue(new Double(dc.getData().toString()));
+                    ((DescriptiveStatistics) stats.get(dc.getName())).addValue(Double.valueOf(dc.getData().toString()));
                 }
             }
         }

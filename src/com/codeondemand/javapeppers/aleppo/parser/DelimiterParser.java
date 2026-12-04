@@ -55,22 +55,22 @@ public class DelimiterParser extends KeyedRecordParser {
                             switch (field.getType()) {
                                 case Types.INTEGER:
                                     try {
-                                        data = new Integer(temp);
+                                        data = Integer.valueOf(temp);
                                     } catch (NumberFormatException nfe) {
                                         if (temp.startsWith(".")) {
-                                            data = new Float(temp);
+                                            data = Float.valueOf(temp);
                                             field.setType(Types.FLOAT);
                                         }
                                     }
                                     break;
                                 case Types.FLOAT:
                                 case Types.REAL:
-                                    data = new Float(temp);
+                                    data = Float.valueOf(temp);
                                     break;
                                 // Convert decimal values to float so that we
                                 // can normalize the format.
                                 case Types.DECIMAL:
-                                    data = new Float(temp);
+                                    data = Float.valueOf(temp);
                                     break;
                                 case Types.TIME:
                                     data = DbUtil.parseDB2TimeString(temp);

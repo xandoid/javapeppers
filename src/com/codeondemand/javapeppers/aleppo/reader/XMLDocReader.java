@@ -10,7 +10,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
+import com.codeondemand.javapeppers.habanero.util.xml.SafeXmlParsers;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 
@@ -25,7 +25,7 @@ public class XMLDocReader extends FileSourceReader {
         item = 0;
         retval = super.initialize(filename);
         try {
-            dbldr = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            dbldr = SafeXmlParsers.newDocumentBuilder();
         } catch (ParserConfigurationException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();

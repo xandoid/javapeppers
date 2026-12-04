@@ -223,7 +223,7 @@ public class UtilityGenerator {
             // SSNs with a first token between 800 and 999 are not
             // currently in use. Do not allow leading zeroes in th
             // second or third tokens.
-            sbuff.append(new Integer(800 + rangen.nextInt(199)));
+            sbuff.append(Integer.valueOf(800 + rangen.nextInt(199)));
             sbuff.append("-");
             sbuff.append(generateRandomDigitString(2, false));
             sbuff.append("-");
@@ -332,7 +332,7 @@ public class UtilityGenerator {
      * @see #generateRandomGaussianInteger
      */
     public static int generateRandomGaussianInteger(double mean, double stdev, boolean invert, int add_noise, double min, double max) {
-        return new Double(generateRandomGaussian(mean, stdev, invert, add_noise, min, max)).intValue();
+        return Double.valueOf(generateRandomGaussian(mean, stdev, invert, add_noise, min, max)).intValue();
     }
 
     /**
@@ -426,7 +426,7 @@ public class UtilityGenerator {
 
     private static String getIntegerString(int min, int max) {
         int i = rangen.nextInt(max - min) + min;
-        return new Integer(i).toString();
+        return Integer.valueOf(i).toString();
     }
 
     private static double getRandomElement(double[] myarray) {
