@@ -67,6 +67,13 @@
             <artifactId>saxon</artifactId>
             <version>9.1.0.8</version>
         </dependency>
+        <!-- In 9.1 the s9api classes ship as a separate classifier jar -->
+        <dependency>
+            <groupId>net.sourceforge.saxon</groupId>
+            <artifactId>saxon</artifactId>
+            <version>9.1.0.8</version>
+            <classifier>s9api</classifier>
+        </dependency>
 
         <!-- Messaging -->
         <dependency>
