@@ -8,6 +8,7 @@ import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.writer.DestinationWriter;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.PrintStream;
 import java.util.Properties;
@@ -93,7 +94,7 @@ public class FlowControlWriter extends DestinationWriter {
     private boolean log_results = false;
     private boolean print_to_stdout = true;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FlowControlWriter");
+    private static final Logger logger = LogManager.getLogger(FlowControlWriter.class);
 
     @Override
     public void activate() {

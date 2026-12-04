@@ -6,6 +6,7 @@ import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import com.codeondemand.javapeppers.aleppo.process.ConfigurationLoader;
 import com.codeondemand.javapeppers.aleppo.process.ProcessLauncher;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 
@@ -55,5 +56,5 @@ public class SubFlow extends FlowProcessStep {
 
     boolean isSuccessfulRun = false;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SubFlow");
+    private static final Logger logger = LogManager.getLogger(SubFlow.class);
 }
