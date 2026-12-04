@@ -10,6 +10,7 @@ import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import com.codeondemand.javapeppers.habanero.util.db.DbUtil;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.sql.*;
 import java.util.GregorianCalendar;
@@ -20,65 +21,69 @@ public abstract class FlowProcessStep extends AleppoRunnable {
     @Override
     public void run() {
         long startTime = new GregorianCalendar().getTimeInMillis();
-        if (processData != null) {
-            // Pull in a properties file if one is available.
-            props = (Properties) processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY);
+        try {
+            if (processData != null) {
+                // Pull in a properties file if one is available.
+                props = processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) instanceof Properties p ? p : null;
 
-            String classname = this.getClass().getSimpleName();
-            if (props != null) {
-                if ((con = buildDBConnection()) != null && createStatements() && (pmap.get("stepname") != null)) {
-                    Timestamp start = DbUtil.currentTimestamp();
-                    String stepname = (String) pmap.get("stepname");
-                    int stepnum = getStepNumber(stepname);
-                    int trycount = getTryCount(stepnum);
+                String classname = this.getClass().getSimpleName();
+                if (props != null) {
+                    if ((con = buildDBConnection()) != null && createStatements() && (pmap.get("stepname") != null)) {
+                        Timestamp start = DbUtil.currentTimestamp();
+                        String stepname = (String) pmap.get("stepname");
+                        int stepnum = getStepNumber(stepname);
+                        int trycount = getTryCount(stepnum);
 
-                    //
-                    // Only proceed if we have valid step number and try count
-                    //
-                    if (stepnum > 0 && trycount > 0) {
-                        doRun();
-                        result.setProcess_result(isSuccessfulRun());
-                        updateStatus(stepnum, trycount, start);
-                        if (result.process_result) {
-                            if (result.getResult_data() == null) {
-                                result.setResult_data("SUCCESS");
+                        //
+                        // Only proceed if we have valid step number and try count
+                        //
+                        if (stepnum > 0 && trycount > 0) {
+                            doRun();
+                            result.setProcess_result(isSuccessfulRun());
+                            updateStatus(stepnum, trycount, start);
+                            if (result.process_result) {
+                                if (result.getResult_data() == null) {
+                                    result.setResult_data("SUCCESS");
+                                }
+                            } else {
+                                if (result.getResult_data() == null) {
+                                    result.setResult_data("FAILED");
+                                }
                             }
+                            processData.addDataCapsule(new DataCapsule(classname, result), false);
                         } else {
-                            if (result.getResult_data() == null) {
-                                result.setResult_data("FAILED");
+                            if (stepnum > 0) {
+                                result.setProcess_result(true);
+                                result.setResult_data("SKIPPED");
+                                processData.addDataCapsule(new DataCapsule(classname, result), false);
+                            } else {
+                                result.setProcess_result(false);
+                                result.setResult_data("STEP NOT FOUND");
+                                processData.addDataCapsule(new DataCapsule(classname, result), false);
                             }
                         }
-                        processData.addDataCapsule(new DataCapsule(classname, result), false);
                     } else {
-                        if (stepnum > 0) {
-                            result.setProcess_result(true);
-                            result.setResult_data("SKIPPED");
-                            processData.addDataCapsule(new DataCapsule(classname, result), false);
-                        } else {
-                            result.setProcess_result(false);
-                            result.setResult_data("STEP NOT FOUND");
-                            processData.addDataCapsule(new DataCapsule(classname, result), false);
-                        }
+                        logger.error("Unable to initialize database artifacts.");
+                        result.setResult_data("UNABLE TO RUN STEP");
+                        result.setProcess_result(false);
                     }
                 } else {
-                    logger.error("Unable to initialize database artifacts.");
+                    logger.error("No properties provided to this process node");
                     result.setResult_data("UNABLE TO RUN STEP");
                     result.setProcess_result(false);
                 }
             } else {
-                logger.error("No properties provided to this process node");
-                result.setResult_data("UNABLE TO RUN STEP");
-                result.setProcess_result(false);
+                logger.error("Process data object is null");
             }
-        } else {
-            logger.error("Process data object is null");
-        }
-        long endTime = new GregorianCalendar().getTimeInMillis();
-        result.setProcess_time(endTime - startTime);
+        } finally {
+            long endTime = new GregorianCalendar().getTimeInMillis();
+            result.setProcess_time(endTime - startTime);
 
-        notify(result);
-        setChanged();
-        notifyObservers(result);
+            closeConnection();
+            notify(result);
+            setChanged();
+            notifyObservers(result);
+        }
 
     }
 
@@ -214,22 +219,31 @@ public abstract class FlowProcessStep extends AleppoRunnable {
         return stepnum;
     }
 
+    private void closeConnection() {
+        if (con != null) {
+            try {
+                con.close();
+            } catch (SQLException e) {
+                logger.warn("Error closing database connection: {}", e.toString());
+            }
+            con = null;
+        }
+    }
+
     protected Connection buildDBConnection() {
         Connection retval = null;
 
         String dburl = props.getProperty("db.url"); //$NON-NLS-1$
         String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
-        logger.debug("url:" + dbuser);
-        logger.debug("uid:" + dbuser);
+        logger.debug("url: {}", dburl);
+        logger.debug("uid: {}", dbuser);
         String dbpwd = null;
 
         // DO NOT EXPOSE UNENCRYPTED PASSWORD TO THE LOG FILE.
-        if (props.getProperty("db.encrypted.pwd").equals("true")) {
+        if ("true".equals(props.getProperty("db.encrypted.pwd"))) {
             dbpwd = MiscUtil.decodeB64String(props.getProperty("db.pwd")); //$NON-NLS-1$
-            logger.debug("pwd (encrypted: " + props.getProperty("db.pwd"));
         } else {
             dbpwd = props.getProperty("db.pwd"); //$NON-NLS-1$
-            logger.debug("pwd:" + dbpwd);
         }
 
         String driver = props.getProperty("db.driver"); //$NON-NLS-1$
@@ -245,7 +259,7 @@ public abstract class FlowProcessStep extends AleppoRunnable {
 
     protected abstract boolean isSuccessfulRun();
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FlowProcessStep");
+    private static final Logger logger = LogManager.getLogger(FlowProcessStep.class);
 
     protected Properties props = null;
     private Connection con = null;

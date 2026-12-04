@@ -11,6 +11,7 @@ import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import com.codeondemand.javapeppers.habanero.util.db.DbUtil;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.sql.*;
 import java.util.TreeMap;
@@ -309,7 +310,7 @@ public class ReadTableMetaData extends RecordProcessor {
     protected String keypfx = "";
     private boolean initialized = false;
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ReadTableMetaData");
+    private static final Logger logger = LogManager.getLogger(ReadTableMetaData.class);
 
     @Override
     public boolean doInitialization() {

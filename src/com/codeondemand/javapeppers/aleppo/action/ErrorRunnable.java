@@ -4,7 +4,9 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
+import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Properties;
 
@@ -22,11 +24,10 @@ public class ErrorRunnable extends AleppoRunnable {
     @Override
     public void run() {
         boolean result_value = true;
-        Properties p = null;
-        if (processData != null && (p = (Properties) processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY)) != null) {
-            for (Object o : p.keySet()) {
-                String key = (String) o;
-                logger.debug(key + ":" + p.getProperty(key));
+        if (processData != null
+                && processData.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY) instanceof Properties p) {
+            for (String key : p.stringPropertyNames()) {
+                logger.debug("{}:{}", key, MiscUtil.maskIfSensitive(key, p.getProperty(key)));
             }
         }
 
@@ -38,5 +39,5 @@ public class ErrorRunnable extends AleppoRunnable {
         notifyObservers(result_value);
     }
 
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ErrorRunnable");
+    private static final Logger logger = LogManager.getLogger(ErrorRunnable.class);
 }

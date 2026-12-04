@@ -148,7 +148,7 @@ public class AleppoProcess extends RecordProcessor implements Observer {
     private String runnable_name = null;
 
     // Class specific log4j logger
-    private static final Logger logger = LogManager.getLogger("AleppoProcess");
+    private static final Logger logger = LogManager.getLogger(AleppoProcess.class);
 
     public void done() {
         // TODO Auto-generated method stub
