@@ -46,8 +46,8 @@ public class XMLListProcessor extends UtlRunnable {
                 // then we need to get if filled by a call to the
                 // observer responsible for providing information
                 if (itemQ.isEmpty()) {
-                    setChanged();
-                    notifyObservers();
+                    // Tell listeners the queue is empty so they can refill it.
+                    fireEvent();
                 }
                 // If the queue is still empty when we come back from
                 // the provider, then we are done.

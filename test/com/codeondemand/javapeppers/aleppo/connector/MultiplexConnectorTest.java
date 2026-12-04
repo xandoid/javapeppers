@@ -64,7 +64,7 @@ class MultiplexConnectorTest {
         var out = CapturingWriter.destination();
         MultiplexConnector mux = new MultiplexConnector();
         RecordingObserver observer = new RecordingObserver();
-        mux.addObserver(observer);
+        mux.addListener(observer);
 
         mux.initialize(
                 new RecordSource[]{
@@ -98,7 +98,7 @@ class MultiplexConnectorTest {
         var second = CapturingWriter.destination();
         MultiplexConnector mux = new MultiplexConnector();
         RecordingObserver observer = new RecordingObserver();
-        mux.addObserver(observer);
+        mux.addListener(observer);
 
         mux.initialize(
                 new GatedSource(gate, record("S", "x"), record("S", "y")),

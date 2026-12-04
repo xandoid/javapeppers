@@ -184,8 +184,10 @@ public class ConfigurationLoader {
                 NodeList children = observerList.item(0).getChildNodes();
                 for (int i = 0; i < children.getLength(); i++) {
                     if (children.item(i).getNodeName().equals("observer")) {
-                        Object temp = createObserver(children.item(i));
-                        flow_observers.add(temp);
+                        FlowEventListener temp = createObserver(children.item(i));
+                        if (temp != null) {
+                            flow_observers.add(temp);
+                        }
                     }
                 }
             }
@@ -474,35 +476,31 @@ public class ConfigurationLoader {
     }
 
     /**
-     * Creates an Observer object
+     * Creates an observer: a FlowEventListener that will be added to each of
+     * the connector's processing nodes.
      *
-     * @param n The portion of the Document specifying the Filter object
-     * @return An Object or null.
+     * @param n The portion of the Document specifying the observer object
+     * @return The listener, or null if the class can't be created or isn't a
+     * FlowEventListener.
      */
-    private Object createObserver(Node n) {
-        Object retval = null;
+    private FlowEventListener createObserver(Node n) {
+        FlowEventListener retval = null;
         TreeMap<String, Object> attmap = getAttributes(n);
         String name = (String) attmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
         if (name != null) {
             logger.debug(AleppoMessages.getString("ConfigurationLoader.32") + name); //$NON-NLS-1$
-            Object temp;
-            temp = createInstance(name);
-            if (temp != null) {
-                try {
-                    temp.getClass().getMethod("isObservable");
-                    if (attmap != null) {
-                        ((FlowNode) temp).initialize(getAttributes(n));
-                    }
-                    ((FlowNode) temp).setProperties(props);
-                    retval = temp;
-                    // System.out.println( temp.getClass());
-                    logger.debug(AleppoMessages.getString("RecordConnector.16") + temp); //$NON-NLS-1$
-                } catch (NoSuchMethodException | SecurityException e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
+            Object temp = createInstance(name);
+            if (temp instanceof FlowEventListener listener) {
+                if (temp instanceof FlowNode node) {
+                    node.initialize(attmap);
+                    node.setProperties(props);
                 }
+                retval = listener;
+                logger.debug(AleppoMessages.getString("RecordConnector.16") + temp); //$NON-NLS-1$
+            } else if (temp != null) {
+                logger.error(AleppoMessages.getString("ConfigurationLoader.17") + " " + name //$NON-NLS-1$
+                        + " does not implement " + FlowEventListener.class.getName());
             }
-            retval = temp;
         }
         return retval;
     }
@@ -574,11 +572,11 @@ public class ConfigurationLoader {
 
             if (temp instanceof RecordProcessor) {
                 if (flow_observers.size() > 0) {
-                    for (Object flow_observer : flow_observers) {
+                    for (FlowEventListener flow_observer : flow_observers) {
                         // System.out.println( "Adding observer:
                         // "+flow_observer.getClass().toGenericString()+ " to "+
                         // temp.getClass().toGenericString() );
-                        ((RecordProcessor) temp).addObserver((Observer) flow_observer);
+                        ((RecordProcessor) temp).addFlowEventListener(flow_observer);
                     }
                 }
                 retval = (RecordProcessor) temp;
@@ -797,7 +795,7 @@ public class ConfigurationLoader {
         return retval;
     }
 
-    private ArrayList<Object> flow_observers = new ArrayList<>();
+    private ArrayList<FlowEventListener> flow_observers = new ArrayList<>();
     private Properties props = null;
     private static int instance_num = 0;
 

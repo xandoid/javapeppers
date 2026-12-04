@@ -12,7 +12,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.text.SimpleDateFormat;
 import java.util.GregorianCalendar;
-import java.util.Observable;
+import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 
 /**
  * The FileOutput class outputs the objects that are presented to it to a
@@ -35,13 +35,13 @@ public class FileOutput extends NullObserver {
         return initialize(basefile, append);
     }
 
-    public void update(Observable arg0, Object arg1) {
+    public void flowEvent(FlowNode source, Object event) {
         if (!initialized) {
             initialized = doInitialization();
         }
         try {
-            logger.debug("Writing: " + arg1.toString());
-            wrtr.write(arg1.toString().trim() + "\n");
+            logger.debug("Writing: " + event.toString());
+            wrtr.write(event.toString().trim() + "\n");
             wrtr.flush();
 
             row_count = row_count + 1;

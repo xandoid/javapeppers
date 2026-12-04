@@ -2,15 +2,15 @@ package com.codeondemand.javapeppers.habanero.util.loader;
 
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import com.codeondemand.javapeppers.habanero.util.misc.UtlRunnable;
+import com.codeondemand.javapeppers.habanero.util.process.Process;
+import com.codeondemand.javapeppers.habanero.util.process.ProcessListener;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.File;
 import java.util.LinkedList;
-import java.util.Observable;
-import java.util.Observer;
 import java.util.Properties;
 
-public class RecordLoadLauncher extends UtlRunnable implements Observer {
+public class RecordLoadLauncher extends UtlRunnable implements ProcessListener {
 
     public RecordLoadLauncher() {
     }
@@ -67,8 +67,8 @@ public class RecordLoadLauncher extends UtlRunnable implements Observer {
         return new RecordLoader();
     }
 
-    protected void setObserver(Observable o) {
-        o.addObserver(this);
+    protected void setObserver(Process o) {
+        o.addProcessListener(this);
     }
 
     protected void orderInputFiles(File[] filelist) {
@@ -79,17 +79,17 @@ public class RecordLoadLauncher extends UtlRunnable implements Observer {
     }
 
     // ***********************************************************************
-    // Implementation for Observer interface
+    // Implementation for ProcessListener interface
     // ***********************************************************************
 
     /**
-     * This update will occur when an object being monitored has changed. In
+     * Called when the monitored process finishes. In
      * this case, we are monitoring one or more EventLoader object. This method
      * is called with an argument indicating the number of events that were
      * processed by the EventLoader.
      */
-    public synchronized void update(Observable o, Object arg) {
-        total_count = ((Long) arg).intValue();
+    public synchronized void processFinished(Process process, Object result) {
+        total_count = ((Long) result).intValue();
         endTime = new java.util.Date().getTime();
         Double temp = (endTime - startTime) / 600.0;
         double cumtime = temp.longValue() / 100.0;

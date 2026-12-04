@@ -1,16 +1,23 @@
 package com.codeondemand.javapeppers.aleppo.observer;
 
+import com.codeondemand.javapeppers.aleppo.common.FlowEventListener;
 import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 
-import java.util.Observable;
-import java.util.Observer;
+/**
+ * Base class for the observers that a dataflow configuration attaches to its
+ * processing nodes (in the observers element). Subclasses override
+ * {@link #flowEvent(FlowNode, Object)} to act on the events nodes publish.
+ */
+public class NullObserver extends FlowNode implements FlowEventListener {
 
-public class NullObserver extends FlowNode implements Observer {
-
+    /**
+     * Marker kept for compatibility with older ConfigurationLoader versions,
+     * which identified observers by this method.
+     */
     public void isObservable() {
     }
 
-    public void update(Observable arg0, Object arg1) {
+    public void flowEvent(FlowNode source, Object event) {
         // this is a passive observer - lol
     }
 

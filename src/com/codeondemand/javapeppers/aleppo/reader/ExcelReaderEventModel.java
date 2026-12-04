@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import com.codeondemand.javapeppers.habanero.util.event.ListenerList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.poi.hssf.eventusermodel.HSSFEventFactory;
 import org.apache.poi.hssf.eventusermodel.HSSFListener;
@@ -12,12 +13,29 @@ import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Observable;
 
 /**
  * This example shows how to use the event API for reading a file.
  */
-public class ExcelReaderEventModel extends Observable implements HSSFListener, Runnable {
+public class ExcelReaderEventModel implements HSSFListener, Runnable {
+
+    /** Told as each data row becomes available, and when the sheet is done. */
+    public interface Listener {
+        void rowAvailable(ExcelReaderEventModel model);
+
+        void readingFinished(ExcelReaderEventModel model);
+    }
+
+    public void addListener(Listener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(Listener listener) {
+        listeners.remove(listener);
+    }
+
+    private final ListenerList<Listener> listeners = new ListenerList<>();
+
     private SSTRecord sstrec;
 
     private FileInputStream fin = null;
@@ -180,8 +198,7 @@ public class ExcelReaderEventModel extends Observable implements HSSFListener, R
                     }
 
                     //System.out.println("row: " + rowcount + " start: " + startRow);
-                    this.setChanged();
-                    notifyObservers(true);
+                    listeners.fire(l -> l.rowAvailable(this));
                     currentColumn = 0;
                     data_record = false;
                     while (!continue_flg) {
@@ -234,8 +251,7 @@ public class ExcelReaderEventModel extends Observable implements HSSFListener, R
                 Thread.yield();
             }
         }
-        setChanged();
-        notifyObservers(Boolean.FALSE);
+        listeners.fire(l -> l.readingFinished(this));
         // TODO Auto-generated method stub
     }
 

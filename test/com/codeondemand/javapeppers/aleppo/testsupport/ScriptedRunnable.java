@@ -1,6 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.testsupport;
 
 import com.codeondemand.javapeppers.aleppo.action.AleppoRunnable;
+import com.codeondemand.javapeppers.aleppo.flowcontrol.FlowResult;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -11,9 +12,8 @@ import java.util.List;
  * sets up front. AleppoProcess creates runnables by class name, so the script
  * is static; call {@link #script} at the start of each test.
  * <p>
- * Each script step is one of: a value to notify observers with (Boolean,
- * FlowResult, ...), or {@link #THROW} to fail without notifying, the way
- * ErrorRunnable does.
+ * Each script step is one of: a Boolean or FlowResult outcome to report, or
+ * {@link #THROW} to fail without reporting, the way ErrorRunnable does.
  */
 public class ScriptedRunnable extends AleppoRunnable {
 
@@ -44,7 +44,10 @@ public class ScriptedRunnable extends AleppoRunnable {
         if (step == THROW) {
             throw new IllegalStateException("scripted failure");
         }
-        setChanged();
-        notifyObservers(step);
+        if (step instanceof FlowResult result) {
+            reportOutcome(result);
+        } else {
+            reportOutcome((Boolean) step);
+        }
     }
 }

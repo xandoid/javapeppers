@@ -81,8 +81,7 @@ public abstract class FlowProcessStep extends AleppoRunnable {
 
             closeConnection();
             notify(result);
-            setChanged();
-            notifyObservers(result);
+            reportOutcome(result);
         }
 
     }

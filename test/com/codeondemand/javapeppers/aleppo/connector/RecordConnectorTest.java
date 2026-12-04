@@ -7,6 +7,7 @@ import com.codeondemand.javapeppers.aleppo.testsupport.CapturingWriter;
 import com.codeondemand.javapeppers.aleppo.testsupport.FnProcessor;
 import com.codeondemand.javapeppers.aleppo.testsupport.ListSource;
 import com.codeondemand.javapeppers.aleppo.testsupport.RecordingObserver;
+import com.codeondemand.javapeppers.aleppo.testsupport.RecordingObserver.ConnectorFinished;
 import com.codeondemand.javapeppers.aleppo.testsupport.RecordingObserver.Notification;
 import org.junit.jupiter.api.Test;
 
@@ -77,12 +78,12 @@ class RecordConnectorTest {
         conn.initialize(numbered(5), out.destination());
         conn.addProcess(new FnProcessor(r -> ((Integer) field(r, "N")) % 2 == 0 ? null : r));
         RecordingObserver observer = new RecordingObserver();
-        conn.addObserver(observer);
+        conn.addConnectorListener(observer);
 
         conn.run();
 
         assertEquals(List.of(1, 3, 5), values(out.writer().records(), "N"));
-        assertEquals(3L, observer.notifications().get(0).arg());
+        assertEquals(new ConnectorFinished(3, true), observer.notifications().get(0).arg());
     }
 
     @Test
@@ -193,27 +194,28 @@ class RecordConnectorTest {
         RecordConnector conn = new RecordConnector();
         conn.initialize(numbered(3), CapturingWriter.destination().destination());
         RecordingObserver observer = new RecordingObserver();
-        conn.addObserver(observer);
+        conn.addConnectorListener(observer);
 
         conn.run();
 
         List<Notification> got = observer.notifications();
         assertEquals(1, got.size());
         assertSame(conn, got.get(0).source());
-        assertEquals(3L, got.get(0).arg());
+        assertEquals(new ConnectorFinished(3, true), got.get(0).arg());
     }
 
     @Test
-    void runNotifiesMinusOneWhenMinRowsIsNotMet() {
+    void runReportsMinRowsNotMet() {
         RecordConnector conn = new RecordConnector();
         conn.initialize(numbered(3), CapturingWriter.destination().destination());
         conn.setMinRows(10);
         RecordingObserver observer = new RecordingObserver();
-        conn.addObserver(observer);
+        conn.addConnectorListener(observer);
 
         conn.run();
 
-        assertEquals(List.of(-1L), observer.notifications().stream().map(Notification::arg).toList());
+        assertEquals(List.of(new ConnectorFinished(3, false)),
+                observer.notifications().stream().map(Notification::arg).toList());
     }
 
     @Test
