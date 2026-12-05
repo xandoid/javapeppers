@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.habanero.util.process;
 import com.codeondemand.javapeppers.testsupport.ClasspathProperties;
 import com.codeondemand.javapeppers.testsupport.LogCapture;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -145,9 +144,6 @@ class ProcessLauncherTest {
         }
     }
 
-    @Disabled("Bug: when needUIDPWD is set and the properties have no uid, initialize() "
-            + "prompts for one but throws the answer away (MiscUtil.getUID's result "
-            + "is never assigned), so uid stays null.")
     @Test
     void aPromptedUidIsKept() {
         System.setIn(new ByteArrayInputStream("bob\n".getBytes(StandardCharsets.UTF_8)));
@@ -159,11 +155,6 @@ class ProcessLauncherTest {
         }
     }
 
-    @Disabled("Bug: the logged elapsed time is wrong in every range. Under a minute it "
-            + "divides whole seconds by 100 with integer division (so 30 s logs \"0.0 "
-            + "seconds\"); under an hour it divides by an hour's milliseconds but says "
-            + "\"minutes\" (5 min logs \"0 minutes\"); beyond that it computes minutes but "
-            + "says \"hours\" (2 h logs \"120.0 hours\").")
     @Test
     void theLoggedProcessTimeMatchesTheElapsedTime() {
         assertEquals(30.0, loggedTime(30_000L, "seconds"), 0.5);
