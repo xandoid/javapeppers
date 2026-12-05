@@ -2,7 +2,6 @@ package com.codeondemand.javapeppers.aleppo.filter;
 
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -157,10 +156,6 @@ class FiltersTest {
         assertEquals(100, IntStream.range(0, 100).mapToObj(i -> f.processRecord(record("N", i))).filter(r -> r != null).count());
     }
 
-    @Disabled("Bug: the pass rate only matches the pct setting at 50%. A feedback term in "
-            + "filterRecord() pulls the rate toward 50%, so it settles at about (pct + 2) / 5: "
-            + "pct=10 passes about 42%, pct=75 about 55%. And any pct of 90 or more passes "
-            + "everything.")
     @Test
     void randomPercentageFilterPassesTheConfiguredPercentage() {
         assertEquals(0.10, passRate("10", 20_000), 0.02);
