@@ -17,6 +17,19 @@ public final class EmbeddedBroker implements AutoCloseable {
     private final TransportConnector mqtt;
 
     public EmbeddedBroker() throws Exception {
+        this(null, null);
+    }
+
+    /**
+     * A broker that only accepts clients logging in as {@code user} with
+     * {@code password} (or any client, if user is null).
+     */
+    public EmbeddedBroker(String user, String password) throws Exception {
+        if (user != null) {
+            broker.setPlugins(new org.apache.activemq.broker.BrokerPlugin[]{
+                    new org.apache.activemq.security.SimpleAuthenticationPlugin(java.util.List.of(
+                            new org.apache.activemq.security.AuthenticationUser(user, password, "users")))});
+        }
         broker.setBrokerName("test-" + UUID.randomUUID());
         broker.setPersistent(false);
         broker.setUseJmx(false);

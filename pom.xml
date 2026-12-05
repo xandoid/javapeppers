@@ -155,6 +155,13 @@
             <version>5.18.6</version>
             <scope>test</scope>
         </dependency>
+        <!-- Needed by the broker's login plugin (EmbeddedBroker with a user) -->
+        <dependency>
+            <groupId>org.apache.activemq</groupId>
+            <artifactId>activemq-jaas</artifactId>
+            <version>5.18.6</version>
+            <scope>test</scope>
+        </dependency>
         <!-- In-process SMTP server for the mail tests (1.6.x is the javax.mail line) -->
         <dependency>
             <groupId>com.icegreen</groupId>
