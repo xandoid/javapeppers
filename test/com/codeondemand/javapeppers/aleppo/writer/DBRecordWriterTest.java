@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.aleppo.writer;
 import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
@@ -124,8 +123,6 @@ class DBRecordWriterTest {
         assertEquals(1, db.rows("SELECT * FROM PEOPLE").size());
     }
 
-    @Disabled("Bug: reset() reconnects but keeps the insert statement prepared on the old, "
-            + "now closed, connection, so every write after a reset fails.")
     @Test
     void resetReconnectsAndKeepsWriting() throws SQLException {
         DBRecordWriter w = writer(tableProps(""));
@@ -138,9 +135,6 @@ class DBRecordWriterTest {
         assertEquals(2, db.rows("SELECT * FROM PEOPLE").size());
     }
 
-    @Disabled("Bug: if the database can't be reached (here, a wrong password), the first "
-            + "write() throws a NullPointerException, because there is no column type "
-            + "table to build the insert from, instead of returning false.")
     @Test
     void writesFailWithoutThrowingWhenTheDatabaseCantBeReached() {
         Properties props = tableProps("");
@@ -150,14 +144,22 @@ class DBRecordWriterTest {
         assertDoesNotThrow(() -> assertFalse(w.write(record("ID", 1, "NAME", "alice"))));
     }
 
-    @Disabled("Bug: when the first record has a field the table doesn't have, building "
-            + "the insert unboxes a missing column type and throws a "
-            + "NullPointerException instead of reporting the failed write.")
     @Test
     void aFieldTheTableLacksFailsTheWriteWithoutThrowing() {
         DBRecordWriter w = writer(tableProps(""));
 
         assertDoesNotThrow(() -> assertFalse(w.write(record("ID", 1, "NICKNAME", "al"))));
         w.close();
+    }
+
+    @Test
+    void aValidRecordIsStillWrittenAfterOneWithAnUnknownField() throws SQLException {
+        DBRecordWriter w = writer(tableProps(""));
+
+        assertFalse(w.write(record("ID", 1, "NICKNAME", "al")));
+        assertTrue(w.write(record("ID", 2, "NAME", "bob")));
+        w.close();
+
+        assertEquals(List.of(Map.of("ID", 2, "NAME", "bob")), db.rows("SELECT ID, NAME FROM PEOPLE"));
     }
 }

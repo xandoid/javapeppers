@@ -40,6 +40,18 @@ public class DBRecordWriter extends DestinationWriter {
 
     public boolean close() {
         boolean retval = false;
+        // The prepared insert belongs to this connection; drop it so a later
+        // reset() prepares a new one on the new connection.
+        if (pstmt != null) {
+            try {
+                pstmt.close();
+            } catch (SQLException e) {
+                logger.error(e.toString());
+            }
+            pstmt = null;
+        }
+        insertsql = null;
+        initialized = false;
         if (con != null) {
             try {
                 if (!con.getAutoCommit()) {
@@ -58,12 +70,17 @@ public class DBRecordWriter extends DestinationWriter {
 
     public boolean reset() {
         close();
-        return doInitialization();
+        initialized = doInitialization();
+        return initialized;
     }
 
     public boolean write(Object data) {
         if (!initialized) {
             initialized = doInitialization();
+            if (!initialized) {
+                // Already logged; the next write will try to connect again.
+                return false;
+            }
         }
         boolean retval = false;
         if (data != null) {
@@ -81,7 +98,8 @@ public class DBRecordWriter extends DestinationWriter {
 
     protected boolean writeRecord(Object record) {
         boolean retval = false;
-        if (record instanceof RecordCapsule) {
+        // pstmt is null if preparing a configured db.query failed (logged).
+        if (record instanceof RecordCapsule && pstmt != null) {
             RecordCapsule rc = (RecordCapsule) record;
             int count = rc.getFieldCount();
 
@@ -124,10 +142,19 @@ public class DBRecordWriter extends DestinationWriter {
                     dbschema + "." + dbtable + "( "); //$NON-NLS-1$ //$NON-NLS-2$
             types = new int[rc.getFieldCount()];
             String comma = new String();
+            if (con == null || typeTable == null) {
+                logger.error("Cannot build an insert: no connection to " + dbschema + "." + dbtable);
+                return false;
+            }
             for (int idx = 0; idx < rc.getFieldCount(); idx++) {
                 String name = rc.getField(idx).getName();
-                //System.out.println(name);
-                types[idx] = typeTable.get(name);
+                Integer type = typeTable.get(name);
+                if (type == null) {
+                    logger.error("Cannot write record: " + dbschema + "." + dbtable + " has no column named "
+                            + name + " (column names must match field names exactly, including case)");
+                    return false;
+                }
+                types[idx] = type;
                 sbuff.append(comma + name);
                 comma = ","; //$NON-NLS-1$
             }
@@ -149,12 +176,14 @@ public class DBRecordWriter extends DestinationWriter {
             sbuff.append(")"); //$NON-NLS-1$
 
             try {
+                pstmt = con.prepareStatement(sbuff.toString());
+                // Only remember the insert once it's prepared, so a failure
+                // here is retried rather than leaving a null statement.
                 insertsql = sbuff.toString();
-                pstmt = con.prepareStatement(insertsql);
+                retval = true;
             } catch (SQLException e) {
                 logger.error(e.toString());
             }
-            retval = true;
         }
 
         return retval;
