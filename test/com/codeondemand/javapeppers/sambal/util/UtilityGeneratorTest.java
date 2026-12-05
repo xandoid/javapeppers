@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.sambal.util;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -129,9 +128,6 @@ class UtilityGeneratorTest {
         assertEquals("2021-06-15", UtilityGenerator.generateDate(millis(LocalDate.of(2021, 6, 15).atTime(10, 0))));
     }
 
-    @Disabled("Bug: both generateTimeStamp methods format the hour with \"hh\", a 12-hour "
-            + "clock with no AM/PM, so 15:30 comes out as 03:30; and the range version "
-            + "joins the fraction to the seconds without a separator (\"...:30123456\").")
     @Test
     void timestampsUseA24HourClock() {
         long t = millis(LocalDateTime.of(2021, 6, 15, 15, 30, 45));

@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.sambal.util;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.sambal.domain.telco.CallDetailRecordReader;
 import com.codeondemand.javapeppers.sambal.fields.TokenField;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -42,7 +41,6 @@ class SambalProcessorsTest {
         assertEquals("REAL", rec.getField("LAT").getMetaData("typeName"));
     }
 
-    @Disabled(GRID_BUG)
     @Test
     void gridGeocodesFallInsideTheGrid() {
         GridGeocodeGenerator g = new GridGeocodeGenerator();
@@ -53,13 +51,6 @@ class SambalProcessorsTest {
         }
     }
 
-    private static final String GRID_BUG = "Bug: GridGeocodeGenerator never adds coordinates. "
-            + "initialize(Object[]) doesn't mark it initialized, so processRecord() initializes "
-            + "again via initialize(pmap), which resolves to FlowNode.initialize(TreeMap) "
-            + "(whose doInitialization() returns false), not its own initialize(Object[]); "
-            + "and set up from a config, it never reaches initialize(Object[]) at all.";
-
-    @Disabled(GRID_BUG)
     @Test
     void gridGeocodesWorkWhenSetUpFromConfig() {
         GridGeocodeGenerator g = new GridGeocodeGenerator();

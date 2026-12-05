@@ -1,8 +1,15 @@
 package com.codeondemand.javapeppers.sambal.fields;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.StringTokenizer;
 
+/**
+ * Samples one of a set of categories, each with a weight, given as
+ * "name:weight" strings (for example "red:3" and "blue:1" give red three
+ * times as often as blue).
+ */
 public class CategoryToken extends TokenField {
 
     public CategoryToken(String name) {
@@ -10,50 +17,41 @@ public class CategoryToken extends TokenField {
     }
 
     public String getNextValue() {
-        String retval = null;
-        if (tlist != null) {
-            int idx = rangen.nextInt(tlist.length);
-            retval = tlist[idx];
+        if (total <= 0) {
+            return null;
         }
-        return retval;
-    }
-
-    public boolean initialize(int type, String[] list) {
-
-        boolean retval = super.initialize(type);
-
-        int totalcount = 0;
-        for (String aList1 : list) {
-            StringTokenizer foo = new StringTokenizer(aList1, ":");
-            if (foo.countTokens() == 2) {
-                try {
-                    // String token =
-                    foo.nextToken();
-                    int value = Integer.valueOf(foo.nextToken());
-                    totalcount += value;
-                } catch (NumberFormatException nfe) {
-                    nfe.printStackTrace();
-                    retval = false;
-                }
+        long pick = (long) (rangen.nextDouble() * total);
+        for (int i = 0; i < tokens.size(); i++) {
+            if (pick < cumulative.get(i)) {
+                return tokens.get(i);
             }
         }
+        return tokens.get(tokens.size() - 1);
+    }
 
-        double factor = 1.0;
-        while (totalcount > 1000) {
-            totalcount = totalcount / 10;
-            factor = factor / 10;
-        }
-        tlist = new String[totalcount];
-        int index = 0;
-        for (String aList : list) {
-            StringTokenizer foo = new StringTokenizer(aList, ":");
+    /**
+     * Sets the categories. Each entry is "name:weight"; entries without a
+     * weight are ignored. Weights are used as given: they used to be scaled
+     * down with truncation when they added up to more than 1000, which lost
+     * small categories and left slots that produced null.
+     *
+     * @return false if the type is invalid or a weight isn't a number
+     */
+    public boolean initialize(int type, String[] list) {
+        boolean retval = super.initialize(type);
+        tokens.clear();
+        cumulative.clear();
+        total = 0;
+        for (String entry : list) {
+            StringTokenizer foo = new StringTokenizer(entry, ":");
             if (foo.countTokens() == 2) {
                 try {
                     String token = foo.nextToken();
-                    int value = Integer.valueOf(foo.nextToken());
-                    value = (int) (value * factor);
-                    for (int j = 0; j < value; j++) {
-                        tlist[index++] = token;
+                    int weight = Integer.parseInt(foo.nextToken().trim());
+                    if (weight > 0) {
+                        total += weight;
+                        tokens.add(token);
+                        cumulative.add(total);
                     }
                 } catch (NumberFormatException nfe) {
                     nfe.printStackTrace();
@@ -61,10 +59,12 @@ public class CategoryToken extends TokenField {
                 }
             }
         }
-
         return retval;
     }
 
-    private Random rangen = new Random();
-    private String[] tlist = null;
+    private final Random rangen = new Random();
+    private final List<String> tokens = new ArrayList<>();
+    /** Running totals of the weights, in the same order as tokens. */
+    private final List<Long> cumulative = new ArrayList<>();
+    private long total = 0;
 }

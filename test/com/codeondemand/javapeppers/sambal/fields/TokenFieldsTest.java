@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.sambal.fields;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -105,9 +104,6 @@ class TokenFieldsTest {
         assertNotNull(token(TokenField.TIMESTAMP_TOKEN).getNextValue());
     }
 
-    @Disabled("Bug: SHA-256 tokens only generate a value while a static digest field is "
-            + "still null, so the first SHA-256 token ever used gets one value and then "
-            + "repeats it, and any other SHA-256 token gets null.")
     @Test
     void sha256TokensProduceAFreshValueEveryTime() {
         TokenField first = token(TokenField.SHA256_TOKEN);
@@ -121,8 +117,6 @@ class TokenFieldsTest {
         assertNotNull(second.getNextValue());
     }
 
-    @Disabled("Bug: ALPHA_TOKEN is an accepted type but has no generator, so it always "
-            + "produces null.")
     @Test
     void alphaTokensProduceLetters() {
         TokenField t = new TokenField("F");
@@ -151,9 +145,6 @@ class TokenFieldsTest {
         assertEquals(0.75, counts.get("a") / 20_000.0, 0.03);
     }
 
-    @Disabled("Bug: when the weights add up to more than 1000 they are scaled down with "
-            + "truncation, so small categories vanish and the unfilled slots produce null "
-            + "(here b never appears and some values are null).")
     @Test
     void categoryTokensWithLargeWeightsKeepEveryCategory() {
         CategoryToken t = new CategoryToken("C");

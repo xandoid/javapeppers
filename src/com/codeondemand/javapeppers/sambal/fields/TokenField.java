@@ -69,6 +69,9 @@ public class TokenField extends DataField {
             case ALPHA_NUMERIC_TOKEN:
                 current_value = UtilityGenerator.generateRandomAlphaNumericString(length);
                 break;
+            case ALPHA_TOKEN:
+                current_value = UtilityGenerator.generateRandomAlphaString(length);
+                break;
             case NUMERIC_TOKEN:
                 current_value = UtilityGenerator.generateRandomNumericString(length, precision, delimiter, decsep);
                 break;
@@ -79,13 +82,16 @@ public class TokenField extends DataField {
                 current_value = literal_val;
                 break;
             case SHA256_TOKEN:
-                if (mMessageDigest == null) {
-                    try {
+                // A fresh hash every time. (This only generated one while a
+                // static digest was still null, so values repeated, and other
+                // SHA-256 fields got none.)
+                try {
+                    if (mMessageDigest == null) {
                         mMessageDigest = MessageDigest.getInstance("SHA-256");
-                        current_value = UtilityGenerator.generateSHA256(mMessageDigest);
-                    } catch (NoSuchAlgorithmException e) {
-                        e.printStackTrace();
                     }
+                    current_value = UtilityGenerator.generateSHA256(mMessageDigest);
+                } catch (NoSuchAlgorithmException e) {
+                    e.printStackTrace();
                 }
                 break;
             case IDENTITY_TOKEN:
@@ -186,7 +192,8 @@ public class TokenField extends DataField {
     private GregorianCalendar minDate = null;
     private Random rangen = new Random();
     private ArrayList<String> list = null;
-    private static MessageDigest mMessageDigest = null;
+    // Per field: MessageDigest isn't thread-safe, and fields may be used on different threads.
+    private MessageDigest mMessageDigest = null;
     public static final int UNDEFINED_TOKEN = 0;
     public static final int MIN_TOKEN_TYPE = 1;
 
