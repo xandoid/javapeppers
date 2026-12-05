@@ -73,12 +73,12 @@ public class SanitizeTransform extends RecordTransform {
 
         if (pmap.containsKey(UtilityGenerator.PARAM_MIN)) {          String tmin = pmap.get(UtilityGenerator.PARAM_MIN).toString();
             StringTokenizer stok = new StringTokenizer(tmin, "-");
-            min.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()));
+            min.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()) - 1, Integer.parseInt(stok.nextToken())); // yyyy-MM-dd; Calendar months start at 0
         }
         if (pmap.containsKey(UtilityGenerator.PARAM_MAX)) {
             String tmax = pmap.get(UtilityGenerator.PARAM_MAX).toString();
             StringTokenizer stok = new StringTokenizer(tmax, "-");
-            max.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()));
+            max.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()) - 1, Integer.parseInt(stok.nextToken())); // yyyy-MM-dd; Calendar months start at 0
         }
         dc.setData(UtilityGenerator.generateTimeStamp(min.getTimeInMillis(), max.getTimeInMillis()));
 
@@ -95,12 +95,12 @@ public class SanitizeTransform extends RecordTransform {
         if (pmap.containsKey(UtilityGenerator.PARAM_MIN)) {
             String tmin = pmap.get(UtilityGenerator.PARAM_MIN).toString();
             StringTokenizer stok = new StringTokenizer(tmin, "-");
-            min.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()));
+            min.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()) - 1, Integer.parseInt(stok.nextToken())); // yyyy-MM-dd; Calendar months start at 0
         }
         if (pmap.containsKey(UtilityGenerator.PARAM_MAX)) {
             String tmax = pmap.get(UtilityGenerator.PARAM_MAX).toString();
             StringTokenizer stok = new StringTokenizer(tmax, "-");
-            max.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()));
+            max.set(Integer.parseInt(stok.nextToken()), Integer.parseInt(stok.nextToken()) - 1, Integer.parseInt(stok.nextToken())); // yyyy-MM-dd; Calendar months start at 0
         }
 
         dc.setData(UtilityGenerator.generateDate(min.getTimeInMillis(), max.getTimeInMillis()));
@@ -126,7 +126,7 @@ public class SanitizeTransform extends RecordTransform {
     }
 
     private void setIntegerData(DataCapsule dc) {
-        @SuppressWarnings("unused") double min = 0.0;
+        double min = 0.0;
         double max = 100.0;
         double stddev = 25.0;
         double mean = 50.0;
@@ -142,7 +142,7 @@ public class SanitizeTransform extends RecordTransform {
         if (pmap.containsKey("stddev")) {
             stddev = Double.parseDouble(pmap.get(UtilityGenerator.PARAM_STDDEV).toString());
         }
-        dc.setData(UtilityGenerator.generateRandomGaussianInteger(mean, stddev, false, 0, 0, max));
+        dc.setData(UtilityGenerator.generateRandomGaussianInteger(mean, stddev, false, 0, min, max));
 
     }
 

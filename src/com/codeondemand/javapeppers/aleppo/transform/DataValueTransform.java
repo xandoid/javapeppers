@@ -70,7 +70,7 @@ public class DataValueTransform extends RecordTransform {
         boolean retval = false;
         if (pmap.containsKey(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE) && pmap.containsKey(AleppoConstants.ALEPPO_DELIMITER_KEY)) {
             initialized = loadTranslationTables((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE), (String) pmap.get(AleppoConstants.ALEPPO_DELIMITER_KEY));
-            retval = true;
+            retval = initialized; // false if the table couldn't be loaded
         } else {
             logger.error("Unable to load a translation map, no parameters specified");
         }
@@ -79,6 +79,10 @@ public class DataValueTransform extends RecordTransform {
 
     private boolean loadTranslationTables(String file, String delim) {
         boolean retval = false;
+        if (ClassLoader.getSystemResource(file) == null) {
+            logger.error("Translation table not found on the classpath: " + file);
+            return false;
+        }
         StreamSource source = new StreamSource(ClassLoader.getSystemResourceAsStream(file));
 
         BufferedReader rdr = new BufferedReader(new InputStreamReader(source.getInputStream()));
