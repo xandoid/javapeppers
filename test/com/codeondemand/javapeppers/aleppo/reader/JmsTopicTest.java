@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.testsupport.EmbeddedBroker;
 import com.codeondemand.javapeppers.aleppo.writer.JMSTopicWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -93,9 +92,6 @@ class JmsTopicTest {
         assertFalse(writer.write("hello"));
     }
 
-    @Disabled("Bug: JMSTopicReader keeps only the latest message. Messages that arrive "
-            + "before read() takes the previous one overwrite it and are lost, and read() "
-            + "then waits for one that already came.")
     @Test
     void messagesThatArriveTogetherAreAllRead() throws Exception {
         JMSTopicReader reader = subscribe("orders");
@@ -111,8 +107,6 @@ class JmsTopicTest {
         reader.close();
     }
 
-    @Disabled("Bug: JMSTopicWriter.write() catches a failed send and still returns true, "
-            + "so a record that never reached the broker is counted as delivered.")
     @Test
     void aFailedSendIsReportedAsAFailure() throws Exception {
         JMSTopicWriter writer = publisher("orders");

@@ -60,14 +60,17 @@ public class JMSTopicWriter extends DestinationWriter {
         if (!initialized) {
             initialized = doInitialization();
         }
-        if (initialized) {
+        if (data == null) {
+            retval = false;
+        } else if (initialized) {
             TextMessage msg;
             try {
                 msg = session.createTextMessage(data.toString());
                 prod.send(msg);
             } catch (JMSException e) {
-                // TODO Auto-generated catch block
+                // The record didn't reach the broker; don't count it as written.
                 e.printStackTrace();
+                retval = false;
             }
         } else {
             retval = false;

@@ -7,6 +7,8 @@ import org.apache.activemq.ActiveMQConnection;
 import org.apache.activemq.ActiveMQConnectionFactory;
 
 import javax.jms.*;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 /**
  * @author Gary Anderson
@@ -54,17 +56,13 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
      */
     @Override
     public Object read() {
-        while (!received) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        }
-        synchronized (this) {
-            received = false;
-            return new String(message);
+        // Blocks until a message is available. Messages are queued as they
+        // arrive, so none are lost if several come in between reads.
+        try {
+            return messages.take();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
         }
     }
 
@@ -109,18 +107,16 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
     private MessageConsumer consumer = null;
 
     private boolean initialized = false;
-    private boolean received = false;
-    private String message = null;
+    private final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
 
     /* (non-Javadoc)
      * @see javax.jms.MessageListener#onMessage(javax.jms.Message)
      */
-    public synchronized void onMessage(Message arg0) {
+    public void onMessage(Message arg0) {
         if (arg0 instanceof TextMessage) {
             TextMessage msg = (TextMessage) arg0;
             try {
-                message = msg.getText();
-                received = true;
+                messages.add(msg.getText());
             } catch (JMSException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
