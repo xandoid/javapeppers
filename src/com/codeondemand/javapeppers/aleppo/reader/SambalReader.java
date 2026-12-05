@@ -30,13 +30,13 @@ public class SambalReader extends SourceReader {
             if (fieldSpec instanceof DataField) {
                 if (firstread) {
                     retval.addDataCapsule(new DataCapsule(fieldSpec.getName(), fieldSpec.getName()), false);
-
-                    firstread = false;
                 } else {
                     retval.addDataCapsule(new DataCapsule(fieldSpec.getName(), fieldSpec.getNextValue()), false);
                 }
             }
         }
+        // The header covers every field, so it's done only after the loop.
+        firstread = false;
         return retval;
     }
 

@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Element;
@@ -52,10 +51,14 @@ class XMLDocReaderTest {
         assertEquals(List.of(), readAll(reader));
     }
 
-    @Disabled("Bug: if no document was loaded, read() throws a NullPointerException. "
-            + "That happens for a missing or malformed file, and always when the reader "
-            + "is set up from a dataflow config: the inherited doInitialization() only "
-            + "opens the file and never parses it (there's no way to name the element).")
+    @Test
+    void canBeSetUpFromConfigWithFileAndNodename() throws IOException {
+        XMLDocReader reader = new XMLDocReader();
+        reader.initialize(params("file", doc().toString(), "nodename", "item"));
+
+        assertEquals(List.of("apple", "pear"), readAll(reader).stream().map(n -> ((Element) n).getTextContent()).toList());
+    }
+
     @Test
     void readDoesNotThrowWhenNoDocumentWasLoaded() throws IOException {
         XMLDocReader missing = new XMLDocReader();

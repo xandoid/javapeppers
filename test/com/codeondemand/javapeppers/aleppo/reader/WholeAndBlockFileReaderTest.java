@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -64,9 +63,6 @@ class WholeAndBlockFileReaderTest {
         assertArrayEquals(Files.readAllBytes(file), (byte[]) reader.read());
     }
 
-    @Disabled("Bug: in binary mode WholeFileReader never signals the end. After returning "
-            + "the file it keeps returning a zero-filled buffer of the same size, so a "
-            + "dataflow reading it never finishes.")
     @Test
     void wholeFileReaderEndsAfterABinaryFile() throws IOException {
         WholeFileReader reader = new WholeFileReader();
@@ -122,9 +118,6 @@ class WholeAndBlockFileReaderTest {
                 HexFormat.of().formatHex((byte[]) reader.read()));
     }
 
-    @Disabled("Bug: in binary mode, initialize() returns false even when the file opened "
-            + "fine, and close() logs an error, returns false and leaves the stream open. "
-            + "Affects both WholeFileReader and BlockFileReader.")
     @Test
     void binaryModeReportsSuccessAndClosesItsStream() throws IOException {
         Path file = binaryFile(100);

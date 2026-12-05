@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.aleppo.reader;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.sambal.fields.DataField;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -117,9 +116,6 @@ class GeneratingReadersTest {
         assertEquals((Integer) first.get("B") + 1, second.get("B"));
     }
 
-    @Disabled("Bug: the first record is meant to be a header of field names, but only "
-            + "the first field gets its name; the rest already hold generated values "
-            + "(here B=1 instead of B=\"B\"), and that value is used up.")
     @Test
     void sambalReaderStartsWithAHeaderOfFieldNames() {
         assertEquals(Map.of("A", "A", "B", "B"), fields(sambal().read()));
