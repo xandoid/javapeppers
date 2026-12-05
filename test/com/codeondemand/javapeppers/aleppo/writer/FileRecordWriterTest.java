@@ -172,4 +172,49 @@ class FileRecordWriterTest {
 
         assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(out));
     }
+
+    // ---- max_rows -----------------------------------------------------------------
+
+    private static List<String> lines(Path p) throws IOException {
+        return Files.exists(p) ? Files.readAllLines(p) : List.of();
+    }
+
+    @Test
+    void maxRowsStartsNumberedFilesAndKeepsEveryRow() throws IOException {
+        FileRecordWriter w = writer(dir.resolve("out.txt"), "max_rows", "2");
+
+        for (int i = 1; i <= 5; i++) {
+            w.write("row" + i);
+        }
+        w.close();
+
+        assertEquals(List.of("row1", "row2"), lines(dir.resolve("out.txt")));
+        assertEquals(List.of("row3", "row4"), lines(dir.resolve("out-1.txt")));
+        assertEquals(List.of("row5"), lines(dir.resolve("out-2.txt")));
+    }
+
+    @Test
+    void maxRowsWithAppendKeepsAddingToTheSameFile() throws IOException {
+        FileRecordWriter w = writer(dir.resolve("out.txt").toString(), true, new Properties(), "max_rows", "2");
+
+        for (int i = 1; i <= 5; i++) {
+            w.write("row" + i);
+        }
+        w.close();
+
+        assertEquals(List.of("row1", "row2", "row3", "row4", "row5"), lines(dir.resolve("out.txt")));
+    }
+
+    @Test
+    void resetStillStartsTheFileOver() throws IOException {
+        Path out = dir.resolve("out.txt");
+        FileRecordWriter w = writer(out);
+        w.write("before");
+
+        w.reset();
+        w.write("after");
+        w.close();
+
+        assertEquals(List.of("after"), lines(out));
+    }
 }
