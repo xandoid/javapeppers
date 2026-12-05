@@ -29,8 +29,20 @@ public class RecordFile {
                 readNextLine();
             }
         } catch (IOException ioe) {
-            ioe.printStackTrace();
-            System.exit(1);
+            // Treat an unreadable file (missing, a directory, no permission) as
+            // having no records. This used to call System.exit(1), ending the
+            // whole JVM.
+            logger.error("Unable to read record file " + filename + ": " + ioe);
+            eof = true;
+            current = null;
+            if (rdr != null) {
+                try {
+                    rdr.close();
+                } catch (IOException e) {
+                    logger.warn("Error closing " + filename + ": " + e);
+                }
+                rdr = null;
+            }
         }
     }
 
