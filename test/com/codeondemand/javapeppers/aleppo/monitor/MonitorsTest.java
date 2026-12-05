@@ -5,7 +5,6 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.testsupport.RecordingObserver;
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -120,9 +119,6 @@ class MonitorsTest {
         assertEquals(0, ((SummaryStatistics) s.stats.get("B")).getN());
     }
 
-    @Disabled("Bug: done() writes the report through a new FileRecordWriter without giving "
-            + "it parameters or properties, which FileRecordWriter.initialize() reads, so "
-            + "writing the report to a file throws a NullPointerException.")
     @Test
     void fieldStatisticsWritesItsReportToTheFile() throws IOException {
         Path out = dir.resolve("stats.txt");
@@ -171,8 +167,6 @@ class MonitorsTest {
         assertEquals("9.0", n.get(4));
     }
 
-    @Disabled("Bug: the first value seen for a field is stored with a count of 0, so it is "
-            + "under-counted by one (here red appears twice but is reported as 1).")
     @Test
     void fieldFrequencyCountsEveryOccurrenceOfAValue() throws IOException {
         Path report = frequencies(record("C", "red"), record("C", "red"), record("C", "blue"));

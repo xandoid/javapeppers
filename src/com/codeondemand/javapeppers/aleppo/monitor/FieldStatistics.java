@@ -11,6 +11,7 @@ import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
 import org.apache.logging.log4j.LogManager;
 
 import java.util.Iterator;
+import java.util.Properties;
 import java.util.TreeMap;
 
 public class FieldStatistics extends MonitorProcess {
@@ -36,6 +37,9 @@ public class FieldStatistics extends MonitorProcess {
         }
         if (pmap.containsKey("file")) {
             FileRecordWriter fwrtr = new FileRecordWriter();
+            // FileRecordWriter.initialize() reads its parameters and properties.
+            fwrtr.setPmap(new TreeMap<>());
+            fwrtr.setProperties(props != null ? props : new Properties());
             if (fwrtr.initialize(pmap.get("file").toString(), false)) {
                 fwrtr.write(sb.toString());
                 fwrtr.close();
