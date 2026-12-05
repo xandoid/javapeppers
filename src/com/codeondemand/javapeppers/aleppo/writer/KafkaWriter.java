@@ -22,6 +22,14 @@ import java.util.Properties;
 public class KafkaWriter extends DestinationWriter {
 
     public boolean close() {
+        // Sends are asynchronous; flush and close so buffered records are
+        // delivered before the flow ends.
+        if (kprod != null) {
+            kprod.flush();
+            kprod.close();
+            kprod = null;
+        }
+        initialized = false;
         return true;
     }
 
@@ -33,6 +41,10 @@ public class KafkaWriter extends DestinationWriter {
         boolean retval = true;
         if (!initialized) {
             initialized = doInitialization();
+            if (!initialized) {
+                logger.error("KafkaWriter needs keyfield, msgfield, brokerlist and topic parameters");
+                return false;
+            }
         }
         if (record instanceof RecordCapsule) {
             RecordCapsule rc = (RecordCapsule) record;
