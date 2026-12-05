@@ -321,7 +321,8 @@ public class MiscUtil {
     public static String decodeSimpleB64String(String input) {
         String retval = null;
         try {
-            retval = new String(urlSafeCodec.encode(input.getBytes()), "UTF-8");
+            // Decode (this used to call encode).
+            retval = new String(urlSafeCodec.decode(input.getBytes()), "UTF-8");
         } catch (UnsupportedEncodingException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();

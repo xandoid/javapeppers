@@ -1,10 +1,11 @@
 package com.codeondemand.javapeppers.aleppo.transform;
 
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
-import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
+import org.apache.commons.codec.binary.Base64;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 
 public class FieldDecoder extends RecordTransform {
@@ -13,20 +14,12 @@ public class FieldDecoder extends RecordTransform {
     public RecordCapsule processRecord(RecordCapsule input) {
 
         if (field != null && input.getField(field) != null && !input.getField(field).isNull()) {
-            String foo = input.getField(field).getData().toString();
-            String bar = MiscUtil.decodeSimpleB64String(foo);
-            StringBuilder sb = new StringBuilder();
-            ByteArrayInputStream bais = new ByteArrayInputStream(bar.getBytes());
-            try {
-                int sChunk = 16378;
-                byte[] buffer = new byte[sChunk];
-                GZIPInputStream gzis = new GZIPInputStream(bais);
-                while (gzis.read(buffer, 0, sChunk) != -1) {
-                    String s = new String(buffer);
-                    sb.append(s);
-                }
-
-                input.getField(field).setData(sb.toString());
+            String encoded = input.getField(field).getData().toString();
+            // Decode to bytes and gunzip those directly: the compressed data is
+            // binary and must not pass through a String.
+            byte[] zipped = Base64.decodeBase64(encoded);
+            try (GZIPInputStream gzis = new GZIPInputStream(new ByteArrayInputStream(zipped))) {
+                input.getField(field).setData(new String(gzis.readAllBytes(), StandardCharsets.UTF_8));
             } catch (IOException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();

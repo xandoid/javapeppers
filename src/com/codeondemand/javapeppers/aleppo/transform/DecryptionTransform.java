@@ -20,13 +20,15 @@ public class DecryptionTransform extends RecordTransform {
     public RecordCapsule doTransform(RecordCapsule input) {
         if (!initialized) {
             initialized = doInitialization();
-            if (initialized) {
-                if (input.getField(input_field) != null && !input.getField(input_field).isNull()) {
-                    byte[] foo = (byte[]) input.getField(input_field).getData();
-                    String txt = decrypt(foo, pkey);
-                    DataCapsule dc = new DataCapsule(output_field, txt);
-                    input.addDataCapsule(dc, false);
-                }
+        }
+        // Decrypt every record (this used to sit inside the block above, so
+        // only the first record was decrypted).
+        if (initialized) {
+            if (input.getField(input_field) != null && !input.getField(input_field).isNull()) {
+                byte[] foo = (byte[]) input.getField(input_field).getData();
+                String txt = decrypt(foo, pkey);
+                DataCapsule dc = new DataCapsule(output_field, txt);
+                input.addDataCapsule(dc, false);
             }
         }
         return input;

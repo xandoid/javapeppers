@@ -3,8 +3,8 @@ package com.codeondemand.javapeppers.aleppo.transform;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.testsupport.ClasspathFile;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.crypto.Cipher;
@@ -111,8 +111,6 @@ class TransformsTest {
         }
     }
 
-    @Disabled("Bug: if the translation file isn't on the classpath, initialization throws a "
-            + "NullPointerException (reading from a null stream) instead of logging an error.")
     @Test
     void dataValueTransformWithAMissingFileFailsToInitializeWithoutThrowing() {
         DataValueTransform t = new DataValueTransform();
@@ -175,9 +173,6 @@ class TransformsTest {
         assertEquals("x", field(t.processRecord(record("OTHER", "x")), "OTHER"));
     }
 
-    @Disabled("Bug: min and max for dates are read as yyyy-MM-dd but the month is passed "
-            + "to Calendar, which counts months from 0, so every bound is a month late "
-            + "(2010-06-15 becomes 2010-07-15).")
     @Test
     void sanitizeDateRangeIsReadAsWritten() {
         SanitizeTransform t = configured(new SanitizeTransform(), "field", "D", "type", "date",
@@ -186,12 +181,13 @@ class TransformsTest {
         assertEquals("2010-06-15", field(t.processRecord(record("D", "x")), "D"));
     }
 
-    @Disabled("Bug: for integers the min parameter is parsed but never used; 0 is always "
-            + "passed as the minimum.")
+    // The generator redraws until a value lands in [min, max], so a range the
+    // distribution can't reach would loop forever; hence the timeout.
     @Test
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void sanitizeIntegerRespectsMin() {
         SanitizeTransform t = configured(new SanitizeTransform(), "field", "N", "type", "integer",
-                "mean", "10", "stddev", "5", "min", "40", "max", "60");
+                "mean", "50", "stddev", "15", "min", "40", "max", "60");
 
         for (int i = 0; i < 50; i++) {
             int n = (Integer) field(t.processRecord(record("N", 0)), "N");
@@ -238,8 +234,6 @@ class TransformsTest {
         assertEquals("123-45-6789", field(out, "SSN_OUT"));
     }
 
-    @Disabled("Bug: DecryptionTransform only decrypts the first record. The decrypting code is "
-            + "nested inside its \"if (!initialized)\" block, so once initialized it does nothing.")
     @Test
     void decryptionDecryptsEveryRecord() throws Exception {
         Keys keys = rsaKeys();
@@ -256,9 +250,6 @@ class TransformsTest {
 
     // ---- FieldDecoder -----------------------------------------------------------
 
-    @Disabled("Bug: FieldDecoder never decodes. It relies on MiscUtil.decodeSimpleB64String, "
-            + "which encodes instead of decoding; and it treats the gzipped bytes as a String "
-            + "and appends its whole read buffer, which would corrupt the result anyway.")
     @Test
     void fieldDecoderUnzipsABase64GzippedField() throws IOException {
         ByteArrayOutputStream zipped = new ByteArrayOutputStream();
