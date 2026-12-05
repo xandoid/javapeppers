@@ -57,8 +57,10 @@ public class RandomPercentageFilter extends RecordFilter {
         RecordCapsule retval = input;
         if (input != null && initialized) {
             if (rangen != null) {
-                double adjust = (objectsPassed - objectsNotPassed) * 2.0 / ((objectsPassed + objectsNotPassed) * 1.0);
-                if ((filterPct < 90) && rangen.nextDouble() + adjust > filterPct / 100.0) {
+                // Pass each record independently with probability pct/100.
+                // (A feedback term here used to pull the rate toward 50%, and
+                // a pct of 90 or more used to pass everything.)
+                if (rangen.nextDouble() >= filterPct / 100.0) {
                     logger.debug(AleppoMessages.getString("RandomPercentageFilter.2") + input.toString()); //$NON-NLS-1$
                     retval = null;
                 } else {
