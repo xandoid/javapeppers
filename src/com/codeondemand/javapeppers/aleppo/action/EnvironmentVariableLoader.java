@@ -30,7 +30,7 @@ public class EnvironmentVariableLoader extends RecordProcessor {
                 if (val != null) {
                     input.addDataCapsule(new DataCapsule(temp, val), false);
                 }
-                if (props != null) {
+                if (props != null && val != null) {
                     props.setProperty(temp, val);
                 }
             }

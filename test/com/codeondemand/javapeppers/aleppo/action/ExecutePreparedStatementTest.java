@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
@@ -86,9 +85,6 @@ class ExecutePreparedStatementTest {
         assertEquals("", field(out, "FULL"));
     }
 
-    @Disabled("Bug: without a keypfx parameter the prefix is null, so the db.* properties "
-            + "are looked up as \"nulldb.url\" and so on. No connection is made, and "
-            + "processRecord() throws a NullPointerException.")
     @Test
     void worksWithoutAKeypfx() {
         ExecutePreparedStatement p = lookup("fields", "WHO", "output", "CODE|FULL");

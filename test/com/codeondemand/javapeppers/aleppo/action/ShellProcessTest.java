@@ -2,7 +2,6 @@ package com.codeondemand.javapeppers.aleppo.action;
 
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -59,9 +58,6 @@ class ShellProcessTest {
         assertNotNull(shell("command", "false", "exit_code.none", "true").processRecord(record("N", 1)));
     }
 
-    @Disabled("Bug: ShellProcess waits for the command to exit before reading its output. A "
-            + "command that writes more than the OS pipe buffer (about 64 KB) blocks on the "
-            + "full pipe and never exits, so ShellProcess hangs.")
     @Test
     void aCommandWithLotsOfOutputDoesNotHang() {
         RecordCapsule out = shell("command", "seq", "args", "1|50000").processRecord(record("N", 1));

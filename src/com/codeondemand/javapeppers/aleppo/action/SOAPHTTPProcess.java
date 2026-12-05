@@ -7,12 +7,11 @@ import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.aleppo.reader.FileSourceReader;
-import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.net.ssl.HttpsURLConnection;
 import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -115,19 +114,21 @@ public class SOAPHTTPProcess extends RecordProcessor {
             }
             logger.debug("URL Class:" + u);
 
-            HttpsURLConnection c = null;
+            // HttpURLConnection covers both http:// and https:// URLs.
+            HttpURLConnection c = null;
             StringBuilder outputsb = new StringBuilder();
             try {
                 if (u != null) {
-                    c = (HttpsURLConnection) u.openConnection();
+                    c = (HttpURLConnection) u.openConnection();
                 }
                 if (c != null) {
                     c.setRequestMethod("POST");
 
                     String userPass = userid + ":" + pwd;
-                    String base64UserPass = base64Encode(userPass.getBytes());
-
-                    c.addRequestProperty("Authorization", "Basic " + base64UserPass);
+                    if (userid != null) {
+                        String base64UserPass = base64Encode(userPass.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        c.addRequestProperty("Authorization", "Basic " + base64UserPass);
+                    }
                     c.addRequestProperty("SOAPAction", "Send");
                     c.setAllowUserInteraction(true);
                     c.setDoInput(true);
@@ -185,9 +186,13 @@ public class SOAPHTTPProcess extends RecordProcessor {
         this.soapRequest = soap_request;
     }
 
+    /**
+     * Standard base64, as HTTP Basic auth expects. (This used to be
+     * MiscUtil.encodeB64String, which encodes twice and adds a line break that
+     * isn't allowed in a header, so every request failed.)
+     */
     private static String base64Encode(byte[] bytes) {
-        return MiscUtil.encodeB64String(new String(bytes));
-
+        return java.util.Base64.getEncoder().encodeToString(bytes);
     }
 
     protected String userid = null;
