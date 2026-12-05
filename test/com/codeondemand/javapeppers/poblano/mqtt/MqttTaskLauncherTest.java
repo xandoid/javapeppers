@@ -1,7 +1,6 @@
 package com.codeondemand.javapeppers.poblano.mqtt;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,7 +33,7 @@ class MqttTaskLauncherTest {
         return Files.writeString(dir.resolve("tasks.xml"), """
                 <config>
                   <brokers>
-                    <broker name="main" ip="10.0.0.5" port="1883"/>
+                    <broker name="main" ip="10.0.0.5" port="1883" uid="svc" pwd="s3cret"/>
                     <broker name="backup" ip="10.0.0.6" port="1884"/>
                   </brokers>
                   <tasks>
@@ -56,6 +55,9 @@ class MqttTaskLauncherTest {
         assertTrue(t.initialized);
         assertEquals("t1", t.taskName);
         assertEquals("10.0.0.5", t.pubBroker.getIp());
+        assertEquals("svc", t.pubBroker.getUid(), "broker credentials are read from the config");
+        assertEquals("s3cret", t.pubBroker.getPwd());
+        assertNull(t.subBroker.getUid(), "a broker without credentials has none");
         assertEquals("1884", t.subBroker.getPort());
         assertEquals("out", t.getPub_topic());
         assertEquals("in", t.getSub_topic());
@@ -71,8 +73,6 @@ class MqttTaskLauncherTest {
         assertNull(RecordingTask.last);
     }
 
-    @Disabled("Bug: the qos attribute is read as the first byte of its text, so qos=\"1\" "
-            + "becomes 49 (the character '1'), which Paho rejects as a QoS.")
     @Test
     void qosIsReadAsANumber() throws IOException {
         new MqttTaskLauncher().initialize(config("pub_broker=\"main\" sub_broker=\"main\" qos=\"1\"").toString());
@@ -80,9 +80,6 @@ class MqttTaskLauncherTest {
         assertEquals(1, RecordingTask.last.getQos());
     }
 
-    @Disabled("Bug: a task with only one of pub_broker and sub_broker never starts: the "
-            + "missing one is looked up in a Hashtable with a null key, which throws, and "
-            + "the launcher logs the error and moves on.")
     @Test
     void aTaskNeedsOnlyTheBrokersItUses() throws IOException {
         new MqttTaskLauncher().initialize(config("pub_broker=\"main\" pub_topic=\"out\"").toString());

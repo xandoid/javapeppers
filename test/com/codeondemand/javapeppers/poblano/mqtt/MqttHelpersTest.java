@@ -14,7 +14,6 @@ import com.codeondemand.javapeppers.testsupport.LogCapture;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -96,9 +95,6 @@ class MqttHelpersTest {
         first.disconnect();
     }
 
-    @Disabled("Bug: addConnection(name, ...) stores the connection under name + \"_\" + "
-            + "the broker's name, but getConnection(name) and deleteConnection(name) look "
-            + "it up under name alone, so neither ever finds it.")
     @Test
     void connectorFindsAndDeletesAConnectionByName() throws Exception {
         MqttConnector c = new MqttConnector();
@@ -109,8 +105,6 @@ class MqttHelpersTest {
         assertFalse(client.isConnected());
     }
 
-    @Disabled("Bug: when the broker can't be reached, addConnection() returns a client that "
-            + "isn't connected instead of null, so the caller can't tell it failed.")
     @Test
     void connectorReturnsNullWhenItCantConnect() throws IOException {
         int closedPort;
@@ -122,9 +116,6 @@ class MqttHelpersTest {
                 new MqttBrokerInfo("down", "localhost", String.valueOf(closedPort))));
     }
 
-    @Disabled("Bug: MqttBrokerInfo's user and password are never passed to the broker "
-            + "(MqttConnector doesn't set them, and MqttTaskLauncher doesn't read them from "
-            + "the config), so a broker that requires a login rejects the connection.")
     @Test
     void connectorLogsInWithTheBrokersCredentials() throws Exception {
         try (EmbeddedBroker secured = new EmbeddedBroker("svc", "s3cret")) {
@@ -232,8 +223,6 @@ class MqttHelpersTest {
         pub.disconnect();
     }
 
-    @Disabled("Bug: MqttFilePublisher queues the file's lines on an MqttPublisherThread but "
-            + "never starts the thread, so nothing is published.")
     @Test
     void filePublisherPublishesEachLineThenEof() throws Exception {
         Path file = Files.writeString(dir.resolve("data.txt"), "one\ntwo\n");
@@ -253,9 +242,6 @@ class MqttHelpersTest {
         assertEquals(List.of("one", "two", "EOF"), List.of(reader.read(), reader.read(), reader.read()));
     }
 
-    @Disabled("Bug: MqttFilePublisher.register() sets a callback on the subscribe "
-            + "connection, so a publish-only task (no subscribe broker) throws a "
-            + "NullPointerException when initialized.")
     @Test
     void filePublisherDoesNotNeedASubscribeBroker() throws Exception {
         Path file = Files.writeString(dir.resolve("data.txt"), "one\n");

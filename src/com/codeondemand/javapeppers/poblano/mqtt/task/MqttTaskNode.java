@@ -74,10 +74,12 @@ public abstract class MqttTaskNode extends MqttSubscriber implements MqttCallbac
     protected void disconnect() {
         System.out.println("Disconnecting:" + this.getClass().toString());
         try {
-            if (mqtt_pub != null) {
+            // Only what is still connected (a publisher thread may already
+            // have disconnected the publish client).
+            if (mqtt_pub != null && mqtt_pub.isConnected()) {
                 mqtt_pub.disconnect();
             }
-            if (mqtt_sub != null) {
+            if (mqtt_sub != null && mqtt_sub != mqtt_pub && mqtt_sub.isConnected()) {
                 mqtt_sub.disconnect();
             }
         } catch (MqttException mqtte) {
