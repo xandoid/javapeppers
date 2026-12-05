@@ -18,6 +18,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.text.SimpleDateFormat;
 import java.util.EnumSet;
 import java.util.GregorianCalendar;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.StringTokenizer;
 
@@ -122,7 +123,7 @@ public class FileRecordWriter extends DestinationWriter {
                 }
                 row_count = row_count + 1;
                 if (row_count == max_rows) {
-                    reset();
+                    rotate();
                 }
             }
         } catch (IOException e) {
@@ -215,6 +216,7 @@ public class FileRecordWriter extends DestinationWriter {
                     logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile //$NON-NLS-1$
                             + AleppoMessages.getString("FileRecordDestination.6") + append); //$NON-NLS-1$
                 }
+                written.add(file.getAbsoluteFile());
                 retval = true;
             } catch (IOException ioe) {
                 logger.error(ioe.toString());
@@ -252,43 +254,82 @@ public class FileRecordWriter extends DestinationWriter {
         }
 
         if (filename != null && filename.trim().length() > 0) {
-
-            URI uri = null;
-            File f = null;
-
-            String myfilename = filename;
-            if (filename.contains("%TS%")) {
-                GregorianCalendar gc = new GregorianCalendar();
-                SimpleDateFormat sdf = new SimpleDateFormat();
-                sdf.applyPattern("yyyyMMdd_HHmmss");
-                String ts = sdf.format(gc.getTime());
-                myfilename = filename.replace("%TS%", ts);
-            } else if (filename.contains("%DT%")) {
-                GregorianCalendar gc = new GregorianCalendar();
-                SimpleDateFormat sdf = new SimpleDateFormat();
-                sdf.applyPattern("yyyy-MM-dd");
-                String ts = sdf.format(gc.getTime());
-                myfilename = filename.replace("%DT%", ts);
-            }
-
-            myfilename = MiscUtil.mapString(props, myfilename, "%");
-            try {
-                if (myfilename.startsWith("file://")) { //$NON-NLS-1$
-                    uri = new URI(myfilename);
-                    f = new File(uri);
-                } else {
-                    f = new File(myfilename);
-                }
-                if (f != null) {
-                    retval = initialize(f, append);
-                }
-            } catch (URISyntaxException e) {
-                logger.error(e.toString());
+            File f = resolveFile(filename);
+            if (f != null) {
+                retval = initialize(f, append);
             }
         } else {
             retval = true;
         }
         return retval;
+    }
+
+    /**
+     * Starts the next file once max_rows rows have been written. The name's
+     * tokens (%TS%, %DT%, properties) are filled in again, but a file this
+     * writer has already written during the run is never reopened for
+     * writing: a number goes before the extension instead (out.txt, out-1.txt,
+     * out-2.txt). This used to call reset(), which truncated the same file
+     * and lost every row written so far. In append mode rows keep being
+     * appended to the same file, which loses nothing.
+     */
+    private boolean rotate() {
+        close();
+        row_count = 0L;
+        File next = resolveFile(basefile);
+        if (next == null) {
+            return false;
+        }
+        if (!append) {
+            next = notYetWritten(next);
+        }
+        return initialize(next, append);
+    }
+
+    /** {@code f}, or the first of f-1, f-2, ... (before the extension) not written in this run. */
+    private File notYetWritten(File f) {
+        if (!written.contains(f.getAbsoluteFile())) {
+            return f;
+        }
+        String name = f.getName();
+        int dot = name.lastIndexOf('.');
+        String stem = dot > 0 ? name.substring(0, dot) : name;
+        String ext = dot > 0 ? name.substring(dot) : "";
+        for (int n = 1; ; n++) {
+            File candidate = new File(f.getParentFile(), stem + "-" + n + ext);
+            if (!written.contains(candidate.getAbsoluteFile())) {
+                return candidate;
+            }
+        }
+    }
+
+    /** Fills in %TS%, %DT% and property tokens and returns the file, or null for a bad file:// URI. */
+    private File resolveFile(String filename) {
+        String myfilename = filename;
+        if (filename.contains("%TS%")) {
+            GregorianCalendar gc = new GregorianCalendar();
+            SimpleDateFormat sdf = new SimpleDateFormat();
+            sdf.applyPattern("yyyyMMdd_HHmmss");
+            String ts = sdf.format(gc.getTime());
+            myfilename = filename.replace("%TS%", ts);
+        } else if (filename.contains("%DT%")) {
+            GregorianCalendar gc = new GregorianCalendar();
+            SimpleDateFormat sdf = new SimpleDateFormat();
+            sdf.applyPattern("yyyy-MM-dd");
+            String ts = sdf.format(gc.getTime());
+            myfilename = filename.replace("%DT%", ts);
+        }
+
+        myfilename = MiscUtil.mapString(props, myfilename, "%");
+        try {
+            if (myfilename.startsWith("file://")) { //$NON-NLS-1$
+                return new File(new URI(myfilename));
+            }
+            return new File(myfilename);
+        } catch (URISyntaxException e) {
+            logger.error(e.toString());
+            return null;
+        }
     }
 
     protected BufferedWriter wrtr = null;
@@ -300,6 +341,8 @@ public class FileRecordWriter extends DestinationWriter {
     private String field = null;
     private boolean isBinary = false;
     private String basefile = null;
+    /** Files opened for writing during this run, so rotation never truncates one. */
+    private final Set<File> written = new HashSet<>();
     private long max_rows = Long.MAX_VALUE;
     private long row_count = 0L;
     private boolean doTS = false;
