@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 import com.codeondemand.javapeppers.habanero.util.misc.GetFileList;
@@ -127,7 +128,7 @@ public class SendMail extends RecordProcessor {
         if (pmap.containsKey("mail.smtp.host") && pmap.containsKey("mail.uid") && pmap.containsKey("mail.pwd")) {
 
             agent = new SMTPEmailAgent();
-            agent.initialize((String) pmap.get("mail.smtp.host"), (String) pmap.get("mail.uid"), MiscUtil.decodeB64String((String) pmap.get("mail.pwd")));
+            agent.initialize((String) pmap.get("mail.smtp.host"), (String) pmap.get("mail.uid"), SecretResolver.password(pmap, "mail.pwd", true));
             session = agent.getSession();
             if (session != null) {
                 retval = true;

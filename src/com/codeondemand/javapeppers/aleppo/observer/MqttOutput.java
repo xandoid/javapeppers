@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.observer;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.MqttClient;
@@ -113,10 +114,7 @@ public class MqttOutput extends NullObserver {
             opts.setUserName(uid);
         }
         if (pmap.containsKey("mqtt.pwd")) {
-            String pwd = (String) pmap.get("mqtt.pwd");
-            if (pmap.containsKey("mqtt.pwd_encrypted")) {
-                pwd = MiscUtil.decodeB64String(pwd);
-            }
+            String pwd = SecretResolver.password(pmap, "mqtt.pwd", pmap.containsKey("mqtt.pwd_encrypted"));
             opts.setPassword(pwd.toCharArray());
         }
         String cstring = "tcp://" + mqtt_host + ":" + mqtt_port;

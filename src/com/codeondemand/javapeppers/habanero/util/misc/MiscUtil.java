@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.habanero.util.misc;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretException;
 import com.codeondemand.javapeppers.habanero.HabaneroMessages;
 import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.binary.Base64;
@@ -133,6 +135,13 @@ public class MiscUtil {
             if (source != null && (source.getInputStream() != null)) {
                 ret = new Properties();
                 ret.loadFromXML(source.getInputStream());
+                // ${env:...}, ${file:...} and other secret references.
+                try {
+                    ret = SecretResolver.resolveProperties(ret);
+                } catch (SecretException e) {
+                    logger.error(filename + ": " + e.getMessage());
+                    return null;
+                }
             } else {
                 logger.error(HabaneroMessages.getString("MiscUtil.4") + //$NON-NLS-1$
                         filename);

@@ -2,6 +2,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.process;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretException;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.builder.*;
 import com.codeondemand.javapeppers.aleppo.common.*;
@@ -68,6 +70,9 @@ public class ConfigurationLoader {
             } catch (SAXException | ParserConfigurationException | IOException e) {
                 retval = null;
                 logger.error(e.toString());
+            } catch (SecretException e) {
+                retval = null;
+                logger.error("Dataflow config: " + e.getMessage());
             }
         }
         return retval;
@@ -725,7 +730,8 @@ public class ConfigurationLoader {
             logger.debug(AleppoMessages.getString("ConfigurationLoader.54") + attmap.item(i).getNodeName() //$NON-NLS-1$
                     + AleppoMessages.getString("ConfigurationLoader.55") + attmap.item(i).getNodeValue()); //$NON-NLS-1$
         }
-        return map;
+        // ${env:...}, ${file:...} and other secret references.
+        return SecretResolver.resolveAttributes(map);
     }
 
     private static String getInstanceNumber(int index) {
@@ -766,6 +772,8 @@ public class ConfigurationLoader {
                 retval = attmap.getNamedItem(name).getNodeValue();
                 retval = retval.replace("@I_NUM@", getInstanceNumber(instance_num));
                 retval = retval.replace("@I_CHAR@", getInstanceString(instance_num));
+                // ${env:...}, ${file:...} and other secret references, as in getAttributes.
+                retval = SecretResolver.resolve(retval);
             } else {
                 logger.error(AleppoMessages.getString("ConfigurationLoader.56") + name); //$NON-NLS-1$
                 retval = ""; //$NON-NLS-1$

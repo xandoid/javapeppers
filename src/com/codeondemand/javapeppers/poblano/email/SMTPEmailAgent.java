@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.poblano.email;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
@@ -53,10 +54,8 @@ public class SMTPEmailAgent {
         if (props != null) {
             String host = props.getProperty("mail.smtp.host");
             String uid = props.getProperty("mail.uid");
-            String pwd = props.getProperty("mail.pwd");
-            if (Boolean.parseBoolean(props.getProperty("mail.encrypted.pwd"))) {
-                pwd = MiscUtil.decodeB64String(pwd);
-            }
+            String pwd = SecretResolver.password(props, "mail.pwd",
+                    Boolean.parseBoolean(props.getProperty("mail.encrypted.pwd")));
             if (host != null && uid != null & pwd != null) {
                 try {
                     s = Session.getInstance(props);

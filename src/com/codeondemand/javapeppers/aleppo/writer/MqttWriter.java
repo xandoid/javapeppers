@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
@@ -181,10 +182,7 @@ public class MqttWriter extends DestinationWriter {
             opts.setUserName(uid);
         }
         if (pmap.containsKey("mqtt.pwd")) {
-            String pwd = (String) pmap.get("mqtt.pwd");
-            if (pmap.containsKey("mqtt.pwd_encrypted")) {
-                pwd = MiscUtil.decodeB64String(pwd);
-            }
+            String pwd = SecretResolver.password(pmap, "mqtt.pwd", pmap.containsKey("mqtt.pwd_encrypted"));
             opts.setPassword(pwd.toCharArray());
         }
         String cstring = "tcp://" + mqtt_host + ":" + mqtt_port;

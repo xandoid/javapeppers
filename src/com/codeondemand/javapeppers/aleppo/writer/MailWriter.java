@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -114,7 +115,7 @@ public class MailWriter extends DestinationWriter {
             if (props != null && props.containsKey("mail.smtp.host") && props.containsKey("mail.uid") && props.containsKey("mail.pwd")) {
 
                 agent = new SMTPEmailAgent();
-                agent.initialize((String) props.get("mail.smtp.host"), (String) props.get("mail.uid"), MiscUtil.decodeB64String((String) props.get("mail.pwd")));
+                agent.initialize((String) props.get("mail.smtp.host"), (String) props.get("mail.uid"), SecretResolver.password(props, "mail.pwd", true));
                 session = agent.getSession();
                 if (session != null) {
                     retval = true;

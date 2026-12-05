@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -151,7 +152,7 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
             retval = retval.replace("@UID@", u);
         }
         if (retval.contains("@PWD@")) {
-            String p = MiscUtil.decodeB64String(props.getProperty("metadata.db.pwd"));
+            String p = SecretResolver.password(props, "metadata.db.pwd", true);
             retval = retval.replace("@PWD@", p);
         }
         if (retval.contains("@URL@")) {

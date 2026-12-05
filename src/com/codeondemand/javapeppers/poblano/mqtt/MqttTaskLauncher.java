@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.poblano.mqtt;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretException;
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.poblano.mqtt.base.MqttBrokerInfo;
 import com.codeondemand.javapeppers.poblano.mqtt.task.MqttTaskInfo;
 import com.codeondemand.javapeppers.poblano.mqtt.task.MqttTaskNode;
@@ -45,6 +47,9 @@ public class MqttTaskLauncher {
 
         } catch (SaxonApiException sape) {
             logger.error(sape.toString());
+        } catch (SecretException e) {
+            // Stops before any broker connects or task starts.
+            logger.error(configFile + ": " + e.getMessage());
         }
 
     }
@@ -248,7 +253,8 @@ public class MqttTaskLauncher {
     /** The value of an element's attribute, or null if it has none. */
     private static String attribute(XdmNode node, String name) {
         XdmSequenceIterator it = node.axisIterator(net.sf.saxon.s9api.Axis.ATTRIBUTE, new QName(name));
-        return it.hasNext() ? it.next().getStringValue() : null;
+        // ${env:...}, ${file:...} and other secret references, as in dataflow configs.
+        return it.hasNext() ? SecretResolver.resolve(it.next().getStringValue()) : null;
     }
 
     private Hashtable<String, MqttBrokerInfo> btable = new Hashtable<>();
