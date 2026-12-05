@@ -5,7 +5,6 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -158,9 +157,6 @@ class DBSourceReaderTest {
         assertFalse(new DBSourceReader().initialize(null, "SELECT 1"));
     }
 
-    @Disabled("Bug: field types are looked up by column name, but fields are named by "
-            + "column label, so an aliased column (SELECT NAME AS WHO) loses its type "
-            + "metadata and logs an error for every row.")
     @Test
     void anAliasedColumnKeepsItsTypeMetadata() throws SQLException {
         DBSourceReader reader = new DBSourceReader();
@@ -220,8 +216,6 @@ class DBSourceReaderTest {
         assertTrue(((String) record.get("XML")).startsWith("<PERSON rownum=\"0\">"));
     }
 
-    @Disabled("Bug: column values are put into the XML attribute unescaped, so a value "
-            + "containing \", & or < produces malformed XML.")
     @Test
     void xmlReaderEscapesValues() throws Exception {
         db.sql("INSERT INTO PEOPLE VALUES (3, 'a \"b\" & <c>', NULL)");

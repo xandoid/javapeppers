@@ -122,16 +122,19 @@ public class DBSourceReader extends SourceReader {
                     rs = stmt.getResultSet();
                     if (rs != null) {
                         rsmd = rs.getMetaData();
-                        setTypeTable(DbUtil.buildTypeTable(rsmd));
-                        setTypeSizeTable(DbUtil.buildTypeSizeTable(rsmd));
-                        setTypeNameTable(DbUtil.buildTypeNameTable(rsmd));
-                        setTypePrecisionTable(DbUtil.buildTypeScaleTable(rsmd));
+                        // DbUtil keys its tables by column name, but fields are
+                        // named by column label (which differs for an alias such
+                        // as SELECT NAME AS WHO), so re-key them by label.
+                        setTypeTable(byLabel(DbUtil.buildTypeTable(rsmd)));
+                        setTypeSizeTable(byLabel(DbUtil.buildTypeSizeTable(rsmd)));
+                        setTypeNameTable(byLabel(DbUtil.buildTypeNameTable(rsmd)));
+                        setTypePrecisionTable(byLabel(DbUtil.buildTypeScaleTable(rsmd)));
                         fieldcount = rsmd.getColumnCount();
 
                         // Build the RecordCapsule for the header
                         recordHeader = new RecordCapsule("header", "record"); //$NON-NLS-1$
                         for (int i = 1; i <= fieldcount; i++) {
-                            recordHeader.addDataCapsule(new DataCapsule(rsmd.getColumnName(i), null), false);
+                            recordHeader.addDataCapsule(new DataCapsule(rsmd.getColumnLabel(i), null), false);
                         }
                     }
                 }
@@ -182,6 +185,18 @@ public class DBSourceReader extends SourceReader {
         }
 
         return retval;
+    }
+
+    /** Re-keys a column-name-keyed table from DbUtil by column label. */
+    private <T> TreeMap<String, T> byLabel(TreeMap<String, T> byName) throws SQLException {
+        if (byName == null) {
+            return null;
+        }
+        TreeMap<String, T> byLabel = new TreeMap<>();
+        for (int i = 1; i <= rsmd.getColumnCount(); i++) {
+            byLabel.put(rsmd.getColumnLabel(i), byName.get(rsmd.getColumnName(i)));
+        }
+        return byLabel;
     }
 
     protected boolean setTypeTable(TreeMap<String, Integer> t) {
