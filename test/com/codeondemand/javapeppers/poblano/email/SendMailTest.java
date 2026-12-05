@@ -6,7 +6,6 @@ import com.icegreen.greenmail.util.GreenMailUtil;
 import com.icegreen.greenmail.util.ServerSetupTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -113,9 +112,6 @@ class SendMailTest {
         assertEquals(2, ((Multipart) m.getContent()).getCount());
     }
 
-    @Disabled("Bug: the attachment is named by its full local path (for example "
-            + "/home/user/reports/report.csv), which shows recipients the sender's "
-            + "directory layout, rather than by its file name.")
     @Test
     void anAttachmentIsNamedByItsFileName() throws Exception {
         Path report = Files.writeString(dir.resolve("report.csv"), "a,b\n");
@@ -125,8 +121,6 @@ class SendMailTest {
         assertEquals("report.csv", ((Multipart) m.getContent()).getBodyPart(1).getFileName());
     }
 
-    @Disabled("Bug: a properties file without mail.subject makes sendMail() throw a "
-            + "NullPointerException (copying the null subject) instead of sending.")
     @Test
     void aMissingSubjectDoesNotThrow() {
         Properties p = props();
