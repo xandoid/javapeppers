@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** SendMail (against GreenMail) and SOAPHTTPProcess (against a local HTTP server). */
 class SendMailAndSoapTest {
@@ -167,5 +168,19 @@ class SendMailAndSoapTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test
+    void soapProcessLeavesTheJvmTrustStoreAloneWithoutTrustStoreSet() throws Exception {
+        // It used to guess a trust store from PATH and set it JVM-wide. Whether
+        // that guess fired depended on PATH, so this mainly guards against it
+        // coming back.
+        assumeTrue(System.getenv("TRUST_STORE") == null, "TRUST_STORE is set in this environment");
+        String before = System.getProperty("javax.net.ssl.trustStore");
+        Path template = Files.writeString(dir.resolve("request.xml"), "<ping/>\n");
+
+        new SOAPHTTPProcess().initialize(params("file", template.toString(), "url", "http://127.0.0.1:1/soap"));
+
+        assertEquals(before, System.getProperty("javax.net.ssl.trustStore"));
     }
 }
