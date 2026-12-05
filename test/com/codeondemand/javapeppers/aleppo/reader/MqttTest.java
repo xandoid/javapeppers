@@ -5,7 +5,6 @@ import com.codeondemand.javapeppers.aleppo.writer.MqttMuxWriter;
 import com.codeondemand.javapeppers.aleppo.writer.MqttWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -20,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * MqttWriter and MqttMuxWriter publish to MQTT topics; MqttReader and
@@ -157,9 +157,6 @@ class MqttTest {
         assertFalse(writer.write("hello"));
     }
 
-    @Disabled("Bug: without an mqtt.client parameter, MqttReader and MqttWriter pass a null "
-            + "client id to Paho, which throws IllegalArgumentException out of "
-            + "initialization instead of using a generated id.")
     @Test
     void aClientIdIsOptional() throws Exception {
         TreeMap<String, Object> noClient = mqtt("mqtt.topic", "t");
@@ -204,23 +201,6 @@ class MqttTest {
 
     // ---- MqttMuxWriter ----------------------------------------------------------
 
-    /** MqttMuxWriter writes a log.txt to the working directory; remove it if a test created it. */
-    private static void withLogTxtCleanup(ThrowingRunnable test) throws Exception {
-        Path log = Path.of("log.txt");
-        boolean existed = Files.exists(log);
-        try {
-            test.run();
-        } finally {
-            if (!existed) {
-                Files.deleteIfExists(log);
-            }
-        }
-    }
-
-    interface ThrowingRunnable {
-        void run() throws Exception;
-    }
-
     private MqttMuxWriter mux(String... topicsByKey) throws Exception {
         TreeMap<String, Object> p = params("host.count", String.valueOf(topicsByKey.length / 2));
         for (int i = 0; i < topicsByKey.length; i += 2) {
@@ -235,40 +215,35 @@ class MqttTest {
 
     @Test
     void muxWriterSendsEachRecordToThePublisherNamedByItsSplitField() throws Exception {
-        withLogTxtCleanup(() -> {
-            MqttReader east = subscribe(new MqttReader(), "mqtt.topic", "east");
-            MqttMuxWriter writer = mux("e", "east", "w", "west");
+        MqttReader east = subscribe(new MqttReader(), "mqtt.topic", "east");
+        MqttMuxWriter writer = mux("e", "east", "w", "west");
 
-            assertTrue(writer.write(record("MSG", "hello east", "mqtt.split", "e")));
+        assertTrue(writer.write(record("MSG", "hello east", "mqtt.split", "e")));
 
-            assertEquals("hello east|", east.read());
-            writer.close();
-            east.close();
-        });
+        assertEquals("hello east|", east.read());
+        writer.close();
+        east.close();
     }
 
     @Test
     void muxWriterRejectsARecordForAnUnknownPublisher() throws Exception {
-        withLogTxtCleanup(() -> {
-            MqttMuxWriter writer = mux("e", "east");
+        MqttMuxWriter writer = mux("e", "east");
 
-            assertFalse(writer.write(record("MSG", "nowhere", "mqtt.split", "x")));
-            writer.close();
-        });
+        assertFalse(writer.write(record("MSG", "nowhere", "mqtt.split", "x")));
+        writer.close();
     }
 
-    @Disabled("Bug: MqttMuxWriter writes every payload to a debug file, log.txt, in the "
-            + "current working directory.")
     @Test
     void muxWriterLeavesNoLogFileBehind() throws Exception {
+        // It used to write every payload to log.txt in the working directory.
+        // Never touch a log.txt that is already there; just skip the check.
         Path log = Path.of("log.txt");
-        Files.deleteIfExists(log);
-        withLogTxtCleanup(() -> {
-            MqttMuxWriter writer = mux("e", "east");
-            writer.write(record("MSG", "hello", "mqtt.split", "e"));
-            writer.close();
+        assumeFalse(Files.exists(log), "a log.txt already exists in the working directory");
 
-            assertFalse(Files.exists(log));
-        });
+        MqttMuxWriter writer = mux("e", "east");
+        writer.write(record("MSG", "hello", "mqtt.split", "e"));
+        writer.close();
+
+        assertFalse(Files.exists(log));
     }
 }

@@ -172,6 +172,10 @@ public class MqttWriter extends DestinationWriter {
         if (pmap.containsKey("mqtt.client")) {
             client = (String) pmap.get("mqtt.client");
         }
+        if (client == null) {
+            // Paho rejects a null client id; make one up when none is configured.
+            client = MqttClient.generateClientId();
+        }
         if (pmap.containsKey("mqtt.uid")) {
             String uid = (String) pmap.get("mqtt.uid");
             opts.setUserName(uid);

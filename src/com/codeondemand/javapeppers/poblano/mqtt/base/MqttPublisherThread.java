@@ -114,7 +114,8 @@ public class MqttPublisherThread extends MqttPublisher implements Runnable {
 
     private String topic = null;
     private byte qos = 0;
-    private boolean notFinished = true;
+    // volatile: run() polls this flag while setFinished() sets it from another thread.
+    private volatile boolean notFinished = true;
     private long sleep_interval = 0L;
     protected ConcurrentLinkedQueue<String> queue = new ConcurrentLinkedQueue<>();
 
