@@ -4,7 +4,6 @@ import org.apache.kafka.clients.producer.MockProducer;
 import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -84,8 +83,6 @@ class KafkaWriterTest {
         assertTrue(w.mock.history().isEmpty());
     }
 
-    @Disabled("Bug: close() doesn't flush or close the producer. Kafka sends in the "
-            + "background, so records still buffered when the flow ends can be lost.")
     @Test
     void closeFlushesAndClosesTheProducer() {
         MockedKafkaWriter w = writer();
@@ -96,9 +93,6 @@ class KafkaWriterTest {
         assertTrue(w.mock.closed());
     }
 
-    @Disabled("Bug: if keyfield, msgfield, brokerlist or topic is missing, no producer is "
-            + "created and write() throws (building the message with no topic) instead of "
-            + "returning false.")
     @Test
     void writeFailsWithoutThrowingWhenNotConfigured() {
         MockedKafkaWriter w = new MockedKafkaWriter();
