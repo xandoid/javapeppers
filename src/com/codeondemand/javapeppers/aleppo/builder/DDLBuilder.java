@@ -74,10 +74,11 @@ public class DDLBuilder extends NullBuilder {
                     if (dc.getMetaData("typeName") != null && dc.getMetaData("length") != null) {
                         sb.append(addColumn(dc.getName(), dc.getMetaData("typeName").toString(), //$NON-NLS-1$
                                 Integer.parseInt((dc.getMetaData("length").toString())), isNullable)); //$NON-NLS-1$
-
+                        // Count only columns actually written, so a skipped field
+                        // can't leave a leading comma.
+                        colnum++;
                     }
                 }
-                colnum++;
             }
             sb.append(buildEnd());
             if (sb.length() > 0) {

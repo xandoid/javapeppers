@@ -65,7 +65,8 @@ public class FixedFormatBuilder extends NullBuilder {
         while (idx < r.getFieldCount()) {
             DataCapsule foo = r.getField(idx);
             FieldSpecification fs = fields.get(idx++);
-            String temp = foo.getData().toString();
+            // A null value is written as blanks.
+            String temp = foo.getData() == null ? "" : foo.getData().toString();
             if (temp.length() > fs.getLength()) {
                 temp = temp.substring(0, fs.getLength());
             } else {

@@ -40,7 +40,12 @@ public class JSONBuilder extends NullBuilder {
 
         for (String foo : fieldList) {
             if (rc.checkField(foo)) {
-                bldr.add(foo, rc.getField(foo).getData().toString());
+                Object value = rc.getField(foo).getData();
+                if (value == null) {
+                    bldr.addNull(foo);
+                } else {
+                    bldr.add(foo, value.toString());
+                }
             }
         }
         if (doTS) {

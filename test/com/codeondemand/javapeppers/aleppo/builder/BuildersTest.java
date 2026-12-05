@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
 import com.itextpdf.text.Document;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import javax.json.Json;
@@ -88,9 +87,6 @@ class BuildersTest {
         assertEquals("abc       |", new FixedFormatBuilder("|").buildRecord(record("A", "abc")));
     }
 
-    @Disabled("Bug: FixedFormatBuilder, XMLBuilder and JSONBuilder call toString() on each "
-            + "field's value, so a record with a null value throws a NullPointerException. "
-            + "(DelimiterBuilder writes an empty value.)")
     @Test
     void buildersHandleNullValues() {
         RecordCapsule rec = record("A", "x", "B", null);
@@ -123,8 +119,6 @@ class BuildersTest {
         assertEquals("VARCHAR", name.getAttribute("typeName"), "metadata becomes attributes");
     }
 
-    @Disabled("Bug: XMLBuilder doesn't escape values or metadata, so a value containing "
-            + "& or < produces malformed XML.")
     @Test
     void xmlBuilderEscapesValues() throws Exception {
         String xml = (String) new XMLBuilder("row", false).buildRecord(record("A", "fish & <chips>"));
@@ -186,9 +180,6 @@ class BuildersTest {
         }
     }
 
-    @Disabled("Bug: DDLBuilder skips a field without type metadata but still counts it, so "
-            + "if the first field is skipped the next column starts with a comma, which "
-            + "isn't valid SQL.")
     @Test
     void ddlBuilderSkipsAnUntypedFirstFieldCleanly() throws SQLException {
         RecordCapsule rec = new RecordCapsule("record", null);
