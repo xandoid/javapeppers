@@ -9,7 +9,6 @@ import com.icegreen.greenmail.util.GreenMailUtil;
 import com.icegreen.greenmail.util.ServerSetupTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import javax.mail.Message;
@@ -109,10 +108,6 @@ class MailWriterTest {
 
     // ---- MailWriter -------------------------------------------------------------
 
-    @Disabled("Bug: MailWriter never sends anything. SMTPEmailAgent.initialize(host, uid, "
-            + "pwd), which MailWriter uses, stores its Session in a local variable that "
-            + "hides the field, so getSession() returns null and MailWriter never "
-            + "initializes.")
     @Test
     void sendsTheRecordsMessage() throws Exception {
         MailWriter w = new MailWriter();
@@ -125,9 +120,6 @@ class MailWriterTest {
         assertTrue(GreenMailUtil.getBody(got).contains("load finished"));
     }
 
-    @Disabled("Bug: MailWriter keeps the first record it sees and builds every message "
-            + "from it, so later records' messages are never sent. (Masked today by the "
-            + "SMTPEmailAgent session bug.)")
     @Test
     void eachMailCarriesItsOwnRecordsMessage() throws Exception {
         MailWriter w = new MailWriter();
@@ -139,9 +131,6 @@ class MailWriterTest {
         assertTrue(GreenMailUtil.getBody(smtp.getReceivedMessages()[1]).contains("second"));
     }
 
-    @Disabled("Bug: mail.addresses.sendto is a |-separated list, but only the first "
-            + "address is added as a recipient. (Masked today by the SMTPEmailAgent "
-            + "session bug.)")
     @Test
     void everyAddressInTheListReceivesTheMail() throws Exception {
         MailWriter w = new MailWriter();

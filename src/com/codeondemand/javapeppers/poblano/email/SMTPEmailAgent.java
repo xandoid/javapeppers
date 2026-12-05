@@ -79,7 +79,8 @@ public class SMTPEmailAgent {
             if (host != null && uid != null && pwd != null) {
                 Properties props = (Properties) System.getProperties().clone();
                 props.put("mail.smtp.host", host);
-                Session s = Session.getInstance(props);
+                // Assign the field: getSession() returns it (a local here left it null).
+                s = Session.getInstance(props);
                 tr = s.getTransport("smtp");
                 tr.connect(host, uid, pwd);
                 retval = true;

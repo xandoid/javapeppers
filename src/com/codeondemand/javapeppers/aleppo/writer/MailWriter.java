@@ -31,9 +31,13 @@ public class MailWriter extends DestinationWriter {
 
     public boolean write(Object data) {
         boolean retval = false;
-        if (!initialized && data instanceof RecordCapsule) {
-            initialized = doInitialization((RecordCapsule) data);
-            rec = (RecordCapsule) data;
+        if (!(data instanceof RecordCapsule)) {
+            // Each mail is built from its own record.
+            return false;
+        }
+        rec = (RecordCapsule) data;
+        if (!initialized) {
+            initialized = doInitialization(rec);
         }
         if (initialized) {
             try {
@@ -49,7 +53,8 @@ public class MailWriter extends DestinationWriter {
                     String addrs = (String) props.get("mail.addresses.sendto");
                     StringTokenizer strtoks = new StringTokenizer(addrs, "|");
 
-                    if (strtoks.hasMoreTokens()) {
+                    // mail.addresses.sendto is a |-separated list; mail every address.
+                    while (strtoks.hasMoreTokens()) {
                         msg.addRecipient(Message.RecipientType.TO, new InternetAddress(strtoks.nextToken()));
                     }
 
