@@ -37,6 +37,8 @@ public class GridGeocodeGenerator extends RecordProcessor {
 
         }
 
+        // Remember it, so processRecord() doesn't initialize again.
+        initialized = retval;
         return retval;
     }
 
@@ -44,13 +46,15 @@ public class GridGeocodeGenerator extends RecordProcessor {
     public RecordCapsule processRecord(RecordCapsule input) {
 
         if (!initialized) {
-            initialized = initialize(pmap);
+            // initialize(pmap) resolved to FlowNode.initialize(TreeMap), whose
+            // doInitialization() used to return false, so this never worked.
+            initialized = doInitialization();
         }
 
         if (initialized) {
 
-            double templat = rangen.nextInt(lat_range) / 100000.0;
-            double templong = rangen.nextInt(long_range) / 100000.0;
+            double templat = (lat_range > 0 ? rangen.nextInt(lat_range) : 0) / 100000.0;
+            double templong = (long_range > 0 ? rangen.nextInt(long_range) : 0) / 100000.0;
             DataCapsule dclat = new DataCapsule(lat_tag, min_lat + templat);
             dclat.setMetaData("typeName", "REAL");
             dclat.setMetaData("type", java.sql.Types.REAL);
@@ -81,9 +85,15 @@ public class GridGeocodeGenerator extends RecordProcessor {
     private String long_tag = null;
     private boolean initialized = false;
 
+    /** Set up from the dataflow config's parameters (min_lat, max_lat, ...). */
     @Override
     public boolean doInitialization() {
-        return false;
+        if (pmap == null) {
+            return false;
+        }
+        TreeMap<String, String> map = new TreeMap<>();
+        pmap.forEach((k, v) -> map.put(k, v == null ? null : v.toString()));
+        return initialize(new Object[]{map});
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("GridGeocodeGenerator");

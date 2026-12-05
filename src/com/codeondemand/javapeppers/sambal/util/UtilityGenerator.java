@@ -122,7 +122,7 @@ public class UtilityGenerator {
 
         java.sql.Date d = new java.sql.Date(value);
         SimpleDateFormat sdf = new SimpleDateFormat();
-        sdf.applyPattern("yyyy-MM-dd-hh:mm:ss");
+        sdf.applyPattern("yyyy-MM-dd-HH:mm:ss"); // HH: a 24-hour clock (hh had no AM/PM)
         return sdf.format(d) + "." + generateRandomDigitString(6, true);
 
     }
@@ -141,8 +141,8 @@ public class UtilityGenerator {
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTimeInMillis((long) (min + (rangen.nextDouble() * (max - min))));
         SimpleDateFormat sdf = new SimpleDateFormat();
-        sdf.applyPattern("yyyy-MM-dd-hh:mm:ss");
-        return sdf.format(new Date(gc.getTimeInMillis())) + generateRandomDigitString(6, true);
+        sdf.applyPattern("yyyy-MM-dd-HH:mm:ss"); // HH: a 24-hour clock (hh had no AM/PM)
+        return sdf.format(new Date(gc.getTimeInMillis())) + "." + generateRandomDigitString(6, true);
 
     }
 
