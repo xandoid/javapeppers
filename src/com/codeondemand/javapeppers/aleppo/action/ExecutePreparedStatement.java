@@ -123,7 +123,7 @@ public class ExecutePreparedStatement extends RecordProcessor {
     protected Connection con = null;
     protected String proc = null;
     protected PreparedStatement stmt = null;
-    protected String keypfx = null;
+    protected String keypfx = "";
     protected ArrayList<String> fields = new ArrayList<>();
     protected ArrayList<String> output = new ArrayList<>();
 

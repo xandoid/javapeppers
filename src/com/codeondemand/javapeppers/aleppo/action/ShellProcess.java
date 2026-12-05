@@ -9,6 +9,7 @@ import org.apache.logging.log4j.Logger;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * This component launches a process and captures the output of standard out and
@@ -95,13 +96,17 @@ public class ShellProcess extends RecordProcessor {
                 capture_stderr = Boolean.parseBoolean((String) pmap.get("capture_stderr"));
             }
 
-            BufferedReader sr = null;
-            BufferedReader er = null;
-            StringBuffer sb = null;
-            StringBuffer eb = null;
-            int linecount = 1;
-
             Process bar = foo.start();
+
+            // Drain the command's output while it runs. Reading only after it
+            // exits deadlocks once the output fills the OS pipe buffer: the
+            // command blocks writing and never exits. stderr is drained on its
+            // own thread when it isn't merged into stdout.
+            boolean separateStderr = !combine_stderr;
+            CompletableFuture<String> stderr = separateStderr
+                    ? CompletableFuture.supplyAsync(() -> readLines(bar.getErrorStream()))
+                    : null;
+            CompletableFuture<String> stdout = CompletableFuture.supplyAsync(() -> readLines(bar.getInputStream()));
 
             // Ship the contents of the outputField to the subprocess.
             if (outputField != null) {
@@ -114,50 +119,15 @@ public class ShellProcess extends RecordProcessor {
                 }
             }
 
-            Thread.sleep(sleep_time);
-
             bar.waitFor();
+            String out = stdout.join();
+            String err = stderr != null ? stderr.join() : null;
 
             if (capture_stdout) {
-                sr = new BufferedReader(new InputStreamReader(bar.getInputStream()));
-                sb = new StringBuffer();
+                input.addDataCapsule(new DataCapsule(command + ":output", out), false);
             }
-
-            if (capture_stderr && !combine_stderr) {
-                er = new BufferedReader(new InputStreamReader(bar.getErrorStream()));
-                eb = new StringBuffer();
-            }
-
-            while (sr != null && sr.ready()) {
-                if (sr.ready()) {
-                    sb.append(sr.readLine() + "\n");
-
-                    System.out.print(" " + linecount++);
-                    if (!sr.ready()) {
-                        Thread.sleep(sleep_time);
-                    }
-                }
-                Thread.yield();
-            }
-
-            while (er != null && er.ready()) {
-                if (er.ready()) {
-                    eb.append(er.readLine() + "\n");
-                    if (!er.ready()) {
-                        Thread.sleep(sleep_time);
-                    }
-                }
-                Thread.yield();
-            }
-
-            if (sr != null) {
-                input.addDataCapsule(new DataCapsule(command + ":output", sb.toString()), false);
-                sr.close();
-            }
-
-            if (er != null) {
-                input.addDataCapsule(new DataCapsule(command + ":error", eb.toString()), false);
-                er.close();
+            if (capture_stderr && separateStderr) {
+                input.addDataCapsule(new DataCapsule(command + ":error", err), false);
             }
 
             // Get the exit value, if it is non-zero, then there was an error
@@ -187,7 +157,19 @@ public class ShellProcess extends RecordProcessor {
     private boolean capture_stdout = true;
     private boolean capture_stderr = true;
 
-    private final static int sleep_time = 10;
+    /** Reads a stream to the end, as lines each followed by a newline. */
+    private static String readLines(InputStream in) {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(in))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+        } catch (IOException e) {
+            logger.error(e.toString());
+        }
+        return sb.toString();
+    }
     private static final Logger logger = LogManager.getLogger(ShellProcess.class);
 
     public void done() {

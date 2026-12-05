@@ -8,7 +8,6 @@ import com.icegreen.greenmail.util.ServerSetupTest;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -115,10 +114,6 @@ class SendMailAndSoapTest {
 
     // ---- SOAPHTTPProcess ----------------------------------------------------------
 
-    @Disabled("Bug: SOAPHTTPProcess casts every connection to HttpsURLConnection, so an "
-            + "http:// URL throws ClassCastException out of processRecord(). (It also sets "
-            + "the JVM-wide javax.net.ssl.trustStore from a guess based on PATH when "
-            + "TRUST_STORE isn't set; that isn't tested here because it depends on PATH.)")
     @Test
     void soapProcessPostsTheFilledInTemplateAndKeepsTheResponse() throws Exception {
         AtomicReference<String> received = new AtomicReference<>();
@@ -141,6 +136,34 @@ class SendMailAndSoapTest {
 
             assertTrue(received.get().contains("<order><id>42</id></order>"), received.get());
             assertEquals("<ok/>", field(out, "SOAP_RESPONSE"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void soapProcessSendsBasicAuthWhenGivenAUserid() throws Exception {
+        AtomicReference<String> auth = new AtomicReference<>();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", ex -> {
+            auth.set(ex.getRequestHeaders().getFirst("Authorization"));
+            ex.getRequestBody().readAllBytes();
+            byte[] body = "<ok/>".getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, body.length);
+            ex.getResponseBody().write(body);
+            ex.close();
+        });
+        server.start();
+        try {
+            Path template = Files.writeString(dir.resolve("request.xml"), "<ping/>\n");
+            SOAPHTTPProcess a = new SOAPHTTPProcess();
+            a.initialize(params("file", template.toString(), "userid", "svc", "pwd", "s3cret",
+                    "url", "http://127.0.0.1:" + server.getAddress().getPort() + "/soap"));
+
+            a.processRecord(record("N", 1));
+
+            assertEquals("Basic " + java.util.Base64.getEncoder().encodeToString("svc:s3cret".getBytes(StandardCharsets.UTF_8)),
+                    auth.get());
         } finally {
             server.stop(0);
         }

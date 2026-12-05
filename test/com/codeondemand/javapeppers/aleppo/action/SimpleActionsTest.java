@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.aleppo.action;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.testsupport.ClasspathProperties;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Timestamp;
@@ -137,9 +136,6 @@ class SimpleActionsTest {
         assertFalse(a.processRecord(record("N", 1)).checkField("NO_SUCH_VARIABLE_FOR_TESTS"));
     }
 
-    @Disabled("Bug: when the loader has properties (as it always does when set up from a "
-            + "dataflow config), an unset variable is stored into them as null, which "
-            + "Properties rejects with a NullPointerException.")
     @Test
     void environmentVariableLoaderSkipsUnsetVariablesWhenItHasProperties() {
         EnvironmentVariableLoader a = new EnvironmentVariableLoader();
