@@ -17,7 +17,9 @@ public class XMLNodeParser extends FlowNode implements RecordParser {
         RecordCapsule retval = null;
         if (input instanceof Node) {
             Node n = (Node) input;
-            retval = new RecordCapsule(n.getAttributes().getNamedItem("name").getNodeValue(), null);
+            // Named by its "name" attribute, or by the element itself if it has none.
+            Node nameAttr = n.getAttributes() != null ? n.getAttributes().getNamedItem("name") : null;
+            retval = new RecordCapsule(nameAttr != null ? nameAttr.getNodeValue() : n.getNodeName(), null);
             NodeList nl = n.getChildNodes();
             for (int i = 0; i < nl.getLength(); i++) {
                 Node child = nl.item(i);

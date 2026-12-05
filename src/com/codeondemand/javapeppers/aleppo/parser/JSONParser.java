@@ -6,6 +6,8 @@ import org.apache.logging.log4j.LogManager;
 
 import javax.json.Json;
 import javax.json.JsonObject;
+import javax.json.JsonString;
+import javax.json.JsonValue;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
@@ -25,7 +27,14 @@ public class JSONParser extends NullRecordParser {
             JsonObject message_obj = Json.createReader(new StringReader((String) input)).readObject();
             for (String foo : fieldList) {
                 if (message_obj.containsKey(foo)) {
-                    String value = message_obj.getJsonString(foo).getString();
+                    // Strings as their text; numbers and booleans as their JSON
+                    // text; null as null. (getJsonString threw on non-strings.)
+                    JsonValue json = message_obj.get(foo);
+                    String value = switch (json.getValueType()) {
+                        case STRING -> ((JsonString) json).getString();
+                        case NULL -> null;
+                        default -> json.toString();
+                    };
                     retval.addDataCapsule(new DataCapsule(foo, value), false);
                     // if( bar.getValueType() == ValueType.STRING ){
                     // DataCapsule dc = new DataCapsule(foo,value);
