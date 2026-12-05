@@ -148,14 +148,14 @@ public class DBRecordWriter extends DestinationWriter {
             }
             for (int idx = 0; idx < rc.getFieldCount(); idx++) {
                 String name = rc.getField(idx).getName();
-                Integer type = typeTable.get(name);
-                if (type == null) {
+                String column = columnFor(name);
+                if (column == null) {
                     logger.error("Cannot write record: " + dbschema + "." + dbtable + " has no column named "
-                            + name + " (column names must match field names exactly, including case)");
+                            + name + " (or has more than one that differ from it only in case)");
                     return false;
                 }
-                types[idx] = type;
-                sbuff.append(comma + name);
+                types[idx] = typeTable.get(column);
+                sbuff.append(comma + column);
                 comma = ","; //$NON-NLS-1$
             }
             sbuff.append(") values( "); //$NON-NLS-1$
@@ -196,6 +196,29 @@ public class DBRecordWriter extends DestinationWriter {
      *
      * @return true if successfully initialized
      */
+    /**
+     * The table's column for a record field: an exact match if there is one,
+     * otherwise the single column whose name differs only in case, or null if
+     * there's none (or more than one, which only quoted identifiers allow).
+     * Databases fold unquoted names to one case, so a field named "name"
+     * should load a column NAME.
+     */
+    private String columnFor(String field) {
+        if (typeTable.containsKey(field)) {
+            return field;
+        }
+        String match = null;
+        for (String column : typeTable.keySet()) {
+            if (column.equalsIgnoreCase(field)) {
+                if (match != null) {
+                    return null;
+                }
+                match = column;
+            }
+        }
+        return match;
+    }
+
     public boolean doInitialization() {
         boolean retval = false;
 

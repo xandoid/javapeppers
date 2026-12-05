@@ -162,4 +162,29 @@ class DBRecordWriterTest {
 
         assertEquals(List.of(Map.of("ID", 2, "NAME", "bob")), db.rows("SELECT ID, NAME FROM PEOPLE"));
     }
+
+    // ---- matching field names to columns ------------------------------------------
+
+    @Test
+    void fieldNamesMatchColumnsWhateverTheirCase() throws SQLException {
+        DBRecordWriter w = writer(tableProps(""));
+
+        assertTrue(w.write(record("id", 1, "Name", "alice")));
+        w.close();
+
+        assertEquals(List.of(Map.of("ID", 1, "NAME", "alice")), db.rows("SELECT ID, NAME FROM PEOPLE"));
+    }
+
+    @Test
+    void aFieldMatchingTwoColumnsThatDifferOnlyInCaseIsRejected() throws SQLException {
+        // Quoted identifiers can make two columns differ only in case; a field
+        // that matches both by case is ambiguous and must not pick one.
+        db.sql("CREATE TABLE PAIRS (\"Name\" VARCHAR(20), \"NAME\" VARCHAR(20))");
+        DBRecordWriter w = writer(db.props("", "db.schema", "PUBLIC", "db.table", "PAIRS"));
+
+        assertDoesNotThrow(() -> assertFalse(w.write(record("name", "x"))));
+        w.close();
+
+        assertEquals(0, db.rows("SELECT * FROM PAIRS").size());
+    }
 }
