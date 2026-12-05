@@ -120,14 +120,6 @@
             <version>1.1.4</version>
         </dependency>
 
-        <!-- junit.framework.TestCase is used by ancho/testdata/TestUtilityGenerator, which lives
-             in main sources, so this is compile scope rather than test. -->
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.13.2</version>
-        </dependency>
-
         <!-- Tests (test/) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
