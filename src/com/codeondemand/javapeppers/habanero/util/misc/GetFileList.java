@@ -42,7 +42,9 @@ public class GetFileList implements FilenameFilter {
      *                not wildcards and/or 'contains'.
      */
     public GetFileList(String dir, String pattern) {
-        if (file_pattern != null) {
+        // Store the pattern (this used to test the still-null field, so the
+        // pattern was never kept and every file was listed).
+        if (pattern != null) {
             file_pattern = pattern;
         }
         if (dir != null) {

@@ -113,6 +113,27 @@ class SendMailAndSoapTest {
         assertEquals("report.csv", parts.getBodyPart(0).getFileName());
     }
 
+    @Test
+    void sendMailAttachesOnlyTheFilesMatchingThePattern() throws Exception {
+        Path attachments = Files.createDirectories(dir.resolve("out"));
+        Files.writeString(attachments.resolve("report-1.csv"), "1");
+        Files.writeString(attachments.resolve("report-2.csv"), "2");
+        Files.writeString(attachments.resolve("private-notes.txt"), "do not send");
+        SendMail a = new SendMail();
+        a.initialize(mailParams("mail.attachment.dir", attachments.toString(), "mail.attachment.pattern", "report"));
+
+        a.processRecord(record("message", "see attached"));
+
+        Multipart parts = (Multipart) smtp.getReceivedMessages()[0].getContent();
+        List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < parts.getCount(); i++) {
+            if (parts.getBodyPart(i).getFileName() != null) {
+                names.add(parts.getBodyPart(i).getFileName());
+            }
+        }
+        assertEquals(List.of("report-1.csv", "report-2.csv"), names);
+    }
+
     // ---- SOAPHTTPProcess ----------------------------------------------------------
 
     @Test
