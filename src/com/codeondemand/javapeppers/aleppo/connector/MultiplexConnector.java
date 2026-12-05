@@ -24,13 +24,19 @@ public class MultiplexConnector implements ConnectorListener {
 
         boolean retval = true;
 
-        if (srcs.length == dsts.length) {
-            for (int i = 0; i < srcs.length; i++) {
-                RecordConnector s2d = createNewConnector();
-                retval = retval && s2d.initialize(srcs[i], dsts[i], filts);
-                Thread t = new Thread(s2d);
-                t.start();
-            }
+        // Sources and destinations are paired by position, so the counts
+        // must match. Run nothing (and so notify nothing) if they don't.
+        if (srcs.length != dsts.length) {
+            logger.error("Each source needs its own destination, but got " + srcs.length
+                    + " sources and " + dsts.length + " destinations; nothing was started.");
+            return false;
+        }
+
+        for (int i = 0; i < srcs.length; i++) {
+            RecordConnector s2d = createNewConnector();
+            retval = retval && s2d.initialize(srcs[i], dsts[i], filts);
+            Thread t = new Thread(s2d);
+            t.start();
         }
 
         initialized();

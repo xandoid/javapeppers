@@ -19,6 +19,8 @@ import java.util.concurrent.TimeUnit;
 import static com.codeondemand.javapeppers.aleppo.testsupport.Records.field;
 import static com.codeondemand.javapeppers.aleppo.testsupport.Records.record;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
@@ -146,6 +148,44 @@ class MultiplexConnectorTest {
         mux.initialize(new RecordSource[0], CapturingWriter.destination().destination(), new RecordProcessor[0]);
 
         assertEquals(1, observer.await(1, Duration.ofSeconds(5)).size());
+    }
+
+    @Test
+    void pairedSourcesAndDestinationsEachGetTheirOwnRecords() throws Exception {
+        CountDownLatch open = new CountDownLatch(0);
+        var first = CapturingWriter.destination();
+        var second = CapturingWriter.destination();
+        MultiplexConnector mux = new MultiplexConnector();
+        RecordingObserver observer = new RecordingObserver();
+        mux.addListener(observer);
+
+        assertTrue(mux.initialize(
+                new RecordSource[]{new GatedSource(open, record("S", "a")), new GatedSource(open, record("S", "b"))},
+                new RecordDestination[]{first.destination(), second.destination()},
+                new RecordProcessor[0]));
+
+        assertEquals(1, observer.await(1, Duration.ofSeconds(5)).size());
+        assertEquals(List.of("a"), first.writer().records().stream().map(r -> field(r, "S")).toList());
+        assertEquals(List.of("b"), second.writer().records().stream().map(r -> field(r, "S")).toList());
+    }
+
+    @Test
+    void mismatchedSourceAndDestinationCountsAreRejected() throws Exception {
+        CountDownLatch open = new CountDownLatch(0);
+        var out = CapturingWriter.destination();
+        MultiplexConnector mux = new MultiplexConnector();
+        RecordingObserver observer = new RecordingObserver();
+        mux.addListener(observer);
+
+        assertFalse(mux.initialize(
+                new RecordSource[]{new GatedSource(open, record("S", "a")), new GatedSource(open, record("S", "b"))},
+                new RecordDestination[]{out.destination()},
+                new RecordProcessor[0]));
+
+        // Nothing ran, so nothing is written and nobody is told it finished.
+        Thread.sleep(200);
+        assertTrue(out.writer().written().isEmpty());
+        assertTrue(observer.notifications().isEmpty());
     }
 
     @Test
