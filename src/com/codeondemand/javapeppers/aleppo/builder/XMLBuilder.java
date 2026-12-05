@@ -66,7 +66,10 @@ public class XMLBuilder extends NullBuilder {
             for (int i = 0; i < rc.getFieldCount(); i++) {
                 DataCapsule dc = rc.getField(i);
                 sb.append(openTag(dc));
-                sb.append(dc.getData().toString());
+                // Escaped so values with & or < stay well-formed; null is empty.
+                if (dc.getData() != null) {
+                    sb.append(escape(dc.getData().toString()));
+                }
                 sb.append(closeTag(dc.getName()));
             }
 
@@ -107,9 +110,9 @@ public class XMLBuilder extends NullBuilder {
         if (it != null) {
             while (it.hasNext()) {
                 Entry<String, Object> entry = it.next();
-                String name = entry.getKey();
-                String value = entry.getValue().toString();
-                sb.append(addAttribute(name, value));
+                if (entry.getValue() != null) {
+                    sb.append(addAttribute(entry.getKey(), entry.getValue().toString()));
+                }
             }
         }
         sb.append(">");
@@ -119,8 +122,23 @@ public class XMLBuilder extends NullBuilder {
 
     protected static String addAttribute(String name, String value) {
         String retval = null;
-        retval = name + "=\"" + value + "\" ";
+        retval = name + "=\"" + escape(value) + "\" ";
         return retval;
+    }
+
+    /** Escapes text for XML element content or a double-quoted attribute. */
+    protected static String escape(String text) {
+        StringBuilder sb = new StringBuilder(text.length());
+        for (char c : text.toCharArray()) {
+            switch (c) {
+                case '&' -> sb.append("&amp;");
+                case '<' -> sb.append("&lt;");
+                case '>' -> sb.append("&gt;");
+                case '"' -> sb.append("&quot;");
+                default -> sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     protected static String writeXMLPreamble() {
