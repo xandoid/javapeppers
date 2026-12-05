@@ -120,7 +120,7 @@ class CsvBuilderTest {
     }
 
     @Test
-    void worksInADataflowConfig() throws Exception {
+    void worksInADataflowConfigWithCrlfLineEndings() throws Exception {
         Path in = Files.writeString(dir.resolve("in.csv"), "1,\"Smith, Jane\"\n2,plain\n");
         Path out = dir.resolve("out.csv");
         String config = """
@@ -131,8 +131,8 @@ class CsvBuilderTest {
                       <parser class="com.codeondemand.javapeppers.aleppo.parser.DelimiterParser" delimiter=","/>
                     </source>
                     <destination>
-                      <builder class="com.codeondemand.javapeppers.aleppo.builder.CsvBuilder"/>
-                      <writer class="com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter" file="%s"/>
+                      <builder class="com.codeondemand.javapeppers.aleppo.builder.CsvBuilder" line_ending="crlf"/>
+                      <writer class="com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter" file="%s" trim="false"/>
                     </destination>
                   </connector>
                 </dataflow>
@@ -142,6 +142,6 @@ class CsvBuilderTest {
         assertNotNull(connectors, "config should load");
         assertTrue(new ProcessLauncher().process(connectors));
 
-        assertEquals("FIELD1,FIELD2\n1,\"Smith, Jane\"\n2,plain\n", Files.readString(out));
+        assertEquals("FIELD1,FIELD2\r\n1,\"Smith, Jane\"\r\n2,plain\r\n", Files.readString(out));
     }
 }

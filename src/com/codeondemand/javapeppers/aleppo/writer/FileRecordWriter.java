@@ -26,6 +26,10 @@ import java.util.StringTokenizer;
  * The FileRecordWriter outputs the objects that are presented to it to a
  * specified file, either appending to the existing file, or creating a new
  * file.
+ * <p>
+ * Text records are trimmed and written one per line. Set the parameter
+ * trim="false" to write them exactly instead (needed for CRLF line endings,
+ * or for tab-delimited lines whose first or last fields can be empty).
  *
  * @author Gary Anderson
  */
@@ -95,7 +99,8 @@ public class FileRecordWriter extends DestinationWriter {
                                     // A missing or null field is an empty value.
                                     wrtr.write(fdelim);
                                 } else {
-                                    wrtr.write(fdelim + ((RecordCapsule) record).getField(tok).getData().toString().trim());
+                                    String value = ((RecordCapsule) record).getField(tok).getData().toString();
+                                    wrtr.write(fdelim + (trim ? value.trim() : value));
                                 }
                                 fdelim = delim;
                             }
@@ -118,7 +123,14 @@ public class FileRecordWriter extends DestinationWriter {
                     }
                 } else {
                     logger.debug("Writing: " + record.toString());
-                    wrtr.write(record.toString().trim() + "\n");
+                    if (trim) {
+                        wrtr.write(record.toString().trim() + "\n");
+                    } else {
+                        // As given, ending with one line ending: a record that already
+                        // ends with \n (or \r\n) gets nothing added.
+                        String text = record.toString();
+                        wrtr.write(text.endsWith("\n") ? text : text + "\n");
+                    }
                     wrtr.flush();
                 }
                 row_count = row_count + 1;
@@ -252,6 +264,9 @@ public class FileRecordWriter extends DestinationWriter {
         if (pmap.containsKey("max_rows")) {
             max_rows = Long.parseLong((String) pmap.get("max_rows"));
         }
+        if (pmap.containsKey("trim")) {
+            trim = Boolean.parseBoolean(pmap.get("trim").toString().trim());
+        }
 
         if (filename != null && filename.trim().length() > 0) {
             File f = resolveFile(filename);
@@ -346,6 +361,13 @@ public class FileRecordWriter extends DestinationWriter {
     private long max_rows = Long.MAX_VALUE;
     private long row_count = 0L;
     private boolean doTS = false;
+    /**
+     * The "trim" parameter: true (the default) trims each text record, and each
+     * field value in field_delim mode, before writing it; false writes them
+     * exactly, keeping edge whitespace, empty edge fields of tab-delimited
+     * lines and CRLF line endings.
+     */
+    private boolean trim = true;
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FileRecordWriter");
 
