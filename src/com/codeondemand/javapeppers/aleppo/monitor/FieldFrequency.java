@@ -161,7 +161,7 @@ public class FieldFrequency extends MonitorProcess {
         TreeMap<String, Long> temp = null;
         if (!uniqmap.containsKey(name)) {
             temp = new TreeMap<>();
-            temp.put(dc.getData().toString().trim(), 0L);
+            temp.put(dc.getData().toString().trim(), 1L); // the first occurrence counts too
             uniqmap.put(name, temp);
         } else {
             temp = uniqmap.get(name);
