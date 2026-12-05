@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.habanero.util.misc;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -67,10 +66,6 @@ class FileListAndGroupingTest {
         assertEquals(List.of("report-1.csv", "report-2.csv"), names(l.getList()));
     }
 
-    @Disabled("Bug: the GetFileList(dir, pattern) constructor never stores the pattern (it "
-            + "tests the still-null field instead of the parameter), so every file is listed. "
-            + "SendMail uses this constructor for mail.attachment.pattern, so it attaches "
-            + "every file in the directory.")
     @Test
     void thePatternGivenToTheConstructorSelectsByPrefix() throws IOException {
         files("report-1.csv", "report-2.csv", "notes.txt");
@@ -95,9 +90,6 @@ class FileListAndGroupingTest {
         assertEquals(Set.of(Set.of("a", "b", "c"), Set.of("x", "y")), groups(t.buildGroups()));
     }
 
-    @Disabled("Bug: BuildGroupingTable remembers which ids it has processed across calls, "
-            + "and reset() doesn't clear that, so calling buildGroups() again, or grouping "
-            + "again after reset(), returns no groups for ids already seen.")
     @Test
     void groupsCanBeBuiltAgain() {
         BuildGroupingTable t = new BuildGroupingTable();

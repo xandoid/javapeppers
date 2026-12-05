@@ -77,6 +77,7 @@ public class BuildGroupingTable {
     public void reset() {
         associationTbl.clear();
         groupMap.clear();
+        processed.clear();
     }
 
     /**
@@ -94,10 +95,14 @@ public class BuildGroupingTable {
 
         HashSet<String> currentSet = null;
         groupMap.clear();
+        // Each build starts afresh; leftover state made a second build (or one
+        // after reset()) return no groups.
+        processed.clear();
         for (String id : associationTbl.keySet()) {
-            currentSet = new HashSet<>();
             if (!processed.contains(id)) {
+                currentSet = new HashSet<>();
                 group++;
+                processed.add(id);
                 currentSet.add(id);
                 processGroup(id, currentSet);
                 groupMap.put(group, currentSet);

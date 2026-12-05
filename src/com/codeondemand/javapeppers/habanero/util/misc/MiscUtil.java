@@ -376,23 +376,21 @@ public class MiscUtil {
      * @return The converted String.
      */
     public static String replaceToken(String input, String token, String value) {
-        String retval = new String(input);
-
-        if (retval != null && (token != null) && (value != null) && retval.contains(token.subSequence(0, token.length()))) {
-            retval = retval.replaceAll(token, value);
+        if (input == null || token == null || value == null) {
+            return input;
         }
-
-        return retval;
+        // Literal replacement: replaceAll treated the token as a regular
+        // expression and the value as a replacement pattern ($5 threw).
+        return input.replace(token, value);
     }
 
     public static ArrayList<String> StringToList(String input, String delim) {
-        ArrayList<String> retval = null;
+        // An empty list (not null) when there are no values: callers use the
+        // result directly.
+        ArrayList<String> retval = new ArrayList<>();
         StringTokenizer stok = new StringTokenizer(input, delim);
-        if (stok.hasMoreTokens()) {
-            retval = new ArrayList<>();
-            while (stok.hasMoreTokens()) {
-                retval.add(stok.nextToken().trim());
-            }
+        while (stok.hasMoreTokens()) {
+            retval.add(stok.nextToken().trim());
         }
         return retval;
     }
@@ -409,23 +407,36 @@ public class MiscUtil {
      * @return Returns a String that has had the tokens substituted.
      */
     public static String mapString(Properties p, String in, String delim) {
-        String retval = ""; //$NON-NLS-1$
         // special case for db select statements
-        if (!in.toUpperCase().trim().startsWith("SELECT")) {
-            StringTokenizer stok = new StringTokenizer(in, delim);
-            while (stok.hasMoreTokens()) {
-                String tok = stok.nextToken();
-                if (p.containsKey(tok)) {
-                    retval = retval + p.getProperty(tok);
-                } else {
-                    retval = retval + tok;
-                }
-            }
-        } else {
-            retval = in;
+        if (in.toUpperCase().trim().startsWith("SELECT")) {
+            return in;
         }
-
-        return retval;
+        // Replace only delim+key+delim where key is a property. Everything else
+        // stays as written: a stray delimiter is kept, and so is an unknown
+        // token. (This used to split on the delimiter and drop every one of
+        // them, and replaced any text between delimiters that matched a key.)
+        StringBuilder out = new StringBuilder();
+        int dl = delim.length();
+        int i = 0;
+        while (i < in.length()) {
+            int start = in.indexOf(delim, i);
+            int end = start < 0 ? -1 : in.indexOf(delim, start + dl);
+            if (end < 0) {
+                out.append(in, i, in.length());
+                break;
+            }
+            String key = in.substring(start + dl, end);
+            if (p != null && !key.isEmpty() && p.containsKey(key)) {
+                out.append(in, i, start).append(p.getProperty(key));
+                i = end + dl;
+            } else {
+                // Not a token: keep the first delimiter and look again from the
+                // second, which may start a real token.
+                out.append(in, i, start + dl);
+                i = start + dl;
+            }
+        }
+        return out.toString();
     }
 
     public static String buildPathFromHash(String hash, String os) {

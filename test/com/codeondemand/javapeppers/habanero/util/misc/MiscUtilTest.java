@@ -2,7 +2,6 @@ package com.codeondemand.javapeppers.habanero.util.misc;
 
 import com.codeondemand.javapeppers.testsupport.ClasspathFile;
 import com.codeondemand.javapeppers.testsupport.ClasspathProperties;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -46,9 +45,6 @@ class MiscUtilTest {
         assertEquals(List.of("a", "b", "c"), MiscUtil.StringToList("a| b |c", "|"));
     }
 
-    @Disabled("Bug: StringToList returns null for input with no values (\"\" or only "
-            + "delimiters), and its callers (FieldFilter, MqttWriter, MqttMuxWriter) use "
-            + "the result without a null check, so they throw.")
     @Test
     void stringToListReturnsAnEmptyListForNoValues() {
         assertEquals(List.of(), MiscUtil.StringToList("", "|"));
@@ -61,10 +57,6 @@ class MiscUtilTest {
         assertEquals("unchanged", MiscUtil.replaceToken("unchanged", "@N@", "Ann"));
     }
 
-    @Disabled("Bug: replaceToken uses String.replaceAll, so the token is a regular "
-            + "expression and the value a replacement pattern: a value like $5 throws "
-            + "(it's read as a reference to regex group 5), and a token like \".\" "
-            + "matches any character.")
     @Test
     void replaceTokenTreatsTokenAndValueLiterally() {
         assertEquals("total: $5", assertDoesNotThrow(() -> MiscUtil.replaceToken("total: X", "X", "$5")));
@@ -80,16 +72,17 @@ class MiscUtilTest {
     }
 
     @Test
+    void mapStringWithoutPropertiesLeavesTheTextAlone() {
+        assertEquals("%dir%/out.txt", MiscUtil.mapString(null, "%dir%/out.txt", "%"));
+    }
+
+    @Test
     void mapStringLeavesSqlAlone() {
         // A SELECT is passed through untouched, so LIKE '%x%' patterns survive.
         assertEquals("SELECT * FROM T WHERE N LIKE '%dir%'", MiscUtil.mapString(props("dir", "/data"),
                 "SELECT * FROM T WHERE N LIKE '%dir%'", "%"));
     }
 
-    @Disabled("Bug: mapString splits on % and drops every % sign, so a % that isn't part "
-            + "of a token disappears (\"50%\" becomes \"50\"), and text between two % signs "
-            + "is replaced whenever it equals a property name, even when it wasn't meant "
-            + "as a token.")
     @Test
     void mapStringOnlyReplacesKnownPercentTokens() {
         Properties p = props("name", "report", "b", "X");
