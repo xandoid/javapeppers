@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import com.codeondemand.javapeppers.habanero.util.db.DbUtil;
@@ -228,13 +229,8 @@ public class DBRecordWriter extends DestinationWriter {
 
         String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
         String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
-        String dbpwd = props.getProperty(keypfx + "db.pwd"); //$NON-NLS-1$
-
-        if (dbpwd != null && props.containsKey(keypfx + "db.encrypted.pwd")) {
-            if (Boolean.parseBoolean(props.getProperty(keypfx + "db.encrypted.pwd", "").toString())) {
-                dbpwd = MiscUtil.decodeB64String(dbpwd);
-            }
-        }
+        String dbpwd = SecretResolver.password(props, keypfx + "db.pwd",
+                Boolean.parseBoolean(props.getProperty(keypfx + "db.encrypted.pwd", "false")));
 
         dbtable = props.getProperty(keypfx + "db.table"); //$NON-NLS-1$
         dbschema = props.getProperty(keypfx + "db.schema"); //$NON-NLS-1$

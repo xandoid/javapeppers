@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -152,7 +153,9 @@ public class ReadTableMetaData extends RecordProcessor {
             if (props != null) {
                 String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
                 String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
-                String dbpwd = decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
+                // A value from a ${...} reference is the password itself; decryptPWD is for older stored forms.
+            String dbpwd = SecretResolver.fromReference(props, keypfx + "db.pwd") ? props.getProperty(keypfx + "db.pwd")
+                    : decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
                 String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$
 
                 // System.out.println(dburl+"\n"+driver+"\n"+
@@ -282,7 +285,7 @@ public class ReadTableMetaData extends RecordProcessor {
 
     protected String decryptPWD(String input) {
         String retval = null;
-        retval = MiscUtil.decodeB64String(input);
+        retval = SecretResolver.decodeLegacy(input, "db.pwd");
         return retval;
     }
 

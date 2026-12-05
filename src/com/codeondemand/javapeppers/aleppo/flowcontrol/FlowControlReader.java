@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.flowcontrol;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -153,11 +154,7 @@ public class FlowControlReader extends SourceReader {
         String dburl = props.getProperty("db.url"); //$NON-NLS-1$
         String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
         String dbpwd = null;
-        if (props.getProperty("db.encrypted.pwd") != null && props.getProperty("db.encrypted.pwd").equals("true")) {
-            dbpwd = MiscUtil.decodeB64String(props.getProperty("db.pwd")); //$NON-NLS-1$
-        } else {
-            dbpwd = props.getProperty("db.pwd"); //$NON-NLS-1$
-        }
+        dbpwd = SecretResolver.password(props, "db.pwd", "true".equals(props.getProperty("db.encrypted.pwd")));
         String driver = props.getProperty("db.driver"); //$NON-NLS-1$
 
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);

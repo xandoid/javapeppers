@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,7 +35,9 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
             }
             String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
             String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
-            String dbpwd = decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
+            // A value from a ${...} reference is the password itself; decryptPWD is for older stored forms.
+            String dbpwd = SecretResolver.fromReference(props, keypfx + "db.pwd") ? props.getProperty(keypfx + "db.pwd")
+                    : decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
 
             proc = props.getProperty(keypfx + "db.proc");
             String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$

@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.flowcontrol;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.action.AleppoRunnable;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
@@ -239,11 +240,7 @@ public abstract class FlowProcessStep extends AleppoRunnable {
         String dbpwd = null;
 
         // DO NOT EXPOSE UNENCRYPTED PASSWORD TO THE LOG FILE.
-        if ("true".equals(props.getProperty("db.encrypted.pwd"))) {
-            dbpwd = MiscUtil.decodeB64String(props.getProperty("db.pwd")); //$NON-NLS-1$
-        } else {
-            dbpwd = props.getProperty("db.pwd"); //$NON-NLS-1$
-        }
+        dbpwd = SecretResolver.password(props, "db.pwd", "true".equals(props.getProperty("db.encrypted.pwd")));
 
         String driver = props.getProperty("db.driver"); //$NON-NLS-1$
 

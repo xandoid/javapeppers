@@ -4,6 +4,7 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
@@ -18,8 +19,8 @@ public class DBSourceReaderEncrypted extends DBSourceReader {
 
     protected String decryptPWD(String input) {
         String retval = null;
-        retval = MiscUtil.decodeB64String(input);
-        logger.debug("input:" + input + " output: " + retval);
+        // (This used to log the stored and decoded passwords at debug level.)
+        retval = SecretResolver.decodeLegacy(input, "db.pwd");
         return retval;
     }
 

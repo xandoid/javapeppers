@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.*;
@@ -100,10 +101,7 @@ public class MqttReader extends SourceReader implements MqttCallback {
             opts.setUserName(uid);
         }
         if (pmap.containsKey("mqtt.pwd")) {
-            pwd = (String) pmap.get("mqtt.pwd");
-            if (pmap.containsKey("mqtt.pwd_encrypted")) {
-                pwd = MiscUtil.decodeB64String(pwd);
-            }
+            pwd = SecretResolver.password(pmap, "mqtt.pwd", pmap.containsKey("mqtt.pwd_encrypted"));
             opts.setPassword(pwd.toCharArray());
         }
         String cstring = "tcp://" + mqtt_host + ":" + mqtt_port;

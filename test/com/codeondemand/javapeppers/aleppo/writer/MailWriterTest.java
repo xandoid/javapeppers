@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -118,6 +119,24 @@ class MailWriterTest {
         assertEquals("Nightly load", got.getSubject());
         assertEquals(List.of("ops@example.com"), recipients(got));
         assertTrue(GreenMailUtil.getBody(got).contains("load finished"));
+    }
+
+    @Test
+    void aPasswordFromAReferenceIsUsedAsIs() throws Exception {
+        // MailWriter always base64-decodes mail.pwd, except a value from a ${...}
+        // reference, which is the password itself.
+        System.setProperty("mwt.pwd", "secret");
+        try {
+            Properties props = mailProps("ops@example.com");
+            props.setProperty("mail.pwd", "${sysprop:mwt.pwd}");
+            Properties loaded = SecretResolver.resolveProperties(props); // as loading a properties file does
+
+            assertTrue(new MailWriter().write(mailRecord(loaded, "load finished")));
+
+            assertEquals(1, smtp.getReceivedMessages().length);
+        } finally {
+            System.clearProperty("mwt.pwd");
+        }
     }
 
     @Test
