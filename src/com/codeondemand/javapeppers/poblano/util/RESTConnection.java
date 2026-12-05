@@ -45,115 +45,89 @@ public class RESTConnection {
         req_props.put(name, value);
     }
 
+    /**
+     * Opens the connection with the method, the request headers set with
+     * setProperty() (on every request; they used to be sent only for POST),
+     * Basic auth when a user is set (it used to send "null:null"), and for a
+     * POST with a payload, the payload as the request body (it used to be
+     * stored and never sent).
+     */
+    private HttpURLConnection open() throws IOException {
+        HttpURLConnection urlconn = (HttpURLConnection) url.openConnection();
+        urlconn.setReadTimeout(30000);
+        if (isPost) {
+            urlconn.setRequestMethod("POST");
+        }
+        for (String key : req_props.keySet()) {
+            urlconn.setRequestProperty(key, req_props.get(key));
+        }
+        if (username != null) {
+            String basicauth = "Basic " + new String(Base64.encodeBase64((username + ":" + password).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            urlconn.setRequestProperty("Authorization", basicauth);
+        }
+        if (isPost && payload != null) {
+            urlconn.setDoOutput(true);
+            try (OutputStream out = urlconn.getOutputStream()) {
+                out.write(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        }
+        return urlconn;
+    }
+
+    /**
+     * Makes the request and returns the response's lines joined by spaces,
+     * or null if the request fails. Reads until the response ends (it used to
+     * stop as soon as no bytes happened to be waiting, losing late bodies).
+     */
     public String doRESTRequest() {
         String retval = null;
         HttpURLConnection urlconn = null;
-        BufferedReader in = null;
         try {
-
-            urlconn = (HttpURLConnection) url.openConnection();
-            if (urlconn != null) {
-                urlconn.setReadTimeout(30000);
-            }
-            if (isPost) {
-                urlconn.setRequestMethod("POST");
-                if (!req_props.isEmpty()) {
-                    for (String s : req_props.keySet()) {
-                        String key = s.toString();
-                        String val = req_props.get(key);
-                        urlconn.setRequestProperty(key, val);
-                    }
+            urlconn = open();
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(urlconn.getInputStream()))) {
+                StringBuilder result = new StringBuilder();
+                String str;
+                while ((str = in.readLine()) != null) {
+                    result.append(str).append(' ');
                 }
-
+                retval = result.toString();
             }
-
-            String basicauth = "Basic " + new String(Base64.encodeBase64(new String(username + ":" + password).getBytes()));
-            urlconn.setRequestProperty("Authorization", basicauth);
-
-            in = new BufferedReader(new InputStreamReader(urlconn.getInputStream()));
-
-            String str = null;
-            StringBuilder result = new StringBuilder();
-            while (in.ready() && (str = in.readLine()) != null) {
-                result.append(str + " "); //$NON-NLS-1$
-            }
-            retval = result.toString();
-            in.close();
-            urlconn.disconnect();
-
         } catch (IOException e) {
             logger.error(e.toString());
-            if (in != null) {
-                try {
-                    in.close();
-                } catch (IOException e1) {
-                    // TODO Auto-generated catch block
-                    e1.printStackTrace();
-                }
-            }
+        } finally {
             if (urlconn != null) {
                 urlconn.disconnect();
             }
         }
-
         return retval;
     }
 
+    /**
+     * Makes the request and returns the whole response body as is; for an
+     * error status, the error body (empty if there is none). Null if the
+     * request fails.
+     */
     public String doRESTRequestBig() {
         String retval = null;
-        InputStream istream = null;
         HttpURLConnection urlconn = null;
         try {
-
-            urlconn = (HttpURLConnection) url.openConnection();
-            if (isPost) {
-                urlconn.setRequestMethod("POST");
-                if (!req_props.isEmpty()) {
-                    for (String s : req_props.keySet()) {
-                        String key = s.toString();
-                        String val = req_props.get(key);
-                        urlconn.setRequestProperty(key, val);
-                    }
-                }
-
-            }
-
-            String basicauth = "Basic " + new String(Base64.encodeBase64(new String(username + ":" + password).getBytes()));
-            urlconn.setRequestProperty("Authorization", basicauth);
-
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            urlconn = open();
             int resp_code = urlconn.getResponseCode();
-            if (200 <= resp_code && resp_code <= 299) {
-                istream = urlconn.getInputStream();
+            InputStream istream = (200 <= resp_code && resp_code <= 299) ? urlconn.getInputStream() : urlconn.getErrorStream();
+            if (istream == null) {
+                retval = "";
             } else {
-                istream = urlconn.getErrorStream();
+                try (InputStream in = istream) {
+                    retval = new String(in.readAllBytes());
+                }
             }
-
-            int len = -1;
-            byte[] foo = new byte[8196];
-
-            while (-1 != (len = istream.read(foo))) {
-                baos.write(foo, 0, len);
-            }
-            retval = baos.toString();
-            istream.close();
-            urlconn.disconnect();
-
         } catch (IOException e) {
-            try {
-                if (istream != null) {
-                    istream.close();
-                }
-                if (urlconn != null) {
-                    urlconn.disconnect();
-                }
-            } catch (Exception e1) {
-                // TODO Auto-generated catch block
-                e1.printStackTrace();
-            }
             logger.error(e.toString() + "|" + request_string);
+        } finally {
+            if (urlconn != null) {
+                urlconn.disconnect();
+            }
         }
-
         return retval;
     }
 

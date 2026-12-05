@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -115,8 +114,6 @@ class RESTConnectionTest {
         assertEquals("yes", custom.get());
     }
 
-    @Disabled("Bug: setPayload() stores a payload but nothing sends it, so a POST goes out "
-            + "with an empty body.")
     @Test
     void postSendsItsPayload() {
         RESTConnection c = new RESTConnection(url("/ok"), "u", "p");
@@ -128,16 +125,11 @@ class RESTConnectionTest {
         assertEquals("{\"id\":1}", body.get());
     }
 
-    @Disabled("Bug: doRESTRequest() reads while in.ready() is true, and ready() is false "
-            + "until bytes arrive, so a response whose body isn't there yet comes back "
-            + "empty or cut short.")
     @Test
     void aSlowResponseIsReadInFull() {
         assertEquals("late body ", new RESTConnection(url("/slow"), "u", "p").doRESTRequest());
     }
 
-    @Disabled("Bug: headers set with setProperty() are only sent on POST requests, and a "
-            + "connection with no credentials still sends \"Basic null:null\".")
     @Test
     void getSendsItsHeadersAndNoAuthWithoutCredentials() {
         RESTConnection c = new RESTConnection(url("/ok"), null, null);
