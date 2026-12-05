@@ -49,32 +49,16 @@ public class SOAPHTTPProcess extends RecordProcessor {
 
         setSoapRequest(sb.toString());
 
-        String foo = System.getenv().get("TRUST_STORE");
-        if (foo != null) {
-            logger.debug("Setting trust store to :" + foo);
-            System.setProperty("javax.net.ssl.trustStore", foo);
-        } else {
-            String path = System.getenv("PATH");
-            String[] tokens = path.split(":");
-            if (tokens.length == 0) {
-                tokens = path.split(";");
-            }
-            for (String token : tokens) {
-                if (token.contains("java") && token.contains("bin")) {
-                    foo = tokens[1];
-                }
-            }
-            if (foo == null) {
-                logger.debug("Unable to locate java home directory. Please set JAVA_HOME" + " Environment variable.");
-            } else {
-
-                char temp = File.separatorChar;
-                String bar = foo + temp + ".." + temp + "jre" + temp + "lib" + temp + "security" + temp + "cacerts";
-                logger.debug("Setting TRUST_STORE to " + bar);
-                System.setProperty("javax.net.ssl.trustStore", bar);
-            }
+        // Use the trust store named by TRUST_STORE if one is set. Otherwise leave
+        // the JVM's default alone: this used to guess a path from PATH (picking
+        // the wrong entry, in a jre/lib layout current JDKs don't have) and set
+        // the JVM-wide javax.net.ssl.trustStore, which could break HTTPS for
+        // everything else in the process.
+        String trustStore = System.getenv("TRUST_STORE");
+        if (trustStore != null) {
+            logger.debug("Setting trust store to :" + trustStore);
+            System.setProperty("javax.net.ssl.trustStore", trustStore);
         }
-        logger.debug("Using java home as: " + foo);
 
         // SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory
         // .getDefault();
