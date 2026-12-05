@@ -9,48 +9,51 @@ import org.apache.logging.log4j.LogManager;
 
 public class SpecificationBuilder extends NullBuilder {
 
+    /**
+     * @param delimiter separates the values on each line; null means a comma,
+     *                  which is what ParserFactory reads
+     */
     public SpecificationBuilder(String delimiter) {
-        this.delimiter = delimiter;
+        if (delimiter != null) {
+            this.delimiter = delimiter;
+        }
     }
 
+    /**
+     * Describes the record's fields in the format-file layout ParserFactory
+     * reads, one line per field:
+     * <pre>name, type, is-key, start, length</pre>
+     * Start positions count from 1 and follow from the lengths, so the same
+     * file drives a fixed-format parser (all five values) or a delimited one
+     * (the first three). Type, length and is-key come from the field's
+     * typeName, length and isKey metadata (CHARACTER, 1 and false if absent).
+     * A field with no SQL type carries its Java class name as typeName (set
+     * by DataCapsule), which is translated to the nearest SQL type.
+     * (This used to write name, type, position, start, length, position,
+     * is-key, which the parsers misread.)
+     */
     @Override
     public Object buildRecord(RecordCapsule rc) {
         String retval = null;
         if (rc != null) {
-            logger.debug(rc.toString());
             int start = 1;
-            int pos = 1;
-            String temp = ""; //$NON-NLS-1$
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < rc.getFieldCount(); i++) {
                 DataCapsule dc = rc.getField(i);
-
-                if (dc != null) {
-                    sb.append(temp + dc.getName());
-                    temp = delimiter;
-                    if (dc.getMetaData("typeName") != null) {
-                        sb.append(temp + dc.getMetaData("typeName")); //$NON-NLS-1$
-                    } else {
-                        sb.append(temp + "CHARACTER");
-                    }
-                    sb.append(temp + pos); //$NON-NLS-1$
-                    sb.append(temp + (start));
-                    int len = 1;
-                    if (dc.getMetaData("length") != null) {
-                        len = Integer.parseInt((dc.getMetaData("length").toString())); //$NON-NLS-1$
-                    }
-                    start += len;
-                    sb.append(temp + len);
-                    sb.append(temp + pos); //$NON-NLS-1$
-                    if (dc.getMetaData("isKey") != null) {
-                        sb.append(temp + Boolean.parseBoolean(dc.getMetaData("isKey").toString())); //$NON-NLS-1$
-                    } else {
-                        sb.append(temp + "false"); //$NON-NLS-1$
-                    }
-                    pos++;
+                if (dc == null) {
+                    continue;
                 }
-                sb.append("\n"); //$NON-NLS-1$
-                temp = ""; //$NON-NLS-1$
+                Object typeName = dc.getMetaData("typeName");
+                int len = dc.getMetaData("length") != null ? Integer.parseInt(dc.getMetaData("length").toString()) : 1;
+                boolean isKey = dc.getMetaData("isKey") != null && Boolean.parseBoolean(dc.getMetaData("isKey").toString());
+
+                sb.append(dc.getName())
+                        .append(delimiter).append(sqlTypeName(typeName))
+                        .append(delimiter).append(isKey)
+                        .append(delimiter).append(start)
+                        .append(delimiter).append(len)
+                        .append("\n");
+                start += len;
             }
             if (sb.length() > 0) {
                 retval = sb.toString();
@@ -59,7 +62,22 @@ public class SpecificationBuilder extends NullBuilder {
         return retval;
     }
 
-    protected String delimiter = "";
+    /** A SQL type name for the spec: SQL names pass through; Java class names are translated. */
+    private static String sqlTypeName(Object typeName) {
+        if (typeName == null) {
+            return "CHARACTER";
+        }
+        String name = typeName.toString();
+        return switch (name) {
+            case "java.lang.Integer", "java.lang.Long", "java.lang.Short" -> "INTEGER";
+            case "java.math.BigDecimal", "java.lang.Float", "java.lang.Double" -> "DECIMAL";
+            case "java.sql.Date" -> "DATE";
+            case "java.sql.Timestamp" -> "TIMESTAMP";
+            default -> name.contains(".") ? "CHARACTER" : name;
+        };
+    }
+
+    protected String delimiter = ",";
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SpecificationBuilder");
 

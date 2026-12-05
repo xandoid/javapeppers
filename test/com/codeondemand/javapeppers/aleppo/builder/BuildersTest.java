@@ -144,15 +144,69 @@ class BuildersTest {
 
     // ---- SpecificationBuilder ---------------------------------------------------------
 
-    @Test
-    void specificationBuilderDescribesEachField() {
+    /** A record as a typed reader or parser produces it: ID (a key), NAME and AMT. */
+    private static RecordCapsule typedRecord() {
         RecordCapsule rec = new RecordCapsule("record", null);
-        rec.addDataCapsule(typed("ID", 1, "INTEGER", 4), false);
-        rec.addDataCapsule(typed("NAME", "Ann", "VARCHAR", 20), false);
+        DataCapsule id = typed("ID", 1, "INTEGER", 4);
+        id.setMetaData("isKey", true);
+        rec.addDataCapsule(id, true);
+        rec.addDataCapsule(typed("NAME", "Ann", "VARCHAR", 10), false);
+        rec.addDataCapsule(typed("AMT", new java.math.BigDecimal("12.50"), "DECIMAL", 8), false);
+        return rec;
+    }
 
-        // name, type, position, start, length, position, is-key
-        assertEquals("ID,INTEGER,1,1,4,1,false\nNAME,VARCHAR,2,5,20,2,false\n",
-                new SpecificationBuilder(",").buildRecord(rec));
+    @Test
+    void specificationBuilderWritesTheFormatFileTheParsersRead() {
+        // name, type, is-key, start, length
+        assertEquals("ID,INTEGER,true,1,4\nNAME,VARCHAR,false,5,10\nAMT,DECIMAL,false,15,8\n",
+                new SpecificationBuilder(",").buildRecord(typedRecord()));
+    }
+
+    @Test
+    void specificationBuilderTranslatesJavaTypesOfUntypedFields() {
+        // Untyped fields carry their Java class name as typeName.
+        assertEquals("N,INTEGER,false,1,1\nAMT,DECIMAL,false,2,1\nS,CHARACTER,false,3,1\n",
+                new SpecificationBuilder(",").buildRecord(record("N", 5, "AMT", new java.math.BigDecimal("1.5"), "S", "x")));
+    }
+
+    @Test
+    void specificationBuilderDefaultsToCommas() {
+        assertEquals("A,CHARACTER,false,1,1\n", new SpecificationBuilder(null).buildRecord(record("A", "x")));
+    }
+
+    @Test
+    void aSpecificationRoundTripsThroughTheFixedFormatParser(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        RecordCapsule original = typedRecord();
+        java.nio.file.Path spec = java.nio.file.Files.writeString(dir.resolve("layout.txt"),
+                (String) new SpecificationBuilder(",").buildRecord(original));
+        String line = (String) new FixedFormatBuilder("").buildRecord(original);
+
+        com.codeondemand.javapeppers.aleppo.parser.RecordParser parser =
+                com.codeondemand.javapeppers.aleppo.parser.ParserFactory.createParser(
+                        com.codeondemand.javapeppers.aleppo.parser.ParserFactory.FIXED_FORMAT_PARSER, spec.toString());
+        RecordCapsule back = parser.parseRecord(line);
+
+        assertEquals(1, field(back, "ID"));
+        assertEquals("Ann", field(back, "NAME"));
+        assertEquals(new java.math.BigDecimal("12.50"), field(back, "AMT"));
+        assertEquals("1", back.getKeyString(), "ID is still the key");
+    }
+
+    @Test
+    void theSameSpecificationWorksForTheDelimitedParser(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        java.nio.file.Path spec = java.nio.file.Files.writeString(dir.resolve("layout.txt"),
+                (String) new SpecificationBuilder(",").buildRecord(typedRecord()));
+
+        com.codeondemand.javapeppers.aleppo.parser.RecordParser parser =
+                com.codeondemand.javapeppers.aleppo.parser.ParserFactory.createParser(
+                        com.codeondemand.javapeppers.aleppo.parser.ParserFactory.DELIMITED_PARSER, new String[]{"|", spec.toString()});
+        RecordCapsule back = parser.parseRecord("1|Ann|12.50");
+
+        assertEquals(1, field(back, "ID"));
+        assertEquals("Ann", field(back, "NAME"));
+        assertEquals(new java.math.BigDecimal("12.50"), field(back, "AMT"));
     }
 
     // ---- DDLBuilder -------------------------------------------------------------------
