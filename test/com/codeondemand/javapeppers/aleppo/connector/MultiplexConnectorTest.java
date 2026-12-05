@@ -72,11 +72,9 @@ class MultiplexConnectorTest {
                         new GatedSource(gate, record("S", "b"), record("S", "b"), record("S", "b"))},
                 out.destination(),
                 new RecordProcessor[0]);
-        // Only now let the connector threads run. initialize() starts them
-        // before it marks the multiplexer initialized, and update() won't
-        // notify for a last connector that finishes before that point. That
-        // race didn't reproduce in practice (thread start-up is slower), but
-        // holding the sources back keeps the test deterministic regardless.
+        // Only now let the connector threads run, so they finish after setup
+        // completes (the opposite order is covered by
+        // observersHearOnceEvenIfEveryConnectorFinishesBeforeSetupDoes).
         gate.countDown();
 
         List<Notification> got = observer.await(1, Duration.ofSeconds(10));
@@ -89,6 +87,65 @@ class MultiplexConnectorTest {
         // No late duplicate notification.
         Thread.sleep(100);
         assertEquals(1, observer.notifications().size());
+    }
+
+    /**
+     * Forces the start-up race: initialize() can't finish its setup until
+     * every connector has already finished.
+     */
+    static class SlowSetupMultiplexer extends MultiplexConnector {
+        private final CountDownLatch allFinished;
+
+        SlowSetupMultiplexer(int connectors) {
+            allFinished = new CountDownLatch(connectors);
+        }
+
+        @Override
+        public synchronized void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
+            super.connectorFinished(connector, delivered, minRowsMet);
+            allFinished.countDown();
+        }
+
+        @Override
+        public void initialized() {
+            // Not synchronized: waiting while holding the lock would block
+            // connectorFinished and deadlock.
+            try {
+                allFinished.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            super.initialized();
+        }
+    }
+
+    @Test
+    void observersHearOnceEvenIfEveryConnectorFinishesBeforeSetupDoes() throws Exception {
+        CountDownLatch open = new CountDownLatch(0);
+        var out = CapturingWriter.destination();
+        MultiplexConnector mux = new SlowSetupMultiplexer(2);
+        RecordingObserver observer = new RecordingObserver();
+        mux.addListener(observer);
+
+        mux.initialize(
+                new RecordSource[]{new GatedSource(open, record("S", "a")), new GatedSource(open, record("S", "b"))},
+                out.destination(),
+                new RecordProcessor[0]);
+
+        assertEquals(1, observer.await(1, Duration.ofSeconds(5)).size(), "the 'all done' notification never came");
+        Thread.sleep(100);
+        assertEquals(1, observer.notifications().size(), "notified more than once");
+    }
+
+    @Test
+    void initializingWithNoSourcesNotifiesAtOnce() throws Exception {
+        MultiplexConnector mux = new MultiplexConnector();
+        RecordingObserver observer = new RecordingObserver();
+        mux.addListener(observer);
+
+        mux.initialize(new RecordSource[0], CapturingWriter.destination().destination(), new RecordProcessor[0]);
+
+        assertEquals(1, observer.await(1, Duration.ofSeconds(5)).size());
     }
 
     @Test
