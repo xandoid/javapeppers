@@ -1,0 +1,148 @@
+package com.codeondemand.javapeppers.aleppo.action;
+
+import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
+import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
+import com.icegreen.greenmail.util.GreenMail;
+import com.icegreen.greenmail.util.GreenMailUtil;
+import com.icegreen.greenmail.util.ServerSetupTest;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import javax.mail.Message;
+import javax.mail.Multipart;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeMessage;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static com.codeondemand.javapeppers.aleppo.testsupport.Readers.params;
+import static com.codeondemand.javapeppers.aleppo.testsupport.Records.field;
+import static com.codeondemand.javapeppers.aleppo.testsupport.Records.record;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** SendMail (against GreenMail) and SOAPHTTPProcess (against a local HTTP server). */
+class SendMailAndSoapTest {
+
+    @TempDir
+    Path dir;
+
+    // ---- SendMail -----------------------------------------------------------------
+
+    private GreenMail smtp;
+    private String originalPort;
+
+    @BeforeEach
+    void startSmtp() {
+        smtp = new GreenMail(ServerSetupTest.SMTP.dynamicPort());
+        smtp.start();
+        smtp.setUser("sender@example.com", "sender", "secret");
+        // SendMail connects through SMTPEmailAgent.initialize(host, uid, pwd),
+        // which takes the port from the system properties.
+        originalPort = System.getProperty("mail.smtp.port");
+        System.setProperty("mail.smtp.port", String.valueOf(smtp.getSmtp().getPort()));
+    }
+
+    @AfterEach
+    void stopSmtp() {
+        smtp.stop();
+        if (originalPort == null) {
+            System.clearProperty("mail.smtp.port");
+        } else {
+            System.setProperty("mail.smtp.port", originalPort);
+        }
+    }
+
+    private static TreeMap<String, Object> mailParams(String... extra) {
+        TreeMap<String, Object> p = params("mail.smtp.host", "localhost", "mail.uid", "sender",
+                "mail.pwd", MiscUtil.encodeB64String("secret"),
+                "mail.address.sentfrom", "flow@example.com",
+                "mail.addresses.sendto", "ops@example.com|dev@example.com",
+                "mail.subject", "Load finished");
+        p.putAll(params(extra));
+        return p;
+    }
+
+    @Test
+    void sendMailMailsTheRecordsMessageToEveryAddress() throws Exception {
+        SendMail a = new SendMail();
+        a.initialize(mailParams());
+        RecordCapsule rec = record("message", "42 rows loaded");
+
+        assertSame(rec, a.processRecord(rec));
+
+        MimeMessage got = smtp.getReceivedMessages()[0];
+        assertEquals("Load finished", got.getSubject());
+        assertEquals(List.of("ops@example.com", "dev@example.com"),
+                Arrays.stream(got.getRecipients(Message.RecipientType.TO)).map(x -> ((InternetAddress) x).getAddress()).toList());
+        assertTrue(GreenMailUtil.getBody(got).contains("42 rows loaded"));
+    }
+
+    @Test
+    void sendMailFallsBackToTheConfiguredMessage() throws Exception {
+        SendMail a = new SendMail();
+        a.initialize(mailParams("message", "configured text"));
+
+        a.processRecord(record("N", 1));
+
+        assertTrue(GreenMailUtil.getBody(smtp.getReceivedMessages()[0]).contains("configured text"));
+    }
+
+    @Test
+    void sendMailAttachesAFile() throws Exception {
+        Path report = Files.writeString(dir.resolve("report.csv"), "a,b\n");
+        SendMail a = new SendMail();
+        a.initialize(mailParams("mail.attachment", report.toString()));
+
+        a.processRecord(record("message", "see attached"));
+
+        Multipart parts = (Multipart) smtp.getReceivedMessages()[0].getContent();
+        assertEquals(2, parts.getCount());
+        assertEquals("report.csv", parts.getBodyPart(0).getFileName());
+    }
+
+    // ---- SOAPHTTPProcess ----------------------------------------------------------
+
+    @Disabled("Bug: SOAPHTTPProcess casts every connection to HttpsURLConnection, so an "
+            + "http:// URL throws ClassCastException out of processRecord(). (It also sets "
+            + "the JVM-wide javax.net.ssl.trustStore from a guess based on PATH when "
+            + "TRUST_STORE isn't set; that isn't tested here because it depends on PATH.)")
+    @Test
+    void soapProcessPostsTheFilledInTemplateAndKeepsTheResponse() throws Exception {
+        AtomicReference<String> received = new AtomicReference<>();
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", ex -> {
+            received.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] body = "<ok/>".getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, body.length);
+            ex.getResponseBody().write(body);
+            ex.close();
+        });
+        server.start();
+        try {
+            Path template = Files.writeString(dir.resolve("request.xml"), "<order>\n  <id>%ID%</id>\n</order>\n");
+            SOAPHTTPProcess a = new SOAPHTTPProcess();
+            a.initialize(params("file", template.toString(),
+                    "url", "http://127.0.0.1:" + server.getAddress().getPort() + "/soap"));
+
+            RecordCapsule out = assertDoesNotThrow(() -> a.processRecord(record("ID", "42")));
+
+            assertTrue(received.get().contains("<order><id>42</id></order>"), received.get());
+            assertEquals("<ok/>", field(out, "SOAP_RESPONSE"));
+        } finally {
+            server.stop(0);
+        }
+    }
+}
