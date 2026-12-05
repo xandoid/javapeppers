@@ -87,7 +87,8 @@ public class SendMail {
                     messageBodyPart = new MimeBodyPart();
                     DataSource source = new FileDataSource(attachment);
                     messageBodyPart.setDataHandler(new DataHandler(source));
-                    messageBodyPart.setFileName(attachment);
+                    // Just the file name: the full path showed recipients the sender's directories.
+                    messageBodyPart.setFileName(new java.io.File(attachment).getName());
                     multipart.addBodyPart(messageBodyPart);
                 }
 
@@ -132,7 +133,11 @@ public class SendMail {
     }
 
     private String mapEnvTokens(String input) {
-        String retval = new String(input);
+        if (input == null) {
+            // No mail.subject: send without one (this used to throw).
+            return null;
+        }
+        String retval = input;
         if (emap == null) {
             emap = System.getProperties();
         }
