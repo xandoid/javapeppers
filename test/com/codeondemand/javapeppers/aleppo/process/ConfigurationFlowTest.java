@@ -2,14 +2,18 @@ package com.codeondemand.javapeppers.aleppo.process;
 
 import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import com.codeondemand.javapeppers.aleppo.testsupport.NotifyingProcessor;
+import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
+import com.codeondemand.javapeppers.testsupport.ClasspathProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -68,5 +72,36 @@ class ConfigurationFlowTest {
     @Test
     void configWithoutADataflowElementIsRejected() {
         assertEquals(null, new ConfigurationLoader().initializeWithString("<nothing/>"));
+    }
+
+    @Test
+    void csvFileLoadsIntoADatabaseTable() throws IOException, SQLException {
+        Path in = Files.writeString(dir.resolve("in.csv"), "1,alice\n2,bob\n");
+        try (TestDatabase db = new TestDatabase().sql("CREATE TABLE PEOPLE (ID INT, NAME VARCHAR(20))");
+             // The connector's file attribute names a classpath properties file;
+             // the database writer takes its db.* settings from it.
+             ClasspathProperties dbProps = ClasspathProperties.write(
+                     db.props("", "db.query", "INSERT INTO PEOPLE (ID, NAME) VALUES (?, ?)"))) {
+            String config = """
+                    <dataflow>
+                      <connector class="com.codeondemand.javapeppers.aleppo.connector.RecordConnector" file="%s">
+                        <source class="com.codeondemand.javapeppers.aleppo.source.RecordSource">
+                          <reader class="com.codeondemand.javapeppers.aleppo.reader.FileSourceReader" file="%s"/>
+                          <parser class="com.codeondemand.javapeppers.aleppo.parser.DelimiterParser" delimiter=","/>
+                        </source>
+                        <destination>
+                          <builder class="com.codeondemand.javapeppers.aleppo.builder.NullBuilder"/>
+                          <writer class="com.codeondemand.javapeppers.aleppo.writer.DBRecordWriter"/>
+                        </destination>
+                      </connector>
+                    </dataflow>
+                    """.formatted(dbProps.name(), in);
+
+            ArrayList<RecordConnector> connectors = new ConfigurationLoader().initializeWithString(config);
+            assertTrue(new ProcessLauncher().process(connectors));
+
+            assertEquals(List.of(Map.of("ID", 1, "NAME", "alice"), Map.of("ID", 2, "NAME", "bob")),
+                    db.rows("SELECT ID, NAME FROM PEOPLE ORDER BY ID"));
+        }
     }
 }
