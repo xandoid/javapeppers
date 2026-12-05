@@ -86,15 +86,25 @@ public class MultiplexConnector implements ConnectorListener {
         return retval;
     }
 
+    /**
+     * Marks setup as complete. The connectors are already running by now, and
+     * may all have finished; if so, tell the listeners here, since
+     * connectorFinished() held back while setup was still in progress.
+     * Synchronized with connectorFinished(), so exactly one of the two sends
+     * the notification.
+     */
     public synchronized void initialized() {
         initialized = true;
+        if (activesrccount < 1) {
+            listeners.fire(l -> l.allConnectorsFinished(this));
+        }
     }
 
-    public void incrementActiveSrcCount() {
+    public synchronized void incrementActiveSrcCount() {
         activesrccount++;
     }
 
-    public void decrementActiveSrcCount() {
+    public synchronized void decrementActiveSrcCount() {
         activesrccount--;
     }
 
@@ -113,6 +123,8 @@ public class MultiplexConnector implements ConnectorListener {
         logger.debug(AleppoMessages.getString("MultiplexConnector.1") + connector + AleppoMessages.getString("MultiplexConnector.2") //$NON-NLS-1$ //$NON-NLS-2$
                 + delivered);
         decrementActiveSrcCount();
+        // While setup is still in progress, initialized() sends the
+        // notification instead (see there).
         if (activesrccount < 1 && initialized) {
             listeners.fire(l -> l.allConnectorsFinished(this));
         }
