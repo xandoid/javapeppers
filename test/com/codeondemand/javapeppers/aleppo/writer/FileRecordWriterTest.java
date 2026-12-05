@@ -53,6 +53,31 @@ class FileRecordWriterTest {
     }
 
     @Test
+    void trimFalseWritesRecordsExactly() throws IOException {
+        Path out = dir.resolve("out.txt");
+        FileRecordWriter w = writer(out, "trim", "false");
+
+        assertTrue(w.write("  a|1  "));
+        assertTrue(w.write("x\t\t"));
+        assertTrue(w.write("crlf\r\n"));
+        assertTrue(w.write("lf\n"));
+        assertTrue(w.close());
+
+        assertEquals("  a|1  \nx\t\t\ncrlf\r\nlf\n", Files.readString(out));
+    }
+
+    @Test
+    void trimFalseKeepsFieldValuesExactlyInFieldDelimMode() throws IOException {
+        Path out = dir.resolve("out.txt");
+        FileRecordWriter w = writer(out, "field", "NAME|AGE", "field_delim", "|", "trim", "false");
+
+        w.write(record("NAME", " alice ", "AGE", 30));
+        w.close();
+
+        assertEquals(List.of(" alice |30"), Files.readAllLines(out));
+    }
+
+    @Test
     void nullAndEmptyRecordsAreSkipped() throws IOException {
         Path out = dir.resolve("out.txt");
         FileRecordWriter w = writer(out);
