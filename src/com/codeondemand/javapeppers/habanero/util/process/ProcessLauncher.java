@@ -54,7 +54,7 @@ public abstract class ProcessLauncher implements ProcessListener {
                 // Make sure that we have a uid and password if we need one
                 if (properties.containsKey("needUIDPWD")) {
                     if (uid == null && (uid = properties.getProperty("uid")) == null) {
-                        MiscUtil.getUID(null, "Enter userid: ");
+                        uid = MiscUtil.getUID(null, "Enter userid: ");
                     }
                     if (pwd == null && (pwd = properties.getProperty("pwd")) == null) {
                         pwd = MiscUtil.getPWD(null, "Enter password: ");
@@ -138,19 +138,20 @@ public abstract class ProcessLauncher implements ProcessListener {
     public synchronized void processFinished(Process finished, Object result) {
 
         StringBuilder sbuff = new StringBuilder("Total process time:");
-        long endTime = new java.util.Date().getTime();
-        if ((endTime - startTime) < 1000 * 60) {
-            Double temp = (double) ((endTime - startTime) / 1000);
-            double cumtime = temp.longValue() / 100;
-            sbuff.append(" " + cumtime + " seconds ");
-        } else if (endTime - startTime < (1000 * 3600)) {
-            sbuff.append(" " + (endTime - startTime) / (1000 * 3600) + " minutes ");
+        long elapsed = new java.util.Date().getTime() - startTime;
+        if (elapsed < 60_000L) {
+            sbuff.append(" " + hundredths(elapsed / 1_000.0) + " seconds ");
+        } else if (elapsed < 3_600_000L) {
+            sbuff.append(" " + hundredths(elapsed / 60_000.0) + " minutes ");
         } else {
-            Double temp = (endTime - startTime) / 600.0;
-            double cumtime = temp.longValue() / 100.0;
-            sbuff.append(" " + cumtime + " hours.");
+            sbuff.append(" " + hundredths(elapsed / 3_600_000.0) + " hours.");
         }
         logger.debug(sbuff.toString());
+    }
+
+    /** Rounds to two decimal places, e.g. 1.2345 becomes 1.23. */
+    private static double hundredths(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 
     protected long startTime = new java.util.Date().getTime();
