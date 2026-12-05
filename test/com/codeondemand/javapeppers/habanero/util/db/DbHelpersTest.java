@@ -3,7 +3,6 @@ package com.codeondemand.javapeppers.habanero.util.db;
 import com.codeondemand.javapeppers.aleppo.testsupport.TestDatabase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -114,9 +113,6 @@ class DbHelpersTest {
         assertNull(new DbAccessManager(db.url(), 1, TestDatabase.USER, "wrong").getConnection());
     }
 
-    @Disabled("Bug: with no user or password (a properties file without db.uid or db.pwd), "
-            + "getConnection() calls user.equals(\"\") on null and throws "
-            + "NullPointerException instead of connecting without credentials.")
     @Test
     void connectsWithoutCredentials() throws SQLException {
         String url = "jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
@@ -128,8 +124,6 @@ class DbHelpersTest {
         c.close();
     }
 
-    @Disabled("Bug: DbAccessManager hands a connection back out even after the caller has "
-            + "closed it, so the next getConnection() returns a closed connection.")
     @Test
     void aClosedConnectionIsNotHandedOutAgain() throws SQLException {
         DbAccessManager m = new DbAccessManager(db.url(), 1, TestDatabase.USER, TestDatabase.PASSWORD);

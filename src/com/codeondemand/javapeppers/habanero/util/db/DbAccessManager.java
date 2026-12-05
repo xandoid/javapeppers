@@ -116,14 +116,14 @@ public class DbAccessManager {
                 // this section will be removed and that connections will be
                 // used for the duration of the server operation.
                 if (connectionQueue.isEmpty()) {
-                    if (user.equals("") && password.equals("")) { //$NON-NLS-1$ //$NON-NLS-2$
-                        ret = DriverManager.getConnection(url);
-                    } else {
-                        ret = DriverManager.getConnection(url, user, password);
-                    }
+                    ret = open(url, user, password);
                     connectionQueue.add(ret);
                 } else {
                     Connection tmp = connectionQueue.poll();
+                    // A caller may have closed it; hand out a fresh one instead.
+                    if (tmp == null || tmp.isClosed()) {
+                        tmp = open(url, user, password);
+                    }
                     connectionQueue.add(tmp);
                     ret = tmp;
                 }
@@ -137,12 +137,7 @@ public class DbAccessManager {
             try {
                 Connection temp = null;
                 for (int i = 0; i < connectionCount; i++) {
-                    if (user.equals("") && password.equals("")) { //$NON-NLS-1$ //$NON-NLS-2$
-                        temp = DriverManager.getConnection(url);
-                    } else {
-                        //System.out.println(url+"  "+ user+"   "+password);
-                        temp = DriverManager.getConnection(url, user, password);
-                    }
+                    temp = open(url, user, password);
                     connectionQueue.add(temp);
                     logger.debug(HabaneroMessages.getString("DbAccessManager.4") + temp.toString()); //$NON-NLS-1$
                 }
@@ -165,6 +160,20 @@ public class DbAccessManager {
      * @param url The String containing a URL which specifies the database for
      *            which connection is desired.
      */
+    /**
+     * Opens a connection, without credentials when neither a user nor a
+     * password is given. A missing (null) user or password counts as empty;
+     * it used to throw a NullPointerException.
+     */
+    private static Connection open(String url, String user, String password) throws SQLException {
+        boolean noUser = user == null || user.isEmpty();
+        boolean noPassword = password == null || password.isEmpty();
+        if (noUser && noPassword) {
+            return DriverManager.getConnection(url);
+        }
+        return DriverManager.getConnection(url, noUser ? "" : user, noPassword ? "" : password);
+    }
+
     public Connection getConnection(String url) {
 
         return getConnection(url, dbUser, dbPassword);
