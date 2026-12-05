@@ -350,6 +350,9 @@ public class UtilityGenerator {
      * @return A sampled double.
      * @see #generateRandomGaussianInteger
      */
+    /** How many times generateRandomGaussian redraws before clamping into [min, max]. */
+    private static final int MAX_DRAWS = 10_000;
+
     public static double generateRandomGaussian(double mean, double stdev, boolean invert, int add_noise, double min, double max) {
         if (rangen == null) {
             rangen = new Random();
@@ -360,10 +363,13 @@ public class UtilityGenerator {
         if (max > min) {
             double value = max + 1.0;
 
-            while (value > max || value < min) {
+            // Redraw until the value is in range, but not forever: a range the
+            // distribution can't reach (the sample table spans only about +/-3.5
+            // standard deviations) used to loop endlessly. Past the cap, clamp.
+            for (int draws = 0; (value > max || value < min) && draws < MAX_DRAWS; draws++) {
                 value = mean + (stdev * getRandomElement(myGaussian)) + (2 * stdev * add_noise * ((rangen.nextInt(5) / 10) + 0.5));
             }
-            return value;
+            return Math.max(min, Math.min(max, value));
         } else if (invert) {
             return mean + (stdev * getRandomElement(myGaussian));
         } else {
