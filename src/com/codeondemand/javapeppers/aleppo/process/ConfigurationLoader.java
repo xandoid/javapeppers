@@ -392,6 +392,18 @@ public class ConfigurationLoader {
                     // is passed in the document structure below the reader.
                     retval.initialize(getAttributes(nl.item(0)));
 
+                } else {
+                    // Any other parser class (such as JsonLinesParser), created like a
+                    // builder: by its no-argument constructor, then initialized with the
+                    // element's attributes. (Other parser classes used to be ignored.)
+                    Object temp = createInstance(name);
+                    if (temp instanceof RecordParser parser) {
+                        parser.setProperties(props);
+                        parser.initialize(getAttributes(nl.item(0)));
+                        retval = parser;
+                    } else if (temp != null) {
+                        logger.error(name + " is not a RecordParser");
+                    }
                 }
             }
 
