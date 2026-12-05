@@ -58,11 +58,27 @@ public class XMLDataSourceReader extends DBSourceReader {
         if (keys != null && keys.contains(name)) {
             rc.addDataCapsule(new DataCapsule(name, value), true);
         }
-        buffer.append("<" + name + " type =\"" + type + "\" value=\"" + value + "\"/>");
+        buffer.append("<" + name + " type =\"" + type + "\" value=\"" + escapeAttribute(String.valueOf(value)) + "\"/>");
     }
 
     // This class completes the XML fragment with a closing tag and then
     // parses it to an XdmNode which it adds as the payload of a DataCapsule
+    /** Escapes a value for use inside a double-quoted XML attribute. */
+    private static String escapeAttribute(String value) {
+        StringBuilder sb = new StringBuilder(value.length());
+        for (char c : value.toCharArray()) {
+            switch (c) {
+                case '&' -> sb.append("&amp;");
+                case '<' -> sb.append("&lt;");
+                case '>' -> sb.append("&gt;");
+                case '"' -> sb.append("&quot;");
+                case '\'' -> sb.append("&apos;");
+                default -> sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
     protected void endRecord(RecordCapsule rc) {
         buffer.append("</" + rowtag + ">");
         DataCapsule dc = new DataCapsule(dataname, buffer.toString());
