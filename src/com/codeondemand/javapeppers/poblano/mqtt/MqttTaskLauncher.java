@@ -185,6 +185,9 @@ public class MqttTaskLauncher {
             }
             System.out.println(bname + ":" + bip + ":" + bport);
             MqttBrokerInfo binfo = new MqttBrokerInfo(bname, bip, bport);
+            // Optional login, passed on to the broker by MqttConnector.
+            binfo.setUid(attribute(broker, "uid"));
+            binfo.setPwd(attribute(broker, "pwd"));
             btable.put(bname, binfo);
         }
 
@@ -210,13 +213,19 @@ public class MqttTaskLauncher {
                 if (foo != null) {
                     MqttTaskNode bar = (MqttTaskNode) foo;
                     bar.setTaskName(info.getTaskname());
-                    bar.setPubBroker(btable.get(info.getPub_broker()));
-                    bar.setSubBroker(btable.get(info.getSub_broker()));
+                    // Only the brokers the task names: Hashtable.get(null)
+                    // throws, which stopped one-broker tasks from starting.
+                    bar.setPubBroker(info.getPub_broker() != null ? btable.get(info.getPub_broker()) : null);
+                    bar.setSubBroker(info.getSub_broker() != null ? btable.get(info.getSub_broker()) : null);
                     bar.setPub_topic(info.getPub_topic());
                     bar.setSub_topic(info.getSub_topic());
                     if (info.getQos() != null) {
-                        byte[] temp = info.getQos().getBytes();
-                        bar.setQos(temp[0]);
+                        // Parse the number: getBytes()[0] read "1" as 49.
+                        try {
+                            bar.setQos(Byte.parseByte(info.getQos().trim()));
+                        } catch (NumberFormatException e) {
+                            logger.error("Invalid qos \"" + info.getQos() + "\" for task " + info.getTaskname());
+                        }
                     }
                     if (info.getFields() != null) {
                         bar.setFields(info.getFields());
@@ -235,6 +244,12 @@ public class MqttTaskLauncher {
     // ***********************************************************************
     // Private data and methods
     // ***********************************************************************
+
+    /** The value of an element's attribute, or null if it has none. */
+    private static String attribute(XdmNode node, String name) {
+        XdmSequenceIterator it = node.axisIterator(net.sf.saxon.s9api.Axis.ATTRIBUTE, new QName(name));
+        return it.hasNext() ? it.next().getStringValue() : null;
+    }
 
     private Hashtable<String, MqttBrokerInfo> btable = new Hashtable<>();
     //private Hashtable<String, MqttTaskInfo> ttable = new Hashtable<String, MqttTaskInfo>();

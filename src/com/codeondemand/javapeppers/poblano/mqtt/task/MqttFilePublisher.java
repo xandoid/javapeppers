@@ -26,7 +26,10 @@ public class MqttFilePublisher extends MqttTaskNode {
 
     @Override
     public void register() {
-        this.mqtt_sub.setCallback(this);
+        // A publish-only task has no subscribe connection.
+        if (this.mqtt_sub != null) {
+            this.mqtt_sub.setCallback(this);
+        }
     }
 
     private void publishFile(String file) {
@@ -38,17 +41,17 @@ public class MqttFilePublisher extends MqttTaskNode {
             if (rdr.ready()) {
                 pt = new MqttPublisherThread(getPub_client(), getPub_topic(), rdr.readLine(), getQos());
                 if (pt != null) {
-
-                    // Thread t = new Thread(pt);
-                    // t.start();
+                    // Start the publisher (this was commented out, so nothing
+                    // was ever published) and wait for it to send everything
+                    // before disconnecting, so the two don't race.
+                    Thread publisher = new Thread(pt);
+                    publisher.start();
                     while (rdr.ready()) {
-                        String foo = rdr.readLine();
-                        // System.out.println( ">>"+foo);
-                        pt.setMsg(foo);
-                        // Thread.yield();
+                        pt.setMsg(rdr.readLine());
                     }
                     pt.setMsg("EOF");
-                    // pt.setFinished();
+                    pt.setFinished();
+                    publisher.join();
                 }
                 disconnect();
                 rdr.close();
