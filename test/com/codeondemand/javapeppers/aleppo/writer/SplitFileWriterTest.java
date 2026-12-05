@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -89,10 +88,6 @@ class SplitFileWriterTest {
         assertEquals("a\nb\n", gunzip(dir.resolve("out0.gz")));
     }
 
-    @Disabled("Bug: without a splits parameter the writer arrays are never allocated, so "
-            + "initialize() throws a NullPointerException. That includes "
-            + "GZIPDataFileWriter as ConfigurationLoader sets it up from a plain "
-            + "<writer class=\"...GZIPDataFileWriter\" file=\"...\"/>.")
     @Test
     void withoutSplitsEverythingGoesToOneFile() throws IOException {
         SplitFileWriter split = init(new SplitFileWriter(), dir.resolve("plain"), "field", "V");
@@ -108,9 +103,6 @@ class SplitFileWriterTest {
         }
     }
 
-    @Disabled("Bug: write() casts every record to RecordCapsule to look for a split "
-            + "field, so a record already built as a String (for example by "
-            + "DelimiterBuilder) throws a ClassCastException.")
     @Test
     void aStringRecordIsWrittenAsIs() throws IOException {
         SplitFileWriter w = init(new SplitFileWriter(), dir.resolve("out"), "splits", "1");

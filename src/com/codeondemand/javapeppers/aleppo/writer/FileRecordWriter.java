@@ -91,7 +91,8 @@ public class FileRecordWriter extends DestinationWriter {
                             while (stok.hasMoreElements()) {
                                 String tok = stok.nextToken();
                                 if (((RecordCapsule) record).getField(tok) == null || ((RecordCapsule) record).getField(tok).isNull()) {
-                                    wrtr.write(fdelim + tok + "");
+                                    // A missing or null field is an empty value.
+                                    wrtr.write(fdelim);
                                 } else {
                                     wrtr.write(fdelim + ((RecordCapsule) record).getField(tok).getData().toString().trim());
                                 }

@@ -59,8 +59,10 @@ public class SplitFileWriter extends DestinationWriter {
         try {
             int isplit = 0;
             if (record != null && record.toString().length() > 0) {
-                if (((RecordCapsule) record).getField("split") != null) {
-                    isplit = Integer.parseInt(((RecordCapsule) record).getField("split").getData().toString());
+                // A record may already be a String (built by a RecordBuilder);
+                // only a RecordCapsule can choose its split.
+                if (record instanceof RecordCapsule rc && rc.getField("split") != null) {
+                    isplit = Integer.parseInt(rc.getField("split").getData().toString());
                 }
                 if (pmap.containsKey("field") && record instanceof RecordCapsule) {
                     field = (String) pmap.get("field");
@@ -75,7 +77,7 @@ public class SplitFileWriter extends DestinationWriter {
                         wrtr[isplit].write(((RecordCapsule) record).getField(field).getData().toString() + "\n");
                         wrtr[isplit].flush();
                     }
-                } else if (pmap.containsKey("fields") && pmap.containsKey("delimiter")) {
+                } else if (pmap.containsKey("fields") && pmap.containsKey("delimiter") && record instanceof RecordCapsule) {
                     StringBuilder foo = new StringBuilder();
                     StringTokenizer stok = new StringTokenizer((String) pmap.get("fields"), (String) pmap.get("delimiter"));
                     while (stok.hasMoreElements()) {
@@ -182,6 +184,10 @@ public class SplitFileWriter extends DestinationWriter {
         if (pmap.containsKey("splits")) {
             splits = Integer.parseInt((String) pmap.get("splits"));
             System.out.println("Splits: " + splits);
+        }
+        // Allocate for the default of one split too, not only when a splits
+        // parameter is given.
+        if (wrtr == null || wrtr.length != splits) {
             wrtr = new BufferedWriter[splits];
             fstream = new FileOutputStream[splits];
             currentFile = new String[splits];

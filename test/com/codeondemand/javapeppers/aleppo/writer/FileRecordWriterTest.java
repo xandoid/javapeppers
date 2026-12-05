@@ -1,6 +1,5 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -111,8 +110,6 @@ class FileRecordWriterTest {
         assertEquals(List.of("alice|30"), Files.readAllLines(out));
     }
 
-    @Disabled("Bug: with field_delim, a field the record doesn't have (or that is null) "
-            + "is written as the field's name instead of as an empty value.")
     @Test
     void fieldDelimWritesAMissingFieldAsEmpty() throws IOException {
         Path out = dir.resolve("out.txt");
