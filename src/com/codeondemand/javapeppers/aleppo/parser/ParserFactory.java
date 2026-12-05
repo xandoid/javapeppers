@@ -44,8 +44,8 @@ public class ParserFactory {
         logger.debug(AleppoMessages.getString("ParserFactory.1") + delimiter + " " + formatfile); //$NON-NLS-1$ //$NON-NLS-2$
         DelimiterParser retval = new DelimiterParser(delimiter);
 
-        if (formatfile != null) {
-            addFieldSpecifications(retval, formatfile);
+        if (formatfile != null && !addFieldSpecifications(retval, formatfile)) {
+            return null;
         }
         return retval;
     }
@@ -53,7 +53,9 @@ public class ParserFactory {
     private static FixedFormatParser createFixedFormatParser(String formatfile) {
         FixedFormatParser retval = new FixedFormatParser();
 
-        addFieldSpecifications(retval, formatfile);
+        if (!addFieldSpecifications(retval, formatfile)) {
+            return null;
+        }
 
         return retval;
     }
@@ -61,7 +63,7 @@ public class ParserFactory {
     private static boolean addFieldSpecifications(KeyedRecordParser p, String formatfile) {
         boolean retval = true;
         if (formatfile != null) {
-            BufferedReader brdr;
+            BufferedReader brdr = null;
             ArrayList<String[]> list = new ArrayList<>();
 
             try {
@@ -125,12 +127,22 @@ public class ParserFactory {
                 }
 
             } catch (FileNotFoundException e) {
-                logger.error(AleppoMessages.getString("ParserFactory.11")); //$NON-NLS-1$
-                System.exit(1);
+                // Fail to create the parser. (This used to call System.exit(1),
+                // ending the whole JVM.)
+                logger.error(AleppoMessages.getString("ParserFactory.11") + " " + formatfile); //$NON-NLS-1$
+                retval = false;
             } catch (IOException e) {
                 logger.error(AleppoMessages.getString("ParserFactory.12") //$NON-NLS-1$
                         + e.toString());
-                System.exit(1);
+                retval = false;
+            } finally {
+                if (brdr != null) {
+                    try {
+                        brdr.close();
+                    } catch (IOException e) {
+                        logger.warn("Error closing " + formatfile + ": " + e);
+                    }
+                }
             }
 
         }

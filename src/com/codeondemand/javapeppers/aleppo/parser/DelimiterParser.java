@@ -10,6 +10,7 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.db.DbUtil;
 import org.apache.logging.log4j.LogManager;
 
+import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.Objects;
 
@@ -36,7 +37,12 @@ public class DelimiterParser extends KeyedRecordParser {
 
 
             if (Objects.equals(this.delimiter, DelimiterParser.COMMA_DELIMITER)) {
-                tokens = ((String) input).split(",(?=([^\"]*\"[^\"]*\")*[^\"]*$)");
+                // Split on commas outside quotes, keeping trailing empty values,
+                // then remove CSV quoting from each value.
+                tokens = ((String) input).split(",(?=([^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                for (int i = 0; i < tokens.length; i++) {
+                    tokens[i] = unquote(tokens[i]);
+                }
             } else {
                 tokens = ((String) input).split(delimiter, -1);
             }
@@ -49,7 +55,8 @@ public class DelimiterParser extends KeyedRecordParser {
                 Object data = null;
                 if (fields.size() > 0) {
                     for (FieldSpecification field : fields) {
-                        String temp = tokens[field.getField_num()];
+                        // A line may have fewer values than the layout; the rest are null.
+                        String temp = field.getField_num() < tokens.length ? tokens[field.getField_num()] : null;
                         data = null;
                         if (temp != null && temp.trim().length() > 0) {
                             switch (field.getType()) {
@@ -70,7 +77,8 @@ public class DelimiterParser extends KeyedRecordParser {
                                 // Convert decimal values to float so that we
                                 // can normalize the format.
                                 case Types.DECIMAL:
-                                    data = Float.valueOf(temp);
+                                    // BigDecimal keeps every digit; Float kept only about 7.
+                                    data = new BigDecimal(temp.trim());
                                     break;
                                 case Types.TIME:
                                     data = DbUtil.parseDB2TimeString(temp);
@@ -118,6 +126,15 @@ public class DelimiterParser extends KeyedRecordParser {
             }
         }
         return retval;
+    }
+
+    /** Removes surrounding CSV quotes from a value and turns "" back into ". */
+    private static String unquote(String value) {
+        String v = value.trim();
+        if (v.length() >= 2 && v.startsWith("\"") && v.endsWith("\"")) {
+            return v.substring(1, v.length() - 1).replace("\"\"", "\"");
+        }
+        return value;
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DelimiterParser");

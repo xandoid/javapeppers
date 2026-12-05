@@ -1,7 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.parser;
 
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -76,13 +75,18 @@ class ParsersTest {
         assertEquals(2, p.parseRecord("\"a,b\",c").getFieldCount());
     }
 
-    @Disabled("Bug: a quoted CSV value keeps its quote characters (\"a,b\" is read as the "
-            + "five characters \"a,b\" rather than a,b).")
     @Test
     void delimiterParserRemovesCsvQuotes() {
         RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, ",");
 
         assertEquals("a,b", field(p.parseRecord("\"a,b\",c"), "FIELD1"));
+    }
+
+    @Test
+    void delimiterParserTurnsDoubledQuotesBackIntoQuotes() {
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, ",");
+
+        assertEquals("say \"hi\"", field(p.parseRecord("\"say \"\"hi\"\"\",x"), "FIELD1"));
     }
 
     @Test
@@ -94,7 +98,7 @@ class ParsersTest {
 
         assertEquals(7, field(rec, "ID"));
         assertEquals("Ann", field(rec, "NAME"), "text values are trimmed");
-        assertEquals(1.5f, field(rec, "SCORE"));
+        assertEquals(new BigDecimal("1.5"), field(rec, "SCORE"), "DECIMAL keeps every digit");
         assertEquals("7", rec.getKeyString(), "ID is the key");
         assertEquals(Types.INTEGER, rec.getField("ID").getMetaData("type"));
     }
@@ -107,9 +111,6 @@ class ParsersTest {
         assertEquals(Map.of("ID", 1, "NAME", "x"), fields(p.parseRecord("1|ignored|x")));
     }
 
-    @Disabled("Bug: with a field layout, a line with fewer values than the layout (or, for "
-            + "commas, one ending in empty values) throws ArrayIndexOutOfBoundsException "
-            + "instead of reading the missing values as null.")
     @Test
     void aShortLineReadsMissingFieldsAsNull() throws IOException {
         Path fmt = format("A,VARCHAR,false\nB,VARCHAR,false\nC,VARCHAR,false\n");
@@ -134,11 +135,9 @@ class ParsersTest {
 
         assertEquals(42, field(rec, "ID"));
         assertEquals("Ann", field(rec, "NAME"));
-        assertEquals(12.5f, field(rec, "AMT"));
+        assertEquals(new BigDecimal("12.50"), field(rec, "AMT"));
     }
 
-    @Disabled("Bug: a field that ends exactly at the end of the line is dropped (read as "
-            + "null): the bounds check uses > where it needs >=.")
     @Test
     void fixedFormatParserReadsAFieldEndingAtTheEndOfTheLine() throws IOException {
         Path fmt = format("ID,INTEGER,false,1,3\nNAME,VARCHAR,false,4,3\n");
@@ -147,8 +146,6 @@ class ParsersTest {
         assertEquals("Ann", field(p.parseRecord("042Ann"), "NAME"));
     }
 
-    @Disabled("Bug: INTEGER values are parsed through Float, so whole numbers above "
-            + "16,777,216 lose their last digits (123456789 becomes 123456792).")
     @Test
     void fixedFormatParserKeepsLargeIntegersExact() throws IOException {
         Path fmt = format("N,INTEGER,false,1,9\nX,VARCHAR,false,10,1\n");
@@ -157,9 +154,6 @@ class ParsersTest {
         assertEquals(123456789, field(p.parseRecord("123456789x "), "N"));
     }
 
-    @Disabled("Bug: DECIMAL values are parsed as Float in both the fixed-format and "
-            + "delimited parsers, which keeps only about 7 significant digits "
-            + "(1234567.89 becomes 1234567.9).")
     @Test
     void decimalValuesKeepAllTheirDigits() throws IOException {
         Path delimFmt = format("AMT,DECIMAL,false\n");
@@ -177,9 +171,6 @@ class ParsersTest {
         assertNull(ParserFactory.createParser(99, ","));
     }
 
-    @Disabled("Bug: if a format file is missing or unreadable, ParserFactory calls "
-            + "System.exit(1), ending the whole JVM (and everything else running in it) "
-            + "instead of failing to create the parser. Checked in a separate JVM.")
     @Test
     void aMissingFormatFileDoesNotEndTheJvm() throws Exception {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
@@ -236,8 +227,6 @@ class ParsersTest {
         assertEquals(Map.of("name", "Ann"), fields(p.parseRecord("{\"name\":\"Ann\"}")));
     }
 
-    @Disabled("Bug: JSONParser reads every field with getJsonString, so a number, boolean "
-            + "or null in the JSON throws ClassCastException.")
     @Test
     void jsonParserReadsNumbersAndBooleans() {
         JSONParser p = new JSONParser();
@@ -266,8 +255,6 @@ class ParsersTest {
         assertEquals("2", ((org.w3c.dom.Node) field(rec, "qty")).getTextContent());
     }
 
-    @Disabled("Bug: XMLNodeParser takes the record name from a \"name\" attribute and throws "
-            + "a NullPointerException when the node has none.")
     @Test
     void xmlNodeParserHandlesANodeWithoutAName() throws Exception {
         assertDoesNotThrow(() -> new XMLNodeParser().parseRecord(element("<item><id>1</id></item>")));
