@@ -35,7 +35,17 @@ public class BlockFileReader extends SourceReader {
     public boolean close() {
         boolean retval = false;
 
-        if (rdr != null) {
+        if (fstream != null) {
+            // Binary mode reads through fstream rather than rdr.
+            try {
+                fstream.close();
+                fstream = null;
+                endOfRecords = true;
+                retval = true;
+            } catch (IOException e) {
+                logger.error(e.toString());
+            }
+        } else if (rdr != null) {
             try {
                 rdr.close();
                 rdr = null;
@@ -117,8 +127,10 @@ public class BlockFileReader extends SourceReader {
                             logger.error("File too big for processing");
                         } else {
                             fstream = new FileInputStream(file);
+                            currentFile = file.getAbsolutePath();
                             if (fstream.available() > 0) {
                                 endOfRecords = false;
+                                retval = true;
                             }
                         }
                     } else {

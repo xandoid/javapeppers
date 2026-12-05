@@ -4,7 +4,6 @@ import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -138,8 +137,6 @@ class ExcelReaderTest {
                 rows(open(workbook(new Object[]{"s", rows}), "col.list", "0:NAME")).stream().map(r -> r.get("NAME")).toList());
     }
 
-    @Disabled("Bug: without col.list, testRow() calls colList.isEmpty() on a null list, so "
-            + "every read throws a NullPointerException.")
     @Test
     void withoutColListEveryCellOfEachRowIsRead() throws IOException {
         List<Map<String, Object>> rows = rows(open(workbook(new Object[]{"people", PEOPLE})));

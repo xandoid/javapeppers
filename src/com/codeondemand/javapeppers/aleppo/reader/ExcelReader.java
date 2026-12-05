@@ -117,7 +117,7 @@ public class ExcelReader extends SourceReader implements FilenameFilter {
     protected boolean testRow(HSSFRow row) {
         boolean retval = true;
         if (exitTest == null) {
-            if (!colList.isEmpty()) {
+            if (colList != null && !colList.isEmpty()) {
                 boolean allempty = true;
                 for (Integer aColList : colList) {
                     if (row.getCell(aColList) != null) {

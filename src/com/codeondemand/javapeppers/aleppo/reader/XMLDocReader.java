@@ -19,6 +19,21 @@ public class XMLDocReader extends FileSourceReader {
     public XMLDocReader() {
     }
 
+    /**
+     * Set up from a dataflow config: the file parameter names the document
+     * and nodename the element to return from each read.
+     */
+    @Override
+    public boolean doInitialization() {
+        String file = getParameter("file");
+        String node = getParameter("nodename");
+        if (file == null || node == null) {
+            logger.error("XMLDocReader needs both file and nodename parameters");
+            return false;
+        }
+        return initialize(file, node);
+    }
+
     public boolean initialize(String filename, String nodename) {
         boolean retval = false;
         this.nodename = nodename;
@@ -57,7 +72,8 @@ public class XMLDocReader extends FileSourceReader {
 
     public Object read() {
         Object retval = null;
-        if (item < nlist.getLength()) {
+        // nlist is null if the document couldn't be read or parsed.
+        if (nlist != null && item < nlist.getLength()) {
             retval = nlist.item(item);
             item++;
         }

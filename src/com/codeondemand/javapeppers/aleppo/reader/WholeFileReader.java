@@ -34,7 +34,17 @@ public class WholeFileReader extends SourceReader {
     public boolean close() {
         boolean retval = false;
 
-        if (rdr != null) {
+        if (fstream != null) {
+            // Binary mode reads through fstream rather than rdr.
+            try {
+                fstream.close();
+                fstream = null;
+                endOfRecords = true;
+                retval = true;
+            } catch (IOException e) {
+                logger.error(e.toString());
+            }
+        } else if (rdr != null) {
             try {
                 rdr.close();
                 rdr = null;
@@ -111,8 +121,10 @@ public class WholeFileReader extends SourceReader {
                             logger.error("File too big for processing");
                         } else {
                             fstream = new FileInputStream(file);
+                            currentFile = file.getAbsolutePath();
                             if (fstream.available() > 0) {
                                 endOfRecords = false;
+                                retval = true;
                             }
                         }
                     } else {
@@ -156,6 +168,8 @@ public class WholeFileReader extends SourceReader {
                         start += readin;
                     }
                     retval = buff;
+                    // The whole file is returned at once, so that's the end.
+                    endOfRecords = true;
                 } else {
                     while (rdr.ready()) {
 

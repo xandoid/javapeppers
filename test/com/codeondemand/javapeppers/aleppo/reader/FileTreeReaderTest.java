@@ -1,7 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -68,17 +67,11 @@ class FileTreeReaderTest {
         assertEquals(true, ((File) first).isAbsolute());
     }
 
-    @Disabled("Bug: without an extensions parameter, doInitialization() throws a "
-            + "NullPointerException building a debug message (extensions[0]), so the "
-            + "reader can't list every file.")
     @Test
     void withoutExtensionsEveryFileIsListed() {
         assertEquals(Set.of("a.txt", "b.csv"), names(open()));
     }
 
-    @Disabled("Bug: list_dirs never returns directories, because the file listing it "
-            + "draws from (FileUtils.listFiles) contains only files. With list_files=false "
-            + "the first read returns null, which ends the flow at once.")
     @Test
     void listDirsReturnsDirectories() {
         assertEquals(Set.of("sub"), names(open("extensions", "txt", "recurse", "true",
