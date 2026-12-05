@@ -4,6 +4,8 @@
 
 javapeppers is general purpose ETL program at it's core, but it has the additional ability to do general processing that is not necessarily related to ETL.
 
+It needs Java 21 or later and builds with Maven (`mvn verify`). What changed in each release is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
 ## Passwords and other secrets
 
 Settings in properties files and in dataflow configs can refer to secrets
