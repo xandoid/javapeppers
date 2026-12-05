@@ -8,9 +8,6 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.StringTokenizer;
@@ -34,12 +31,6 @@ public class MqttMuxWriter extends DestinationWriter {
 
                 retval = true;
             }
-        }
-        try {
-            wrtr.close();
-        } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
         }
         return retval;
     }
@@ -108,16 +99,7 @@ public class MqttMuxWriter extends DestinationWriter {
                 }
             }
 
-            try {
-                logger.debug("Writing: " + payload);
-
-                wrtr.write(payload);
-                wrtr.newLine();
-                wrtr.flush();
-            } catch (IOException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
+            logger.debug("Writing: " + payload);
             if (pubmap.containsKey(split)) {
                 MqttPublisherThread mqtt_pub = pubmap.get(split);
 
@@ -132,12 +114,6 @@ public class MqttMuxWriter extends DestinationWriter {
         boolean retval = false;
 
 
-        try {
-            wrtr = new BufferedWriter(new FileWriter("log.txt"));
-        } catch (IOException e1) {
-            // TODO Auto-generated catch block
-            e1.printStackTrace();
-        }
 
         if (pmap.containsKey("sleep_interval")) {
             sleep_interval = Long.parseLong((String) pmap.get("sleep_interval"));
@@ -195,7 +171,6 @@ public class MqttMuxWriter extends DestinationWriter {
     protected byte[] bqos = new byte[1];
     protected String[] topics = new String[1];
     private boolean initialized = false;
-    private BufferedWriter wrtr = null;
     private long sleep_interval = 0L;
 
     @Override
