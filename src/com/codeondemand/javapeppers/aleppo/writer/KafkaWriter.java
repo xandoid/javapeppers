@@ -5,6 +5,7 @@ package com.codeondemand.javapeppers.aleppo.writer;
 
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -81,14 +82,22 @@ public class KafkaWriter extends DestinationWriter {
             p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, brokerlist);
             p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
             p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-            kprod = new KafkaProducer<>(p);
+            kprod = createProducer(p);
         }
         return retval;
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("KafkaWriter");
 
-    protected KafkaProducer<String, String> kprod = null;
+    /**
+     * Creates the producer from the connection properties. Tests override
+     * this to substitute Kafka's MockProducer.
+     */
+    protected Producer<String, String> createProducer(Properties p) {
+        return new KafkaProducer<>(p);
+    }
+
+    protected Producer<String, String> kprod = null;
     protected boolean initialized = false;
     protected String keyfield = null;
     protected String msgfield = null;
