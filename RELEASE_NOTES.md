@@ -10,6 +10,18 @@ references for passwords.
 **Requirements:** Java 21 or later, built with Maven (`mvn verify`). Tested
 on Java 21 and 25.
 
+**Download:** `javapeppers-1.0.jar`, attached to the GitHub release and built
+from tag `v1.0`. Its SHA-256 checksum is
+
+```
+7e1d9d75b82cb9994d82db3f7a526db4b9665244d1cca9203c11e146ed818e1f
+```
+
+Check a download with `shasum -a 256 javapeppers-1.0.jar` (macOS) or
+`sha256sum javapeppers-1.0.jar` (Linux). The checksum identifies that
+particular jar: jars record when they were built, so building the tag
+yourself gives a jar with the same contents but a different checksum.
+
 ### Highlights
 
 - **103 bugs fixed**: 25 critical, 38 high, 36 medium and 4 low, 7 of them
