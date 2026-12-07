@@ -1,6 +1,6 @@
 # Release notes
 
-## 1.1 (not yet released)
+## 1.1 (December 7, 2026)
 
 Dataflow configs are now checked for mistakes when they load, and a run that
 fails partway is reported as failed. Before, many mistakes in a config were
