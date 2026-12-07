@@ -29,6 +29,28 @@ public class RecordCapsule extends DataCapsule {
     }
 
     /**
+     * Creates a copy of the record: its name, data and metadata, as
+     * DataCapsule.cloneDC() copies them, plus a copy of every field and of
+     * the key list. Fields are copied with their own cloneDC(), so changing
+     * a field of the copy doesn't change the original, and nested
+     * RecordCapsules are copied with their fields too.
+     *
+     * @return The copy.
+     */
+    @Override
+    public synchronized RecordCapsule cloneDC() {
+        RecordCapsule retval = new RecordCapsule(this.getName(), this.getData());
+        copyMetaDataTo(retval);
+        for (DataCapsule field : fields) {
+            retval.fields.add(field.cloneDC());
+        }
+        for (KeySpecification key : keys) {
+            retval.keys.add(new KeySpecification(key.getName(), key.getField_position(), key.getField_type()));
+        }
+        return retval;
+    }
+
+    /**
      * THis is used to determine if two RecordCapsules contain information
      * related to the same 'thing' as determined by the contents of the 'key'
      * for each of the RecordCapsules. This is useful when there are

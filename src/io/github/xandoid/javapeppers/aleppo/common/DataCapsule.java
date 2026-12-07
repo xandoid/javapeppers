@@ -102,25 +102,33 @@ public class DataCapsule implements Serializable {
     }
 
     /**
-     * Creates a copy of the DataCapsule (or RecordCapsule) that contains an
-     * exact copy of the DataCapsule, including the metadata information. The
-     * MetaData will be
+     * Creates a copy of the DataCapsule with the same name, data and metadata.
+     * The copy has its own metadata map, so setting metadata on one doesn't
+     * change the other. The data and metadata values themselves are shared,
+     * not copied. Subclasses that hold more state, such as RecordCapsule,
+     * override this to copy it too.
+     *
+     * @return The copy.
      */
     public synchronized DataCapsule cloneDC() {
-        DataCapsule retval = null;
-        if (this instanceof RecordCapsule) {
-            retval = new RecordCapsule(this.getName(), this.getData());
-        } else {
-            retval = new DataCapsule(this.getName(), this.getData());
-        }
+        DataCapsule retval = new DataCapsule(this.getName(), this.getData());
+        copyMetaDataTo(retval);
+        return retval;
+    }
 
-        // Clone the meta data also
+    /**
+     * Copies every metadata entry of this DataCapsule to another one,
+     * replacing any entry the target has under the same key. Used by
+     * cloneDC().
+     *
+     * @param target The DataCapsule that receives the metadata.
+     */
+    protected synchronized void copyMetaDataTo(DataCapsule target) {
         Iterator<Entry<String, Object>> i = this.getAllMetaData();
         while (i != null && i.hasNext()) {
             Entry<String, Object> e = i.next();
-            retval.setMetaData(e.getKey(), e.getValue());
+            target.setMetaData(e.getKey(), e.getValue());
         }
-        return retval;
     }
 
     /**

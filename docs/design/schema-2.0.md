@@ -220,9 +220,9 @@ public class RecordCapsule extends DataCapsule {
   `getKeyHash` read the key positions from the schema, so removing a field can
   no longer leave keys pointing at the wrong positions.
 - **Copying a record** copies its `FieldValues` (the schema is shared, the
-  value array is copied) along with its name, value and metadata.
-  `DataCapsule.cloneDC()` on a `RecordCapsule` copies only the name and value
-  today and drops the fields; `RecordCapsule` will override it.
+  value array is copied) along with its name, value and metadata, in
+  `RecordCapsule.cloneDC()`. That override already exists: since 2.0 it
+  copies the fields and keys (before, a copied record had no fields).
 
 ### Field views
 
@@ -479,7 +479,8 @@ and removed in 3.0. `DataCapsule`, its metadata API and `RecordCapsule` stay.
   `RecordCapsule.getSchema()` derived on demand.
 - Add `CapsuleContainer` and `OrderedCapsules`, implemented by `RecordCapsule`,
   and move builders and monitors that walk fields onto them.
-- Fix `cloneDC()` on a `RecordCapsule` so it copies the fields.
+- ~~Fix `cloneDC()` on a `RecordCapsule` so it copies the fields.~~ Done
+  (2.0 development).
 
 **2.0**
 - Replace `RecordCapsule`'s field list and `KeySpecification` list with

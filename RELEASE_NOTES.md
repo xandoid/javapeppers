@@ -7,8 +7,8 @@ The packages are renamed from `com.codeondemand.javapeppers` to
 `com.codeondemand` to `io.github.xandoid`. The `codeondemand.com` domain the
 old names were based on is no longer the project's, and `io.github.xandoid`
 is tied to the project's GitHub account (Maven Central accepts it as a group
-ID). Nothing else changes in behavior; class names and packages below the
-root are the same.
+ID). Class names and packages below the root are the same. The only other
+change in behavior is one bug fix (see "Fixes").
 
 ### Upgrading
 
@@ -32,6 +32,16 @@ root are the same.
   skipped.
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
+
+### Fixes
+
+- **`cloneDC()` on a `RecordCapsule` dropped every field.** The copy had the
+  record's name, value and metadata but no fields or keys. It now copies
+  each field with its own `cloneDC()`, including nested records, and the key
+  list, so changing the copy doesn't change the original. Field and
+  metadata values themselves are shared, as before. `RecordCapsule.cloneDC()`
+  now returns `RecordCapsule`, so callers no longer need a cast. A subclass
+  of `RecordCapsule` that overrides `cloneDC()` must return `RecordCapsule`.
 
 ## 1.1 (December 7, 2026)
 
