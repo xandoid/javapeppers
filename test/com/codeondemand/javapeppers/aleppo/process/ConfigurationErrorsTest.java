@@ -1,0 +1,177 @@
+package com.codeondemand.javapeppers.aleppo.process;
+
+import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
+import com.codeondemand.javapeppers.testsupport.LogCapture;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Mistakes in a dataflow config are rejected with an error that says what is
+ * wrong, instead of crashing the loader or being silently ignored.
+ */
+class ConfigurationErrorsTest {
+
+    private static final String PKG = "com.codeondemand.javapeppers.aleppo.";
+
+    @TempDir
+    Path dir;
+
+    private String reader;
+    private String builder;
+
+    @BeforeEach
+    void inputFile() throws Exception {
+        Path in = Files.writeString(dir.resolve("in.csv"), "a,1\nb,2\n");
+        reader = "<reader class=\"" + PKG + "reader.FileSourceReader\" file=\"" + in + "\"/>"
+                + "<parser class=\"" + PKG + "parser.DelimiterParser\" delimiter=\",\"/>";
+        builder = "<builder class=\"" + PKG + "builder.CsvBuilder\"/>";
+    }
+
+    private String fileWriter(String attributes) {
+        return "<writer class=\"" + PKG + "writer.FileRecordWriter\" " + attributes + "/>";
+    }
+
+    private String out() {
+        return "file=\"" + dir.resolve("out.csv") + "\"";
+    }
+
+    private static String flow(String source, String process, String destination) {
+        return "<dataflow><connector class=\"" + PKG + "connector.RecordConnector\">"
+                + "<source class=\"" + PKG + "source.RecordSource\">" + source + "</source>"
+                + process
+                + (destination == null ? "" : "<destination>" + destination + "</destination>")
+                + "</connector></dataflow>";
+    }
+
+    /** Loads the config, expecting it to be rejected, and returns the errors logged. */
+    private static String rejected(String config) {
+        try (LogCapture log = LogCapture.of("ConfigurationLoader")) {
+            assertNull(new ConfigurationLoader().initializeWithString(config), "the config should be rejected");
+            return String.join("\n", log.errors());
+        }
+    }
+
+    private static void assertMentions(String errors, String... parts) {
+        for (String part : parts) {
+            assertTrue(errors.contains(part), "expected \"" + part + "\" in:\n" + errors);
+        }
+    }
+
+    // ---- elements ---------------------------------------------------------------------
+
+    @Test
+    void aMisspelledElementIsRejectedWithASuggestion() {
+        String errors = rejected(flow(reader, "", builder + "<wirter class=\"" + PKG + "writer.FileRecordWriter\" " + out() + "/>"));
+
+        assertMentions(errors, "<wirter>", "dataflow/connector/destination", "did you mean <writer>?");
+    }
+
+    @Test
+    void suggestionsDoNotDependOnSetOrder() {
+        // "wirter" (swapped letters) and "filter" were once equally close to
+        // "writer", and the suggestion depended on hash order. It must be <writer>.
+        for (String typo : new String[]{"wirter", "writr", "wrtier"}) {
+            String errors = rejected(flow(reader, "", builder + "<" + typo + " class=\"" + PKG + "writer.FileRecordWriter\" " + out() + "/>"));
+            assertMentions(errors, "<" + typo + ">", "did you mean <writer>?");
+        }
+        assertMentions(rejected(flow(reader, "<process><tranform class=\"x\"/></process>", builder + fileWriter(out()))),
+                "did you mean <transform>?");
+    }
+
+    @Test
+    void aMisspelledProcessStepIsRejectedInsteadOfSkipped() {
+        String process = "<process><filtr class=\"" + PKG + "filter.BlockingFilter\"/></process>";
+
+        String errors = rejected(flow(reader, process, builder + fileWriter(out())));
+
+        assertMentions(errors, "<filtr>", "did you mean <filter>?");
+    }
+
+    @Test
+    void aDestinationWithoutAWriterIsRejected() {
+        assertMentions(rejected(flow(reader, "", builder)), "<destination>", "has no <writer>");
+    }
+
+    @Test
+    void aConnectorWithoutADestinationIsRejected() {
+        assertMentions(rejected(flow(reader, "", null)), "<connector>", "has no <destination>");
+    }
+
+    // ---- classes ----------------------------------------------------------------------
+
+    @Test
+    void anUnknownWriterClassIsRejected() {
+        String errors = rejected(flow(reader, "", builder
+                + "<writer class=\"" + PKG + "writer.FileRecordWritr\" " + out() + "/>"));
+
+        assertMentions(errors, "<writer>", PKG + "writer.FileRecordWritr", "was not found");
+    }
+
+    @Test
+    void anUnknownProcessStepClassIsRejected() {
+        String process = "<process><action class=\"" + PKG + "action.NoSuchAction\"/></process>";
+
+        assertMentions(rejected(flow(reader, process, builder + fileWriter(out()))), "<action>", "was not found");
+    }
+
+    @Test
+    void aClassOfTheWrongKindIsRejected() {
+        String errors = rejected(flow(reader, "", builder + "<writer class=\"java.lang.String\"/>"));
+
+        assertMentions(errors, "<writer>", "java.lang.String", "is not a DestinationWriter");
+    }
+
+    @Test
+    void aStepOfTheWrongKindIsRejectedInsteadOfSkipped() {
+        String process = "<process><filter class=\"" + PKG + "transform.CaseTransform\"/></process>";
+
+        assertMentions(rejected(flow(reader, process, builder + fileWriter(out()))), "<filter>", "is not a RecordFilter");
+    }
+
+    @Test
+    void anElementWithoutAClassIsRejected() {
+        assertMentions(rejected(flow(reader, "", builder + "<writer " + out() + "/>")), "<writer>", "has no class");
+    }
+
+    // ---- settings ---------------------------------------------------------------------
+
+    @Test
+    void aFileWriterWithoutAFileIsRejected() {
+        String errors = rejected(flow(reader, "", builder + fileWriter("fiel=\"" + dir.resolve("out.csv") + "\"")));
+
+        assertMentions(errors, "FileRecordWriter", "needs a file");
+    }
+
+    @Test
+    void aFileWriterNamingFilesFromRecordsNeedsNoFile() {
+        String writer = fileWriter("field=\"FIELD1\"");
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
+    }
+
+    // ---- a correct config -------------------------------------------------------------
+
+    @Test
+    void aCorrectConfigLoadsAndRunsWithoutLoggingErrors() throws Exception {
+        try (LogCapture log = LogCapture.of("ConfigurationLoader")) {
+            ArrayList<RecordConnector> connectors =
+                    new ConfigurationLoader().initializeWithString(flow(reader, "", builder + fileWriter(out())));
+
+            assertNotNull(connectors);
+            assertTrue(new ProcessLauncher().process(connectors));
+            assertEquals(List.of(), log.errors(), "optional settings left out aren't errors");
+        }
+        assertEquals(List.of("a,1", "b,2"), Files.readAllLines(dir.resolve("out.csv")));
+    }
+}

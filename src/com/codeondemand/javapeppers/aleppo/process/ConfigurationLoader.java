@@ -52,6 +52,10 @@ public class ConfigurationLoader {
                     retval = null;
                 } else {
 
+                    // Every element must be one the loader knows; anything else is a
+                    // mistake that would otherwise be silently ignored.
+                    checkElements((Element) flowlist.item(0));
+
                     NodeList connlist = doc.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_CONNECTOR_TAG);
                     for (int i = 0; i < connlist.getLength(); i++) {
                         Element c = (Element) connlist.item(i);
@@ -70,7 +74,7 @@ public class ConfigurationLoader {
             } catch (SAXException | ParserConfigurationException | IOException e) {
                 retval = null;
                 logger.error(e.toString());
-            } catch (SecretException e) {
+            } catch (SecretException | ConfigException e) {
                 retval = null;
                 logger.error("Dataflow config: " + e.getMessage());
             }
@@ -118,10 +122,7 @@ public class ConfigurationLoader {
         // com.codeondemand.javapeppers.aleppo.connector.RecordConnector
         // com.codeondemand.javapeppers.aleppo.connector.MultiplexConnector.
         //
-        String conn_class = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
-
-        // Instantiate the class.
-        retval = (RecordConnector) createInstance(conn_class);
+        retval = instantiate(n, RecordConnector.class);
 
         if (retval != null) {
 
@@ -162,9 +163,8 @@ public class ConfigurationLoader {
             NodeList aggsrc = n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_AGGREGATOR_TAG);
             if (aggsrc.getLength() > 0) {
                 Element agg = (Element) aggsrc.item(0);
-                String aggClass = agg.getAttribute(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
                 NodeList srcs = agg.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_SOURCE_TAG);
-                src_agg = createAggregator(aggClass, srcs);
+                src_agg = createAggregator(agg, srcs);
             }
 
             // If there was no concentrator, then check for concentrator.
@@ -174,11 +174,11 @@ public class ConfigurationLoader {
                 NodeList src = n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_CONCENTRATOR_TAG);
                 if (src.getLength() > 0) {
                     Element conc = (Element) src.item(0);
-                    String concClass = conc.getAttribute(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
                     NodeList srcs = conc.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_SOURCE_TAG);
-                    if (srcs.getLength() > 0) {
-                        src_conc = createConcentrator(concClass, createSource((Element) srcs.item(0)));
+                    if (srcs.getLength() == 0) {
+                        throw new ConfigException(describe(conc) + " has no <source>");
                     }
+                    src_conc = createConcentrator(conc, createSource((Element) srcs.item(0)));
                 }
             }
 
@@ -228,7 +228,7 @@ public class ConfigurationLoader {
                     } else if (children.item(i).getNodeName().equals(AleppoConstants.ALEPPO_CONFIG_TRANSFORM_TAG)) {
                         p = createTransform(children.item(i));
                     } else if (children.item(i).getNodeName().equals(AleppoConstants.ALEPPO_CONFIG_ACTION_TAG)) {
-                        p = createProcess(children.item(i));
+                        p = createProcess(children.item(i), RecordProcessor.class);
                     }
                     if (p != null) {
                         retval.addProcess(p);
@@ -242,6 +242,10 @@ public class ConfigurationLoader {
                 Element d = (Element) dests.item(i);
                 dstlist.add(createDestination(d));
                 logger.debug(AleppoMessages.getString("ConfigurationLoader.3") + dstlist.get(i)); //$NON-NLS-1$
+            }
+
+            if (dstlist.isEmpty() && (src_conc != null || single_src != null || src_agg != null)) {
+                throw new ConfigException(describe(n) + " has no <destination>");
             }
 
             if (src_conc != null) {
@@ -265,82 +269,36 @@ public class ConfigurationLoader {
         return retval;
     }
 
-    private static SourceConcentrator createConcentrator(String name, RecordSource src) {
-        SourceConcentrator retval = null;
-        if (name != null && name.length() > 0) {
-            logger.debug(AleppoMessages.getString("ConfigurationLoader.8") + name); //$NON-NLS-1$
-            try {
-                Object temp = Class.forName(name).getDeclaredConstructor().newInstance();
-                if (temp != null && temp instanceof SourceConcentrator) {
-                    retval = (SourceConcentrator) temp;
-                    retval.setSource(src);
-                }
-            } catch (ReflectiveOperationException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        }
-
+    private static SourceConcentrator createConcentrator(Element conc, RecordSource src) {
+        SourceConcentrator retval = instantiate(conc, SourceConcentrator.class);
+        retval.setSource(src);
         return retval;
     }
 
-    private AggregateSource createAggregator(String name, NodeList srcs) {
-        AggregateSource retval = null;
-        if (name != null && name.length() > 0) {
-            logger.debug(AleppoMessages.getString("ConfigurationLoader.9") + name); //$NON-NLS-1$
-            try {
-                Object temp = Class.forName(name).getDeclaredConstructor().newInstance();
-                if (temp != null && temp instanceof AggregateSource) {
-                    retval = (AggregateSource) temp;
-                    logger.debug(AleppoMessages.getString("ConfigurationLoader.10") //$NON-NLS-1$
-                            + srcs.getLength());
-                    for (int i = 0; i < srcs.getLength(); i++) {
-                        RecordSource src = createSource((Element) srcs.item(i));
-                        if (src != null) {
-                            retval.setSource(src);
-                        }
-                    }
-                }
-            } catch (ReflectiveOperationException e) {
-                logger.error(e.toString());
-            }
+    private AggregateSource createAggregator(Element agg, NodeList srcs) {
+        AggregateSource retval = instantiate(agg, AggregateSource.class);
+        logger.debug(AleppoMessages.getString("ConfigurationLoader.10") + srcs.getLength()); //$NON-NLS-1$
+        for (int i = 0; i < srcs.getLength(); i++) {
+            retval.setSource(createSource((Element) srcs.item(i)));
         }
-
         return retval;
     }
 
     private RecordSource createSource(Element n) {
-        RecordSource retval = null;
-        String name = n.getAttribute("class"); //$NON-NLS-1$
-        logger.debug(AleppoMessages.getString("ConfigurationLoader.12") + name); //$NON-NLS-1$
+        RecordSource retval = instantiate(n, RecordSource.class);
 
-        if (name != null) {
-            Object temp = null;
-            try {
-                temp = Class.forName(name).getDeclaredConstructor().newInstance();
-                if (temp instanceof RecordSource) {
-                    retval = (RecordSource) temp;
-
-                    // Build a source from a reader and a parser.
-                    SourceReader rdr = createReader(n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_READER_TAG));
-                    RecordParser prsr = createParser(n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_PARSER_TAG));
-                    if (rdr != null && prsr != null) {
-                        retval.initialize(rdr, prsr);
-                    } else {
-                        Object[] arg = new Object[1];
-                        if (getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE) != null) {
-                            arg[0] = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE);
-                        }
-                        retval.initialize(arg);
-                    }
-                } else {
-                    logger.error(AleppoMessages.getString("ConfigurationLoader.13")); //$NON-NLS-1$
-                }
-            } catch (ReflectiveOperationException e) {
-                logger.error(e.toString());
+        // Build a source from a reader and a parser.
+        SourceReader rdr = createReader(n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_READER_TAG));
+        RecordParser prsr = createParser(n.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_PARSER_TAG));
+        if (rdr != null && prsr != null) {
+            retval.initialize(rdr, prsr);
+        } else {
+            Object[] arg = new Object[1];
+            if (getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE) != null) {
+                arg[0] = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE);
             }
+            retval.initialize(arg);
         }
-
         return retval;
     }
 
@@ -357,59 +315,53 @@ public class ConfigurationLoader {
      */
     private RecordParser createParser(NodeList nl) {
         RecordParser retval = null;
-        if (nl != null) {
+        if (nl != null && nl.getLength() > 0) {
 
-            String name = getAttributeFromNode(nl.item(0), "class"); //$NON-NLS-1$
-            if (name != null) {
+            String name = requiredClass(nl.item(0));
 
-                logger.debug(AleppoMessages.getString("ConfigurationLoader.14") + name); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("ConfigurationLoader.14") + name); //$NON-NLS-1$
 
-                // There are currently only three formats of parsers that are
-                // provided in the
-                // Aleppo framework. These are a fixed format parser which
-                // expects the format
-                // to be specified in a separate file, a delimited format parser
-                // which just
-                // requires a delimiter string to be specified, and a null
-                // parser which basically
-                // just returns the incoming record unchanged.
-                if (name.equals("com.codeondemand.javapeppers.aleppo.parser.FixedFormatParser")) { //$NON-NLS-1$
-                    retval = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, getAttributeFromNode(nl.item(0), "file")); //$NON-NLS-1$
-                } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.DelimiterParser")) { //$NON-NLS-1$
-                    String filename = getAttributeFromNode(nl.item(0), "file"); //$NON-NLS-1$
-                    String delimiter = getAttributeFromNode(nl.item(0), "delimiter"); //$NON-NLS-1$
+            // There are currently only three formats of parsers that are
+            // provided in the
+            // Aleppo framework. These are a fixed format parser which
+            // expects the format
+            // to be specified in a separate file, a delimited format parser
+            // which just
+            // requires a delimiter string to be specified, and a null
+            // parser which basically
+            // just returns the incoming record unchanged.
+            if (name.equals("com.codeondemand.javapeppers.aleppo.parser.FixedFormatParser")) { //$NON-NLS-1$
+                retval = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, getAttributeFromNode(nl.item(0), "file")); //$NON-NLS-1$
+            } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.DelimiterParser")) { //$NON-NLS-1$
+                String filename = getAttributeFromNode(nl.item(0), "file"); //$NON-NLS-1$
+                String delimiter = getAttributeFromNode(nl.item(0), "delimiter"); //$NON-NLS-1$
 
-                    if (filename == null || filename.length() == 0) {
-                        logger.debug(AleppoMessages.getString("ConfigurationLoader.20")); //$NON-NLS-1$
-                        retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, delimiter);
-                    } else {
-                        String[] args = {delimiter, filename};
-                        retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, args);
-                    }
-                } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.NullRecordParser")) { //$NON-NLS-1$
-                    retval = new NullRecordParser();
-                } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.JSONParser")) { //$NON-NLS-1$
-                    retval = new JSONParser();
-                    // Set the properties object
-                    retval.setProperties(props);
-
-                    // Initialize based on some application specific data that
-                    // is passed in the document structure below the reader.
-                    retval.initialize(getAttributes(nl.item(0)));
-
+                if (filename == null || filename.length() == 0) {
+                    logger.debug(AleppoMessages.getString("ConfigurationLoader.20")); //$NON-NLS-1$
+                    retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, delimiter);
                 } else {
-                    // Any other parser class (such as JsonLinesParser), created like a
-                    // builder: by its no-argument constructor, then initialized with the
-                    // element's attributes. (Other parser classes used to be ignored.)
-                    Object temp = createInstance(name);
-                    if (temp instanceof RecordParser parser) {
-                        parser.setProperties(props);
-                        parser.initialize(getAttributes(nl.item(0)));
-                        retval = parser;
-                    } else if (temp != null) {
-                        logger.error(name + " is not a RecordParser");
-                    }
+                    String[] args = {delimiter, filename};
+                    retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, args);
                 }
+            } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.NullRecordParser")) { //$NON-NLS-1$
+                retval = new NullRecordParser();
+            } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.JSONParser")) { //$NON-NLS-1$
+                retval = new JSONParser();
+                // Set the properties object
+                retval.setProperties(props);
+
+                // Initialize based on some application specific data that
+                // is passed in the document structure below the reader.
+                retval.initialize(getAttributes(nl.item(0)));
+
+            } else {
+                // Any other parser class (such as JsonLinesParser), created like a
+                // builder: by its no-argument constructor, then initialized with the
+                // element's attributes. (Other parser classes used to be ignored.)
+                RecordParser parser = instantiate(nl.item(0), RecordParser.class);
+                parser.setProperties(props);
+                parser.initialize(getAttributes(nl.item(0)));
+                retval = parser;
             }
 
             // Set the global properties for this parser to use.
@@ -417,7 +369,8 @@ public class ConfigurationLoader {
                 retval.setProperties(props);
                 logger.debug(AleppoMessages.getString("ConfigurationLoader.22") + retval.toString()); //$NON-NLS-1$
             } else {
-                logger.error(AleppoMessages.getString("ConfigurationLoader.23")); //$NON-NLS-1$
+                // ParserFactory has logged why (for example, a missing format file).
+                throw new ConfigException(describe(nl.item(0)) + ": " + name + " couldn't be set up");
             }
         }
         return retval;
@@ -434,39 +387,27 @@ public class ConfigurationLoader {
      */
     private SourceReader createReader(NodeList nl) {
         SourceReader retval = null;
-        if (nl != null) {
-            String name = getAttributeFromNode(nl.item(0), "class"); //$NON-NLS-1$
+        if (nl != null && nl.getLength() > 0) {
+            retval = instantiate(nl.item(0), SourceReader.class);
 
-            if (name != null) {
-                logger.debug(AleppoMessages.getString("ConfigurationLoader.25") + name); //$NON-NLS-1$
-                retval = (SourceReader) createInstance(name);
+            logger.debug(AleppoMessages.getString("ConfigurationLoader.26") + retval); //$NON-NLS-1$
 
-                if (retval != null) {
-                    logger.debug(AleppoMessages.getString("ConfigurationLoader.26") + name + " " //$NON-NLS-1$ //$NON-NLS-2$
-                            + retval.toString());
+            // Set the properties object
+            retval.setProperties(props);
 
-                    // Set the properties object
-                    retval.setProperties(props);
+            // Initialize based on some application specific data that
+            // is passed in the document structure below the reader.
+            retval.initialize(getAttributes(nl.item(0)));
 
-                    // Initialize based on some application specific data that
-                    // is passed in the document structure below the reader.
-                    retval.initialize(getAttributes(nl.item(0)));
-
-                    // Handle some special case for a UI data source.
-                    if (retval instanceof UISourceReader) {
-                        NodeList r = ((Element) nl.item(0)).getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_RECORD);
-                        if (r.getLength() > 0) {
-                            RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
-                            ((UISourceReader) retval).initialize(rc);
-                        }
-                    }
-
-                } else {
-                    logger.error(AleppoMessages.getString("ConfigurationLoader.28") + name); //$NON-NLS-1$
+            // Handle some special case for a UI data source.
+            if (retval instanceof UISourceReader) {
+                NodeList r = ((Element) nl.item(0)).getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_RECORD);
+                if (r.getLength() > 0) {
+                    RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
+                    ((UISourceReader) retval).initialize(rc);
                 }
-            } else {
-                logger.error(AleppoMessages.getString("ConfigurationLoader.15")); //$NON-NLS-1$
             }
+
         }
         return retval;
     }
@@ -481,15 +422,7 @@ public class ConfigurationLoader {
      * @return An instantiated and initialized MonitorProcess or null
      */
     private MonitorProcess createMonitor(Node n) {
-        MonitorProcess retval = null;
-        RecordProcessor temp = createProcess(n);
-        if (temp instanceof MonitorProcess) {
-            retval = (MonitorProcess) temp;
-        } else {
-            logger.error(AleppoMessages.getString("ConfigurationLoader.29")); //$NON-NLS-1$
-        }
-
-        return retval;
+        return createProcess(n, MonitorProcess.class);
     }
 
     /**
@@ -501,24 +434,12 @@ public class ConfigurationLoader {
      * FlowEventListener.
      */
     private FlowEventListener createObserver(Node n) {
-        FlowEventListener retval = null;
-        TreeMap<String, Object> attmap = getAttributes(n);
-        String name = (String) attmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
-        if (name != null) {
-            logger.debug(AleppoMessages.getString("ConfigurationLoader.32") + name); //$NON-NLS-1$
-            Object temp = createInstance(name);
-            if (temp instanceof FlowEventListener listener) {
-                if (temp instanceof FlowNode node) {
-                    node.initialize(attmap);
-                    node.setProperties(props);
-                }
-                retval = listener;
-                logger.debug(AleppoMessages.getString("RecordConnector.16") + temp); //$NON-NLS-1$
-            } else if (temp != null) {
-                logger.error(AleppoMessages.getString("ConfigurationLoader.17") + " " + name //$NON-NLS-1$
-                        + " does not implement " + FlowEventListener.class.getName());
-            }
+        FlowEventListener retval = instantiate(n, FlowEventListener.class);
+        if (retval instanceof FlowNode node) {
+            node.initialize(getAttributes(n));
+            node.setProperties(props);
         }
+        logger.debug(AleppoMessages.getString("RecordConnector.16") + retval); //$NON-NLS-1$
         return retval;
     }
 
@@ -530,27 +451,12 @@ public class ConfigurationLoader {
      * @return A RecordFilter or null.
      */
     private RecordFilter createFilter(Node n) {
-        RecordFilter retval = null;
-        Object temp = createProcess(n);
-        if (temp instanceof RecordFilter) {
-            retval = (RecordFilter) temp;
-        } else {
-            logger.error(AleppoMessages.getString("ConfigurationLoader.30")); //$NON-NLS-1$
-        }
-        return retval;
+        return createProcess(n, RecordFilter.class);
     }
 
     // Convenience method to allow type checking of a RecordTransform
     private RecordTransform createTransform(Node n) {
-        RecordTransform retval = null;
-        RecordProcessor temp = createProcess(n);
-        if (temp instanceof RecordTransform) {
-            retval = (RecordTransform) temp;
-        } else {
-            logger.error(AleppoMessages.getString("ConfigurationLoader.31")); //$NON-NLS-1$
-        }
-
-        return retval;
+        return createProcess(n, RecordTransform.class);
     }
 
     private RecordDestination createDestination(Element d) {
@@ -559,8 +465,12 @@ public class ConfigurationLoader {
         // Build a destination from a builder and a writer. The builder will
         // be responsible for formatting the output object in a suitable
         // manner so that the writer can output it to the final form.
+        NodeList writers = d.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_WRITER_TAG);
+        if (writers.getLength() == 0) {
+            throw new ConfigException(describe(d) + " has no <writer>");
+        }
         RecordBuilder bldr = createBuilder(d.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_BUILDER_TAG));
-        DestinationWriter wrtr = createWriter(d.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_WRITER_TAG));
+        DestinationWriter wrtr = createWriter(writers);
 
         RecordDestination dst = new RecordDestination();
 
@@ -574,41 +484,31 @@ public class ConfigurationLoader {
         return retval;
     }
 
-    private RecordProcessor createProcess(Node n) {
-        RecordProcessor retval = null;
+    private <P extends RecordProcessor> P createProcess(Node n, Class<P> kind) {
+        P retval = null;
 
         TreeMap<String, Object> attmap = getAttributes(n);
-        String name = (String) attmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
-        if (name != null) {
-            logger.debug(AleppoMessages.getString("ConfigurationLoader.32") + name); //$NON-NLS-1$
+        P temp = instantiate(n, kind);
 
-            Object temp;
-            temp = createInstance(name);
+        logger.debug(AleppoMessages.getString("ConfigurationLoader.33") + temp); //$NON-NLS-1$
 
-            logger.debug(AleppoMessages.getString("ConfigurationLoader.33") + temp.toString()); //$NON-NLS-1$
-
-            if (temp instanceof RecordProcessor) {
-                if (flow_observers.size() > 0) {
-                    for (FlowEventListener flow_observer : flow_observers) {
-                        // System.out.println( "Adding observer:
-                        // "+flow_observer.getClass().toGenericString()+ " to "+
-                        // temp.getClass().toGenericString() );
-                        ((RecordProcessor) temp).addFlowEventListener(flow_observer);
-                    }
-                }
-                retval = (RecordProcessor) temp;
-                retval.setProperties(props);
-                NodeList r = ((Element) n).getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_RECORD_TAG);
-                if (r.getLength() > 0) {
-                    RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
-                    retval.setProcessData(rc);
-                }
-                if (attmap != null) {
-                    retval.initialize(getAttributes(n));
-                }
-            } else {
-                logger.error(AleppoMessages.getString("ConfigurationLoader.34")); //$NON-NLS-1$
+        if (flow_observers.size() > 0) {
+            for (FlowEventListener flow_observer : flow_observers) {
+                // System.out.println( "Adding observer:
+                // "+flow_observer.getClass().toGenericString()+ " to "+
+                // temp.getClass().toGenericString() );
+                temp.addFlowEventListener(flow_observer);
             }
+        }
+        retval = temp;
+        retval.setProperties(props);
+        NodeList r = ((Element) n).getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_RECORD_TAG);
+        if (r.getLength() > 0) {
+            RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
+            retval.setProcessData(rc);
+        }
+        if (attmap != null) {
+            retval.initialize(getAttributes(n));
         }
 
         return retval;
@@ -616,46 +516,43 @@ public class ConfigurationLoader {
 
     private DestinationWriter createWriter(NodeList nl) {
         DestinationWriter retval = null;
-        String name = getAttributeFromNode(nl.item(0), "class"); //$NON-NLS-1$
-        if (name != null) {
-            if (name.equals("com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter")) { //$NON-NLS-1$
-                retval = new FileRecordWriter();
-                retval.setPmap(getAttributes(nl.item(0)));
-                retval.setProperties(props);
+        String name = requiredClass(nl.item(0));
+        if (FILE_WRITERS.contains(name)) {
+            requireFile(nl.item(0), name);
+        }
+        if (name.equals("com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter")) { //$NON-NLS-1$
+            retval = new FileRecordWriter();
+            retval.setPmap(getAttributes(nl.item(0)));
+            retval.setProperties(props);
 
-                ((FileRecordWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
-                        .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter")) { //$NON-NLS-1$
-                retval = new SplitFileWriter();
-                retval.setPmap(getAttributes(nl.item(0)));
-                retval.setProperties(props);
+            ((FileRecordWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+                    .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter")) { //$NON-NLS-1$
+            retval = new SplitFileWriter();
+            retval.setPmap(getAttributes(nl.item(0)));
+            retval.setProperties(props);
 
-                ((SplitFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
-                        .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter")) { //$NON-NLS-1$
-                retval = new GZIPDataFileWriter();
-                retval.setPmap(getAttributes(nl.item(0)));
-                retval.setProperties(props);
+            ((SplitFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+                    .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter")) { //$NON-NLS-1$
+            retval = new GZIPDataFileWriter();
+            retval.setPmap(getAttributes(nl.item(0)));
+            retval.setProperties(props);
 
-                ((GZIPDataFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
-                        .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
-            } else {
-                retval = (DestinationWriter) createInstance(name);
+            ((GZIPDataFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+                    .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+        } else {
+            retval = instantiate(nl.item(0), DestinationWriter.class);
 
-                if (retval == null) {
-                    logger.error(AleppoMessages.getString("ConfigurationLoader.16") + name); //$NON-NLS-1$
-                } else {
-                    retval.setProperties(props);
-                    if (retval instanceof UIRecordWriter) {
-                        NodeList r = ((Element) nl.item(0)).getElementsByTagName("record"); //$NON-NLS-1$
-                        if (r.getLength() > 0) {
-                            RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
-                            ((UIRecordWriter) retval).initialize(rc);
-                        }
-                    } else {
-                        retval.setPmap(getAttributes(nl.item(0)));
-                    }
+            retval.setProperties(props);
+            if (retval instanceof UIRecordWriter) {
+                NodeList r = ((Element) nl.item(0)).getElementsByTagName("record"); //$NON-NLS-1$
+                if (r.getLength() > 0) {
+                    RecordCapsule rc = buildRecordCapsule((Element) r.item(0));
+                    ((UIRecordWriter) retval).initialize(rc);
                 }
+            } else {
+                retval.setPmap(getAttributes(nl.item(0)));
             }
         }
 
@@ -671,28 +568,29 @@ public class ConfigurationLoader {
      */
     private RecordBuilder createBuilder(NodeList nl) {
         RecordBuilder retval = null;
-        String name = getAttributeFromNode(nl.item(0), "class"); //$NON-NLS-1$
-        logger.debug(AleppoMessages.getString("ConfigurationLoader.41") + name); //$NON-NLS-1$
-        if (name != null) {
-            if (name.equals("com.codeondemand.javapeppers.aleppo.builder.DelimiterBuilder")) { //$NON-NLS-1$
-                retval = new DelimiterBuilder(getAttributeFromNode(nl.item(0), "delimiter")); //$NON-NLS-1$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.SpecificationBuilder")) { //$NON-NLS-1$
-                retval = new SpecificationBuilder(getAttributeFromNode(nl.item(0), "delimiter")); //$NON-NLS-1$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.DDLBuilder")) { //$NON-NLS-1$
-                retval = new DDLBuilder(getAttributeFromNode(nl.item(0), "schema"), //$NON-NLS-1$
-                        getAttributeFromNode(nl.item(0), "table")); //$NON-NLS-1$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.FixedFormatBuilder")) { //$NON-NLS-1$
-                retval = new FixedFormatBuilder(getAttributeFromNode(nl.item(0), "eol")); // $NON-NLS-2$
-            } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.XMLBuilder")) { //$NON-NLS-1$
-                retval = new XMLBuilder(getAttributeFromNode(nl.item(0), "rootname").toString(), //$NON-NLS-1$
-                        Boolean.parseBoolean(getAttributeFromNode(nl.item(0), "dopreamble").toString())); //$NON-NLS-1$
-            } else {
-                retval = (RecordBuilder) createInstance(name);
-            }
-
-            retval.initialize(getAttributes(nl.item(0)));
-            retval.setProperties(props);
+        if (nl.getLength() == 0) {
+            return null; // a destination's builder is optional
         }
+        String name = requiredClass(nl.item(0));
+        logger.debug(AleppoMessages.getString("ConfigurationLoader.41") + name); //$NON-NLS-1$
+        if (name.equals("com.codeondemand.javapeppers.aleppo.builder.DelimiterBuilder")) { //$NON-NLS-1$
+            retval = new DelimiterBuilder(getAttributeFromNode(nl.item(0), "delimiter")); //$NON-NLS-1$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.SpecificationBuilder")) { //$NON-NLS-1$
+            retval = new SpecificationBuilder(getAttributeFromNode(nl.item(0), "delimiter")); //$NON-NLS-1$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.DDLBuilder")) { //$NON-NLS-1$
+            retval = new DDLBuilder(getAttributeFromNode(nl.item(0), "schema"), //$NON-NLS-1$
+                    getAttributeFromNode(nl.item(0), "table")); //$NON-NLS-1$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.FixedFormatBuilder")) { //$NON-NLS-1$
+            retval = new FixedFormatBuilder(getAttributeFromNode(nl.item(0), "eol")); // $NON-NLS-2$
+        } else if (name.equals("com.codeondemand.javapeppers.aleppo.builder.XMLBuilder")) { //$NON-NLS-1$
+            retval = new XMLBuilder(getAttributeFromNode(nl.item(0), "rootname").toString(), //$NON-NLS-1$
+                    Boolean.parseBoolean(getAttributeFromNode(nl.item(0), "dopreamble").toString())); //$NON-NLS-1$
+        } else {
+            retval = instantiate(nl.item(0), RecordBuilder.class);
+        }
+
+        retval.initialize(getAttributes(nl.item(0)));
+        retval.setProperties(props);
         if (retval == null) {
             logger.error(AleppoMessages.getString("ConfigurationLoader.18") //$NON-NLS-1$
                     + name);
@@ -703,17 +601,147 @@ public class ConfigurationLoader {
         return retval;
     }
 
-    // Convenience method for creating an aleppo processing object. Allows
-    // centralized debugging and error logging.
-    private static Object createInstance(String name) {
-        logger.debug(AleppoMessages.getString("ConfigurationLoader.53") + name); //$NON-NLS-1$
-        Object retval = null;
-        try {
-            retval = Class.forName(name).getDeclaredConstructor().newInstance();
-        } catch (ReflectiveOperationException e) {
-            logger.error(e.toString());
+    /** A mistake in the config. The loader reports it and loads nothing. */
+    private static final class ConfigException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        ConfigException(String message) {
+            super(message);
         }
-        return retval;
+    }
+
+    /** The elements a dataflow config may contain. */
+    private static final Set<String> KNOWN_ELEMENTS = Set.of(
+            AleppoConstants.ALEPPO_CONFIG_DATAFLOW_TAG, AleppoConstants.ALEPPO_CONFIG_CONNECTOR_TAG,
+            AleppoConstants.ALEPPO_CONFIG_SOURCE_TAG, AleppoConstants.ALEPPO_CONFIG_AGGREGATOR_TAG,
+            AleppoConstants.ALEPPO_CONFIG_CONCENTRATOR_TAG, AleppoConstants.ALEPPO_CONFIG_OBSERVERS_TAG, "observer",
+            AleppoConstants.ALEPPO_CONFIG_PROCESS_TAG, AleppoConstants.ALEPPO_CONFIG_FILTER_TAG,
+            AleppoConstants.ALEPPO_CONFIG_MONITOR_TAG, AleppoConstants.ALEPPO_CONFIG_TRANSFORM_TAG,
+            AleppoConstants.ALEPPO_CONFIG_ACTION_TAG, AleppoConstants.ALEPPO_CONFIG_DESTINATION_TAG,
+            AleppoConstants.ALEPPO_CONFIG_READER_TAG, AleppoConstants.ALEPPO_CONFIG_PARSER_TAG,
+            AleppoConstants.ALEPPO_CONFIG_BUILDER_TAG, AleppoConstants.ALEPPO_CONFIG_WRITER_TAG,
+            AleppoConstants.ALEPPO_CONFIG_RECORD_TAG, AleppoConstants.ALEPPO_CONFIG_FIELD_TAG);
+
+    /** Writers that write to a file named by "file", or by records when "field" is set. */
+    private static final Set<String> FILE_WRITERS = Set.of(
+            "com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter",
+            "com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter",
+            "com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter");
+
+    /** Rejects any element the loader doesn't know, suggesting the nearest known one. */
+    private static void checkElements(Element e) {
+        if (!KNOWN_ELEMENTS.contains(e.getNodeName())) {
+            String hint = closest(e.getNodeName());
+            throw new ConfigException("<" + e.getNodeName() + "> at " + path(e.getParentNode())
+                    + " isn't a known element" + (hint == null ? "" : " (did you mean <" + hint + ">?)"));
+        }
+        NodeList children = e.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child) {
+                checkElements(child);
+            }
+        }
+    }
+
+    /**
+     * The known element closest in spelling, if it is close enough to be a typo.
+     * Ties go to the alphabetically first, so the suggestion is always the same.
+     */
+    private static String closest(String name) {
+        String best = null;
+        int bestDistance = 3; // at most two edits
+        for (String known : new TreeSet<>(KNOWN_ELEMENTS)) {
+            int d = editDistance(name.toLowerCase(Locale.ROOT), known);
+            if (d < bestDistance) {
+                best = known;
+                bestDistance = d;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Edits needed to turn a into b: inserting, deleting or changing a letter, or
+     * swapping two neighbouring letters ("wirter" is one edit from "writer").
+     */
+    private static int editDistance(String a, String b) {
+        int[][] d = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) {
+            d[i][0] = i;
+        }
+        for (int j = 0; j <= b.length(); j++) {
+            d[0][j] = j;
+        }
+        for (int i = 1; i <= a.length(); i++) {
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                d[i][j] = Math.min(Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + cost);
+                if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) {
+                    d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+                }
+            }
+        }
+        return d[a.length()][b.length()];
+    }
+
+    /** "dataflow/connector/destination" for a node inside a destination. */
+    private static String path(Node n) {
+        Deque<String> names = new ArrayDeque<>();
+        for (Node p = n; p instanceof Element; p = p.getParentNode()) {
+            names.addFirst(p.getNodeName());
+        }
+        return String.join("/", names);
+    }
+
+    /** "<writer> at dataflow/connector/destination", for messages. */
+    private static String describe(Node n) {
+        return "<" + n.getNodeName() + "> at " + path(n.getParentNode());
+    }
+
+    /** The element's class attribute, which must be present. */
+    private static String requiredClass(Node n) {
+        String name = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS);
+        if (name == null || name.isBlank()) {
+            throw new ConfigException(describe(n) + " has no class attribute");
+        }
+        return name.trim();
+    }
+
+    /** A file writer needs a file to write to, unless records name their files ("field"). */
+    private static void requireFile(Node n, String name) {
+        String file = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE);
+        String field = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FIELD);
+        if ((file == null || file.isBlank()) && (field == null || field.isBlank())) {
+            throw new ConfigException(describe(n) + ": " + name.substring(name.lastIndexOf('.') + 1)
+                    + " needs a file setting (or field, to take file names from records)");
+        }
+    }
+
+    /**
+     * Creates the component an element names in its class attribute.
+     *
+     * @throws ConfigException if there is no class attribute, the class can't
+     *                         be found or created, or it isn't a {@code kind}
+     */
+    private static <T> T instantiate(Node n, Class<T> kind) {
+        String name = requiredClass(n);
+        logger.debug(AleppoMessages.getString("ConfigurationLoader.53") + name); //$NON-NLS-1$
+        Object o;
+        try {
+            o = Class.forName(name).getDeclaredConstructor().newInstance();
+        } catch (ClassNotFoundException e) {
+            throw new ConfigException(describe(n) + ": class " + name + " was not found");
+        } catch (NoSuchMethodException e) {
+            throw new ConfigException(describe(n) + ": class " + name + " has no no-argument constructor");
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw new ConfigException(describe(n) + ": class " + name + " failed to start: " + e.getCause());
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            throw new ConfigException(describe(n) + ": class " + name + " couldn't be created: " + e);
+        }
+        if (!kind.isInstance(o)) {
+            throw new ConfigException(describe(n) + ": class " + name + " is not a " + kind.getSimpleName());
+        }
+        return kind.cast(o);
     }
 
     private static TreeMap<String, Object> getAttributes(Node nl) {
@@ -775,8 +803,7 @@ public class ConfigurationLoader {
                 // ${env:...}, ${file:...} and other secret references, as in getAttributes.
                 retval = SecretResolver.resolve(retval);
             } else {
-                logger.error(AleppoMessages.getString("ConfigurationLoader.56") + name); //$NON-NLS-1$
-                retval = ""; //$NON-NLS-1$
+                retval = ""; //$NON-NLS-1$ (a setting left out; callers that require one check)
             }
         }
         return retval;

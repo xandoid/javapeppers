@@ -26,6 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class LogCapture implements AutoCloseable {
 
     private final List<String> messages = new CopyOnWriteArrayList<>();
+    private final List<String> errors = new CopyOnWriteArrayList<>();
     private final LoggerContext context;
     private final String loggerName;
     private final AbstractAppender appender;
@@ -37,6 +38,9 @@ public final class LogCapture implements AutoCloseable {
             @Override
             public void append(LogEvent event) {
                 messages.add(event.getMessage().getFormattedMessage());
+                if (event.getLevel().isMoreSpecificThan(Level.ERROR)) {
+                    errors.add(event.getMessage().getFormattedMessage());
+                }
             }
         };
         appender.start();
@@ -59,6 +63,11 @@ public final class LogCapture implements AutoCloseable {
 
     public List<String> messages() {
         return List.copyOf(messages);
+    }
+
+    /** The messages logged at ERROR level or above. */
+    public List<String> errors() {
+        return List.copyOf(errors);
     }
 
     @Override
