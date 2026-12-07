@@ -187,11 +187,4 @@ public class SOAPHTTPProcess extends RecordProcessor {
 
     // Class specific log4j logger
     private static final Logger logger = LogManager.getLogger(SOAPHTTPProcess.class);
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

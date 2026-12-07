@@ -128,10 +128,4 @@ public class DataValueTransform extends RecordTransform {
     private TreeMap<String, TreeMap<String, String>> tables = new TreeMap<>();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DataValueTransform");
-
-
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

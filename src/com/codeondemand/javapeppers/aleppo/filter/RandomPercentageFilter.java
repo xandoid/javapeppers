@@ -77,11 +77,4 @@ public class RandomPercentageFilter extends RecordFilter {
     protected Random rangen = new Random();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("RandomPercentageFilter");
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

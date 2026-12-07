@@ -47,13 +47,7 @@ public class TemplateTransform extends RecordTransform {
         return retval;
     }
 
-
     protected String template = null;
     protected String output_tag = null;
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

@@ -43,11 +43,4 @@ public class FieldFilter extends RecordFilter {
         }
         return retval;
     }
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

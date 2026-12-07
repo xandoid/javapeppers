@@ -129,12 +129,4 @@ public class ExecutePreparedStatement extends RecordProcessor {
     protected String keypfx = "";
     protected ArrayList<String> fields = new ArrayList<>();
     protected ArrayList<String> output = new ArrayList<>();
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
-
 }

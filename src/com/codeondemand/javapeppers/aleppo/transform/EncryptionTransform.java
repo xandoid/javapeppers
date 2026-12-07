@@ -99,11 +99,4 @@ public class EncryptionTransform extends RecordTransform {
     protected String input_field = null;
     protected String output_field = null;
     protected PublicKey pkey = null;
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

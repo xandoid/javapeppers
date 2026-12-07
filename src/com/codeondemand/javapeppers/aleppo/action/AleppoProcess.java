@@ -12,7 +12,6 @@ import com.codeondemand.javapeppers.aleppo.flowcontrol.FlowResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-
 /**
  * An AleppoProcess extends the functionality of a RecordProcessor to allow the
  * processing to be done on separate thread. This allows you to create a
@@ -134,10 +133,4 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
 
     // Class specific log4j logger
     private static final Logger logger = LogManager.getLogger(AleppoProcess.class);
-
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

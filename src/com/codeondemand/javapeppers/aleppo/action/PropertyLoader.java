@@ -56,11 +56,4 @@ public class PropertyLoader extends RecordProcessor {
 
     private Properties props = null;
     private static final Logger logger = LogManager.getLogger(PropertyLoader.class);
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

@@ -98,9 +98,4 @@ public class GridGeocodeGenerator extends RecordProcessor {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("GridGeocodeGenerator");
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

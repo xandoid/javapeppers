@@ -49,9 +49,4 @@ public class TransformFilter extends RecordFilter {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("TransformFilter");
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

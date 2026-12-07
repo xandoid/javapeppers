@@ -26,9 +26,4 @@ public class NullAction extends RecordProcessor {
 
     private long delay = 0L;
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

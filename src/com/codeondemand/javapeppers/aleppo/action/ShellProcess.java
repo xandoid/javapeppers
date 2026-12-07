@@ -171,10 +171,4 @@ public class ShellProcess extends RecordProcessor {
         return sb.toString();
     }
     private static final Logger logger = LogManager.getLogger(ShellProcess.class);
-
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

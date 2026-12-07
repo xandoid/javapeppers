@@ -46,10 +46,12 @@ public abstract class RecordProcessor extends FlowNode {
 
 
     /**
-     * The implementing class can override the done() method if it
-     * needs to do some reporting, flush files, etc.
+     * Called once when the flow has finished passing records. The default does
+     * nothing; a processor overrides it when it has something to finish, such
+     * as writing a report, flushing a file or closing a connection.
      */
-    public abstract void done();
+    public void done() {
+    }
 
     protected RecordCapsule initrc = null;
 

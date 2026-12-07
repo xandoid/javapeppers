@@ -7,7 +7,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.sql.SQLException;
 
-
 public class ExecuteDB2Procedure extends ExecuteDBProcedure {
 
     @Override
@@ -68,12 +67,6 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
             retval = false;
         }
         return retval;
-    }
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
     }
 
     private static final Logger logger = LogManager.getLogger(ExecuteDB2Procedure.class);

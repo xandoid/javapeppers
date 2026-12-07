@@ -104,10 +104,4 @@ public class DecryptionTransform extends RecordTransform {
     protected String input_field = null;
     protected String output_field = null;
     protected PrivateKey pkey = null;
-
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

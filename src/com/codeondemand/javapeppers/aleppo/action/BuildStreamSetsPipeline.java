@@ -52,11 +52,6 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
     }
 
     @Override
-    public void done() {
-        // TODO Auto-generated method stub
-    }
-
-    @Override
     public boolean doInitialization() {
         boolean retval = true;
         if (pmap.containsKey("keypfx")) {

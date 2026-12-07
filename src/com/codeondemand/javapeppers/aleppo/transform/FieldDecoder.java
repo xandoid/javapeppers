@@ -50,11 +50,4 @@ public class FieldDecoder extends RecordTransform {
 
     private String field = null;
 //	private String codec = null;
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

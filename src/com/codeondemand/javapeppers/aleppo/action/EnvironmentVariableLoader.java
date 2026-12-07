@@ -31,9 +31,4 @@ public class EnvironmentVariableLoader extends RecordProcessor {
         return input;
     }
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

@@ -64,9 +64,4 @@ public class HashSplitGenerator extends RecordTransform {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("HashSplitGenerator");
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

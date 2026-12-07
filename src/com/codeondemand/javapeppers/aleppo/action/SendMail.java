@@ -143,9 +143,4 @@ public class SendMail extends RecordProcessor {
 
     private static final Logger logger = LogManager.getLogger(SendMail.class);
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

@@ -181,12 +181,6 @@ public class ReadTableMetaData extends RecordProcessor {
         return retval;
     }
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
     /**
      * Returns the type (java.sql.Types) of the data that is associated with a
      * named field in the record.

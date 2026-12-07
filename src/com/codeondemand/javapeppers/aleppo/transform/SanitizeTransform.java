@@ -58,7 +58,6 @@ public class SanitizeTransform extends RecordTransform {
         return input;
     }
 
-
     private static void setPassportNumberData(DataCapsule dc) {
         dc.setData(UtilityGenerator.generatePassportNumber());
     }
@@ -153,9 +152,4 @@ public class SanitizeTransform extends RecordTransform {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SanitizeTransform");
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

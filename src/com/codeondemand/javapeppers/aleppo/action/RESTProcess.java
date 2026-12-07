@@ -133,11 +133,4 @@ public class RESTProcess extends RecordProcessor {
     protected URLConnection urlconn = null;
 
     private static final Logger logger = LogManager.getLogger(RESTProcess.class);
-
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
 }

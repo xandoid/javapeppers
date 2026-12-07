@@ -30,10 +30,5 @@ public final class BlockingFilter extends RecordFilter {
         return null;
     }
 
-    /** Nothing to finish: no records were passed on. */
-    @Override
-    public void done() {
-    }
-
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("BlockingFilter");
 }

@@ -148,10 +148,4 @@ public class XSLTTransform extends RecordTransform {
     private ArrayList<String> names = new ArrayList<>(1);
     private boolean tokenize = false;
     net.sf.saxon.s9api.Processor p = null;
-
-
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

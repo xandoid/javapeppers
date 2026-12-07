@@ -69,9 +69,4 @@ public class KeyFilter extends RecordFilter {
 
     protected TreeMap<String, Integer> keys = new TreeMap<>();
 
-    @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
 }

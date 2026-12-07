@@ -18,12 +18,6 @@ public class SplitLabeller extends RecordProcessor {
     }
 
     @Override
-    public void done() {
-        // TODO Auto-generated method stub
-
-    }
-
-    @Override
     public boolean doInitialization() {
 
         // Allow customization of the field that is used for storing the split.
