@@ -9,6 +9,18 @@ record could still report success.
 
 **Requirements:** unchanged: Java 21 or later, built with Maven.
 
+**Download:** `javapeppers-1.1.jar`, attached to the GitHub release and built
+from tag `v1.1`. Its SHA-256 checksum is
+
+```
+d46788f7ce0c1dbca38e939085aa8573679d3891094e7d92cf2380a3f2bc1da2
+```
+
+Check a download with `shasum -a 256 javapeppers-1.1.jar` (macOS) or
+`sha256sum javapeppers-1.1.jar` (Linux). A jar you build from the tag yourself
+has the same contents but a different checksum, because jars record when they
+were built.
+
 **Before upgrading:** load each of your dataflow configs once with 1.1. A
 config with a mistake that 1.0 ignored now fails to load, with an error
 saying what to fix and where. See "Changes that may affect existing users".
