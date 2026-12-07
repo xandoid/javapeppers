@@ -9,7 +9,7 @@ It needs Java 21 or later and builds with Maven (`mvn verify`). What changed in 
 ## Checking dataflow configs
 
 Dataflow configs are checked when they're loaded, against
-[`dataflow.xsd`](src/com/codeondemand/javapeppers/aleppo/process/dataflow.xsd),
+[`dataflow.xsd`](src/io/github/xandoid/javapeppers/aleppo/process/dataflow.xsd),
 which ships in the jar. A config with a mistake doesn't load, and the error
 says what and where, for example:
 
@@ -23,7 +23,7 @@ on its `<dataflow>` element. The loader ignores this hint and fetches nothing:
 
 ```xml
 <dataflow xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/xandoid/javapeppers/master/src/com/codeondemand/javapeppers/aleppo/process/dataflow.xsd">
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/xandoid/javapeppers/master/src/io/github/xandoid/javapeppers/aleppo/process/dataflow.xsd">
 ```
 
 The schema covers what goes inside what, that every component names its
@@ -51,7 +51,7 @@ api.key  = ${sysprop:api.key}                    # a Java system property: -Dapi
 ```
 
 ```xml
-<writer class="com.codeondemand.javapeppers.aleppo.writer.HttpWriter"
+<writer class="io.github.xandoid.javapeppers.aleppo.writer.HttpWriter"
         url="https://api.example.com/events" header.Authorization="Bearer ${env:API_TOKEN}"/>
 ```
 
@@ -64,9 +64,9 @@ api.key  = ${sysprop:api.key}                    # a Java system property: -Dapi
 - A file's contents lose one trailing line break.
 
 Other secret stores (a vault or a cloud secrets manager) can be added by
-implementing `com.codeondemand.javapeppers.habanero.util.secrets.SecretProvider`
+implementing `io.github.xandoid.javapeppers.habanero.util.secrets.SecretProvider`
 and listing the class in
-`META-INF/services/com.codeondemand.javapeppers.habanero.util.secrets.SecretProvider`
+`META-INF/services/io.github.xandoid.javapeppers.habanero.util.secrets.SecretProvider`
 in your jar; it is then used for `${name:...}` references with its name.
 
 Older configs stored passwords base64-encoded and flagged them as encrypted

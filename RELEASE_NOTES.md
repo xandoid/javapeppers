@@ -1,5 +1,38 @@
 # Release notes
 
+## 2.0 (not yet released)
+
+The packages are renamed from `com.codeondemand.javapeppers` to
+`io.github.xandoid.javapeppers`, and the Maven group ID from
+`com.codeondemand` to `io.github.xandoid`. The `codeondemand.com` domain the
+old names were based on is no longer the project's, and `io.github.xandoid`
+is tied to the project's GitHub account (Maven Central accepts it as a group
+ID). Nothing else changes in behavior; class names and packages below the
+root are the same.
+
+### Upgrading
+
+- **Maven:** change the dependency's group ID to `io.github.xandoid`.
+- **Java code:** replace the package root in your imports and any fully
+  qualified names, then recompile. One search and replace does it:
+  ```
+  grep -rl com.codeondemand.javapeppers src | xargs sed -i '' 's/com\.codeondemand\.javapeppers/io.github.xandoid.javapeppers/g'
+  ```
+  (On Linux, use `sed -i` without the `''`.)
+- **Dataflow and MQTT task configs keep working unchanged.** A class named
+  the old way (`class="com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter"`,
+  an `AleppoProcess` runnable, an MQTT task's `classname`) is mapped to its
+  new name, and each old name is logged once as a warning so you can update
+  the config when convenient. The same search and replace updates configs.
+- **Secret provider plug-ins:** rename the services file to
+  `META-INF/services/io.github.xandoid.javapeppers.habanero.util.secrets.SecretProvider`
+  and recompile against 2.0. A plug-in recompiled against 2.0 but still listed
+  under the old file name is found, with a warning. One still compiled
+  against the old interface can't work and is reported, not silently
+  skipped.
+- **Editor schema hint:** the path to `dataflow.xsd` in the repository
+  changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
+
 ## 1.1 (December 7, 2026)
 
 Dataflow configs are now checked for mistakes when they load, and a run that
@@ -17,9 +50,9 @@ d46788f7ce0c1dbca38e939085aa8573679d3891094e7d92cf2380a3f2bc1da2
 ```
 
 Check a download with `shasum -a 256 javapeppers-1.1.jar` (macOS) or
-`sha256sum javapeppers-1.1.jar` (Linux). A jar you build from the tag yourself
-has the same contents but a different checksum, because jars record when they
-were built.
+`sha256sum javapeppers-1.1.jar` (Linux). The build is reproducible: building
+tag `v1.1` yourself (`mvn package`) gives a byte-identical jar with this
+checksum, so you can also check the download against your own build.
 
 **Before upgrading:** load each of your dataflow configs once with 1.1. A
 config with a mistake that 1.0 ignored now fails to load, with an error
@@ -164,9 +197,9 @@ from tag `v1.0`. Its SHA-256 checksum is
 ```
 
 Check a download with `shasum -a 256 javapeppers-1.0.jar` (macOS) or
-`sha256sum javapeppers-1.0.jar` (Linux). The checksum identifies that
-particular jar: jars record when they were built, so building the tag
-yourself gives a jar with the same contents but a different checksum.
+`sha256sum javapeppers-1.0.jar` (Linux). The build is reproducible: building
+tag `v1.0` yourself (`mvn package`) gives a byte-identical jar with this
+checksum.
 
 ### Highlights
 

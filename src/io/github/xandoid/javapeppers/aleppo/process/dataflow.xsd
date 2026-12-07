@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The structure of a javapeppers dataflow config, read by ConfigurationLoader.
+
+  ConfigurationLoader checks every config against this schema when it loads
+  it. Editors can check and complete a config as you type when it names the
+  schema:
+
+    <dataflow xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/xandoid/javapeppers/master/src/io/github/xandoid/javapeppers/aleppo/process/dataflow.xsd">
+
+  What it checks: which elements may appear and inside which others, that
+  every component names its class, and the values of the few attributes the
+  framework itself reads (doheader, minrows, maxrows, instances, iskey).
+
+  What it can't check: a component's own settings. Each class reads its own
+  attributes (a FileRecordWriter's file, an HttpWriter's url), and any class
+  can be plugged in, so components accept any other attribute.
+
+  Children may appear in any order, as the loader finds them by name.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+    <!-- ===== value types ======================================================= -->
+
+    <!-- Values filled in when the config is loaded: ${provider:reference}
+         secret references and the @I_NUM@ / @I_CHAR@ instance tokens. -->
+    <xs:simpleType name="filledIn">
+        <xs:restriction base="xs:string">
+            <xs:pattern value=".*(\$\{[A-Za-z][A-Za-z0-9_.\-]*:[^}]*\}|@I_NUM@|@I_CHAR@).*"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="count">
+        <xs:annotation><xs:documentation>A whole number, 0 or more.</xs:documentation></xs:annotation>
+        <xs:union memberTypes="xs:nonNegativeInteger filledIn"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="flag">
+        <xs:annotation><xs:documentation>true or false, in any case.</xs:documentation></xs:annotation>
+        <xs:union memberTypes="filledIn">
+            <xs:simpleType>
+                <xs:restriction base="xs:string">
+                    <xs:pattern value="[Tt][Rr][Uu][Ee]|[Ff][Aa][Ll][Ss][Ee]"/>
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:union>
+    </xs:simpleType>
+
+    <xs:simpleType name="className">
+        <xs:annotation><xs:documentation>A fully qualified Java class name.</xs:documentation></xs:annotation>
+        <xs:union memberTypes="filledIn">
+            <xs:simpleType>
+                <xs:restriction base="xs:string">
+                    <xs:pattern value="\s*[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*\s*"/>
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:union>
+    </xs:simpleType>
+
+    <!-- ===== components ======================================================== -->
+
+    <!-- A component: names its class, and has any settings its class reads. -->
+    <xs:complexType name="component">
+        <xs:attribute name="class" type="className" use="required"/>
+        <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+
+    <!-- A component that may carry a <record> layout (UI readers and writers,
+         process steps). -->
+    <xs:complexType name="componentWithRecord">
+        <xs:sequence>
+            <xs:element ref="record" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="class" type="className" use="required"/>
+        <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+
+    <!-- ===== the dataflow ======================================================= -->
+
+    <xs:element name="dataflow">
+        <xs:annotation><xs:documentation>A dataflow: one or more connectors, each moving records from a source to destinations.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="connector" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="connector">
+        <xs:annotation><xs:documentation>Moves records from its source (or aggregator or concentrator) through its process steps to its destinations.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element ref="source"/>
+                <xs:element ref="aggregator"/>
+                <xs:element ref="concentrator"/>
+                <xs:element ref="observers"/>
+                <xs:element ref="process"/>
+                <xs:element ref="destination"/>
+            </xs:choice>
+            <xs:attribute name="class" type="className" use="required"/>
+            <xs:attribute name="file" type="xs:string">
+                <xs:annotation><xs:documentation>A properties file on the classpath, whose settings the connector's components can use.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="doheader" type="flag"/>
+            <xs:attribute name="minrows" type="count">
+                <xs:annotation><xs:documentation>The run fails if fewer records than this are read.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="maxrows" type="count"/>
+            <xs:attribute name="instances" type="count">
+                <xs:annotation><xs:documentation>Run this many copies of the connector; @I_NUM@ and @I_CHAR@ in settings become each copy's number and letter.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="source">
+        <xs:annotation><xs:documentation>Where records come from: a reader, and a parser that turns what it reads into records.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="reader" type="componentWithRecord"/>
+                <xs:element name="parser" type="component"/>
+            </xs:choice>
+            <xs:attribute name="class" type="className" use="required"/>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="aggregator">
+        <xs:annotation><xs:documentation>Combines records from several sources.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="source" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="class" type="className" use="required"/>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="concentrator">
+        <xs:annotation><xs:documentation>Collects a source's records with the same key into one.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="source"/>
+            </xs:sequence>
+            <xs:attribute name="class" type="className" use="required"/>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="observers">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="observer" type="component" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="process">
+        <xs:annotation><xs:documentation>The steps each record passes through, in order.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="filter" type="componentWithRecord"/>
+                <xs:element name="monitor" type="componentWithRecord"/>
+                <xs:element name="transform" type="componentWithRecord"/>
+                <xs:element name="action" type="componentWithRecord"/>
+            </xs:choice>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="destination">
+        <xs:annotation><xs:documentation>Where records go: a builder that formats each record, and a writer that sends it.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="builder" type="component"/>
+                <xs:element name="writer" type="componentWithRecord"/>
+            </xs:choice>
+            <xs:attribute name="maxrows" type="count"/>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===== record layouts ======================================================= -->
+
+    <xs:element name="record">
+        <xs:annotation><xs:documentation>A record layout, for components that need one.</xs:documentation></xs:annotation>
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="field" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:attribute name="name" type="xs:string" use="required"/>
+                        <xs:attribute name="iskey" type="flag"/>
+                        <xs:anyAttribute processContents="skip"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+            <xs:attribute name="name" type="xs:string" use="required"/>
+            <xs:anyAttribute processContents="skip"/>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
