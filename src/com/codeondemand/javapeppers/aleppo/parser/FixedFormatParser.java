@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.parser;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FieldSpecification;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -89,4 +91,10 @@ public class FixedFormatParser extends KeyedRecordParser {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FixedFormatParser");
 
+    /** The settings this parser reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the format file giving each field's name, type, position and length"));
+    }
 }

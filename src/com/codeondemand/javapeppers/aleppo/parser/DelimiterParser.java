@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.parser;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FieldSpecification;
@@ -146,4 +148,11 @@ public class DelimiterParser extends KeyedRecordParser {
 
     private String delimiter = DEFAULT_DELIMITER;
 
+    /** The settings this parser reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("delimiter", "the separator between values; with , values in CSV quotes are unquoted"),
+                optional("file", "a format file naming and typing the fields"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -106,4 +108,12 @@ public class DelimiterBuilder extends NullBuilder {
     private boolean headerbuilt = false;
     private boolean do_ts = false;
     protected String delimiter = AleppoConstants.ALEPPO_DELIMITER_DEFAULT;
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("delimiter", "the separator between values"),
+                optional("timestamp", "true to start each line with the time", "false"));
+    }
 }

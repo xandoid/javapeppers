@@ -49,8 +49,9 @@ class DeclaredSettingsTest {
         List<String> undeclared = new ArrayList<>();
         List<Class<?>> classes = builtIn(kind);
         for (Class<?> c : classes) {
-            Configurable component = (Configurable) c.getDeclaredConstructor().newInstance();
-            if (!component.settings().isDeclared()) {
+            // Declared in the class or a library parent, not just Configurable's default.
+            // (Checked by reflection: several parsers have no no-argument constructor.)
+            if (c.getMethod("settings").getDeclaringClass() == Configurable.class) {
                 undeclared.add(c.getSimpleName());
             }
         }
@@ -66,6 +67,16 @@ class DeclaredSettingsTest {
     @Test
     void everyBuiltInReaderDeclaresItsSettings() throws Exception {
         assertAllDeclared(SourceReader.class);
+    }
+
+    @Test
+    void everyBuiltInParserDeclaresItsSettings() throws Exception {
+        assertAllDeclared(com.codeondemand.javapeppers.aleppo.parser.RecordParser.class);
+    }
+
+    @Test
+    void everyBuiltInBuilderDeclaresItsSettings() throws Exception {
+        assertAllDeclared(com.codeondemand.javapeppers.aleppo.builder.RecordBuilder.class);
     }
 
     @Test

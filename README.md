@@ -33,10 +33,10 @@ class, and the values of the settings the framework reads (`doheader`,
 A component's own settings, such as a writer's `file` or `url`, are checked
 against the list its class declares (`Configurable.settings()`): an unknown
 setting is rejected with a suggestion (`HttpWriter has no setting 'ulr' (did
-you mean 'url'?)`), and so is a missing required one. Every writer and reader
-declares its settings; the other built-in components are being added. Components that don't
-declare their settings, including your own until you add a list, aren't
-checked.
+you mean 'url'?)`), and so is a missing required one. Every writer, reader, parser and
+builder declares its settings; the process steps, observers, sources and
+connectors are being added. Your own components aren't checked until they
+declare their settings, even if they extend a library class that does.
 
 ## Passwords and other secrets
 

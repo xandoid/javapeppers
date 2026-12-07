@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
@@ -147,4 +149,12 @@ public class XMLBuilder extends NullBuilder {
 
     protected String rootName = null; //$NON-NLS-1$
     protected boolean doPreamble = false;
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("rootname", "the name of the root element"),
+                optional("dopreamble", "true to start with an XML declaration", "false"));
+    }
 }

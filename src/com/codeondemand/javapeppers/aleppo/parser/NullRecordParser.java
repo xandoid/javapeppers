@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.parser;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FlowNode;
@@ -36,4 +38,11 @@ public class NullRecordParser extends FlowNode implements RecordParser {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("NullRecordParser");
 
+    /** The settings this parser reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("record", "the name of each record", "record"),
+                optional("field", "the name of the field holding what was read", "data"));
+    }
 }

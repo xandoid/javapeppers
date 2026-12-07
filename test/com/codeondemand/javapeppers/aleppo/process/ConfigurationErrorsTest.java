@@ -219,6 +219,63 @@ class ConfigurationErrorsTest {
                 "XMLDocReader needs a 'nodename' setting (the element to return from each read)");
     }
 
+    @Test
+    void aMisspelledParserSettingIsRejected() {
+        String source = reader.replace("delimiter=", "delimeter=");
+
+        assertMentions(rejected(flow(source, "", builder + fileWriter(out()))),
+                "<parser> at dataflow/connector/source: DelimiterParser has no setting 'delimeter' (did you mean 'delimiter'?)");
+    }
+
+    @Test
+    void aMisspelledBuilderSettingIsRejected() {
+        String csv = "<builder class=\"" + PKG + "builder.CsvBuilder\" quote_al=\"true\"/>";
+
+        assertMentions(rejected(flow(reader, "", csv + fileWriter(out()))),
+                "<builder> at dataflow/connector/destination: CsvBuilder has no setting 'quote_al' (did you mean 'quote_all'?)");
+    }
+
+    @Test
+    void nullRecordParserUsesItsRecordAndFieldSettings() throws Exception {
+        // These settings used to be ignored: the loader didn't pass them on.
+        String source = reader.replaceFirst("<parser [^>]*/>",
+                "<parser class=\"" + PKG + "parser.NullRecordParser\" field=\"LINE\"/>");
+        String json = "<builder class=\"" + PKG + "builder.JsonLinesBuilder\"/>";
+
+        ArrayList<RecordConnector> connectors = new ConfigurationLoader().initializeWithString(flow(source, "", json + fileWriter(out())));
+        assertTrue(new ProcessLauncher().process(connectors));
+
+        assertEquals(List.of("{\"LINE\":\"a,1\"}", "{\"LINE\":\"b,2\"}"), Files.readAllLines(dir.resolve("out.csv")));
+    }
+
+    /** Extends a library builder that takes no settings, and reads one of its own without declaring it. */
+    public static class CustomBuilder extends com.codeondemand.javapeppers.aleppo.builder.NullBuilder {
+    }
+
+    /** Declares its own settings, so it is checked. */
+    public static class DeclaringBuilder extends com.codeondemand.javapeppers.aleppo.builder.NullBuilder {
+        @Override
+        public com.codeondemand.javapeppers.aleppo.common.Settings settings() {
+            return com.codeondemand.javapeppers.aleppo.common.Settings.of(
+                    com.codeondemand.javapeppers.aleppo.common.Settings.optional("style", "how to format"));
+        }
+    }
+
+    @Test
+    void aSubclassFromOutsideTheLibraryIsNotHeldToItsParentsSettings() {
+        String custom = "<builder class=\"" + CustomBuilder.class.getName() + "\" style=\"fancy\"/>";
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", custom + fileWriter(out()))));
+    }
+
+    @Test
+    void aSubclassThatDeclaresItsOwnSettingsIsChecked() {
+        String declaring = "<builder class=\"" + DeclaringBuilder.class.getName() + "\" styel=\"fancy\"/>";
+
+        assertMentions(rejected(flow(reader, "", declaring + fileWriter(out()))),
+                "DeclaringBuilder has no setting 'styel' (did you mean 'style'?)");
+    }
+
     /** A writer that doesn't declare its settings, as code written outside the library may not. */
     public static class UndeclaredWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
         public boolean write(Object data) {

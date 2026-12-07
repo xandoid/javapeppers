@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -129,4 +131,12 @@ public class DDLBuilder extends NullBuilder {
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DDLBuilder");
 
     private int colnum = 0;
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("schema", "the schema of the table to create"),
+                optional("table", "the name of the table to create"));
+    }
 }

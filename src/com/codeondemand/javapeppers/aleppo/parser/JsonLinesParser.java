@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.parser;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
@@ -125,4 +127,11 @@ public class JsonLinesParser extends NullRecordParser {
     private List<String> fieldList = null;
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("JsonLinesParser");
+
+    /** The settings this parser reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("fields", "the members to read, in this order, separated by |"));
+    }
 }

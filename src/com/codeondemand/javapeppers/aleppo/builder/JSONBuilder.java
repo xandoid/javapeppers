@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -82,4 +84,12 @@ public class JSONBuilder extends NullBuilder {
     private String outputField = null;
     private boolean doTS = false;
 
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("fields", "the fields to include, separated by |"),
+                optional("doTS", "true to add a timestamp member", "false"),
+                optional("outputField", "the field to put the JSON in"));
+    }
 }

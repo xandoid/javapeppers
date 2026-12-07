@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -272,4 +274,15 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
 
     private int colnum = 0;
     private boolean initialized = false;
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("dbname", "the Hive database; %property% is filled in"),
+                optional("dbout", "the output database; %property% is filled in"),
+                optional("delim", "the field separator (PIPE for |)"),
+                optional("format", "the table's storage format"),
+                optional("partition", "the partition column"));
+    }
 }

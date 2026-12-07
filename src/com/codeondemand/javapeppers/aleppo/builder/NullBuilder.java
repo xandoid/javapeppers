@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
 /**
@@ -27,5 +28,11 @@ public class NullBuilder extends RecordBuilder {
     public Object buildHeader(RecordCapsule r) {
 
         return new String("");
+    }
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
     }
 }

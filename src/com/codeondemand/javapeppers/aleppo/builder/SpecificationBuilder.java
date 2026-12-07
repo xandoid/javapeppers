@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
@@ -81,4 +83,10 @@ public class SpecificationBuilder extends NullBuilder {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SpecificationBuilder");
 
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("delimiter", "the separator between the values of each line", ","));
+    }
 }

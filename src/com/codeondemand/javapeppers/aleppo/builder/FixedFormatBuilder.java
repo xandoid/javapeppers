@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FieldSpecification;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -83,4 +85,11 @@ public class FixedFormatBuilder extends NullBuilder {
     private boolean initialized = false;
     private String eol = "";
     private ArrayList<FieldSpecification> fields = new ArrayList<>();
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("eol", "the line ending written after each record"));
+    }
 }

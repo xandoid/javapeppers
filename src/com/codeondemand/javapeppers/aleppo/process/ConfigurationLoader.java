@@ -365,6 +365,8 @@ public class ConfigurationLoader {
                 }
             } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.NullRecordParser")) { //$NON-NLS-1$
                 retval = new NullRecordParser();
+                // Its record and field settings used to be ignored: it wasn't given them.
+                retval.initialize(getAttributes(nl.item(0)));
             } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.JSONParser")) { //$NON-NLS-1$
                 retval = new JSONParser();
                 // Set the properties object
@@ -759,6 +761,9 @@ public class ConfigurationLoader {
         if (n == null || !(component instanceof Configurable configurable)) {
             return;
         }
+        if (!declaresOwnSettings(component)) {
+            return;
+        }
         Settings settings = configurable.settings();
         if (settings == null || !settings.isDeclared()) {
             return;
@@ -786,6 +791,32 @@ public class ConfigurationLoader {
                         + String.join(" or ", group.stream().map(g -> "'" + g + "'").toList()) + " setting");
             }
         }
+    }
+
+    /**
+     * Whether a component's declared settings apply to it. The library's own
+     * classes (loaded from the same jar as this one) may inherit their parent's list (GZIPDataFileWriter uses
+     * SplitFileWriter's). Other classes only count as declared if they declare
+     * settings() themselves: a subclass of NullBuilder written outside the
+     * library may read settings its parent doesn't, and shouldn't be rejected
+     * for them.
+     */
+    private static boolean declaresOwnSettings(Object component) {
+        Class<?> c = component.getClass();
+        // The library's classes come from the same jar (or folder) as this one.
+        if (Objects.equals(codeSource(c), codeSource(ConfigurationLoader.class))) {
+            return true;
+        }
+        try {
+            return c.getMethod("settings").getDeclaringClass() == c;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+    }
+
+    private static Object codeSource(Class<?> c) {
+        java.security.CodeSource cs = c.getProtectionDomain().getCodeSource();
+        return cs == null ? null : cs.getLocation();
     }
 
     /** " (did you mean 'url'?)", or the settings it does take, for an unknown setting. */

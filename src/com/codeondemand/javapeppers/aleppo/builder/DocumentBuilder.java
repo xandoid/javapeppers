@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.builder;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.itextpdf.text.Document;
 
@@ -25,5 +26,11 @@ public class DocumentBuilder extends NullBuilder {
     public boolean doInitialization() {
         // TODO Auto-generated method stub
         return false;
+    }
+
+    /** The settings this builder reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
     }
 }
