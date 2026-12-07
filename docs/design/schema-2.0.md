@@ -25,6 +25,27 @@ Stages also agree on schemas when a flow starts, so type and layout mistakes are
 caught before any data moves. The existing `RecordCapsule` and `DataCapsule` API
 keeps working on top of the new records through 2.x.
 
+## Background
+
+The DataCapsule concept comes from US patent 6,728,750, "Distributed
+application assembly" (filed June 27, 2000, granted April 27, 2004;
+[Google Patents](https://patents.google.com/patent/US6728750B1/en)). Its
+description presents the DataCapsule as a generic container of name/value
+pairs, each with a name, where the names can come from an enterprise-wide data
+schema and "the semantics of the data is stored in the generic DataCapsule".
+Its claims cover a system that assembles a distributed application at the time
+of use, from user-interface, data-adapter and business-logic components. Claims
+3 and 4 add a "generic data encapsulation method" for communication between
+objects, which is where the DataCapsule idea appears in the claims.
+
+The patent expired on August 2, 2022 (Google Patents lists it as "Expired -
+Lifetime"), so it places no restrictions on this design.
+
+The patent's description already paired capsules with a data schema shared
+across an application's layers. This proposal applies the same idea within a
+stream: the schema is described once and shared, and records carry only
+values.
+
 ## Why
 
 The record model is the library's strength. Every reader, parser, processor,
