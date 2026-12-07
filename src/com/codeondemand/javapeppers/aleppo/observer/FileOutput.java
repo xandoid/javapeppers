@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.observer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
@@ -176,4 +178,12 @@ public class FileOutput extends NullObserver {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FileOutput");
 
+    /** The settings this observer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the file to write events to"),
+                optional("append", "true to add to an existing file instead of replacing it", "false"),
+                optional("max_rows", "start the file over after this many lines (earlier lines are lost unless append is true)"));
+    }
 }

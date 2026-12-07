@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.observer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
@@ -141,4 +143,18 @@ public class MqttOutput extends NullObserver {
     protected String[] topics = new String[1];
     protected boolean initialized = false;
 
+    /** The settings this observer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("mqtt.host", "the MQTT broker's host"),
+                optional("mqtt.port", "the MQTT broker's port"),
+                optional("mqtt.topic", "the topic to publish events to"),
+                optional("mqtt.qos", "the MQTT quality of service: 0, 1 or 2"),
+                optional("mqtt.client", "the client id; one is generated if left out"),
+                optional("mqtt.uid", "the user for the broker"),
+                optional("mqtt.pwd", "the password for the broker"),
+                optional("mqtt.pwd_encrypted", "present if mqtt.pwd is base64-encoded the old way"),
+                optional("initmsg", "a message to publish when the observer starts"));
+    }
 }

@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.observer;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.FlowEventListener;
 import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 
@@ -21,4 +22,9 @@ public class NullObserver extends FlowNode implements FlowEventListener {
         // this is a passive observer - lol
     }
 
+    /** Takes no settings. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
+    }
 }

@@ -65,7 +65,7 @@ class DeclaredSettingsTest {
                 undeclared.add(c.getSimpleName());
             }
         }
-        assertTrue(classes.size() > 5, "found " + classes);
+        assertTrue(!classes.isEmpty(), "found no " + kind.getSimpleName() + " classes");
         assertEquals(List.of(), undeclared, "built-in classes that don't declare their settings");
     }
 
@@ -94,6 +94,15 @@ class DeclaredSettingsTest {
         String base = "com.codeondemand.javapeppers.";
         assertAllDeclared(RecordProcessor.class, base + "aleppo.action", base + "aleppo.filter",
                 base + "aleppo.monitor", base + "aleppo.transform", base + "aleppo.flowcontrol", base + "sambal.util");
+    }
+
+    @Test
+    void everyBuiltInObserverSourceAndConnectorDeclaresItsSettings() throws Exception {
+        String base = "com.codeondemand.javapeppers.aleppo.";
+        assertAllDeclared(FlowEventListener.class, base + "observer");
+        assertAllDeclared(com.codeondemand.javapeppers.aleppo.source.RecordSource.class, base + "source");
+        assertAllDeclared(com.codeondemand.javapeppers.aleppo.source.SourceConcentrator.class, base + "source");
+        assertAllDeclared(com.codeondemand.javapeppers.aleppo.connector.RecordConnector.class, base + "connector");
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.codeondemand.javapeppers.aleppo.source;
 
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
+import com.codeondemand.javapeppers.aleppo.common.Configurable;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
@@ -14,7 +16,7 @@ import org.apache.logging.log4j.LogManager;
  *
  * @author gfa
  */
-public abstract class SourceConcentrator implements AbstractRecordSource, AbstractConcentrator {
+public abstract class SourceConcentrator implements AbstractRecordSource, AbstractConcentrator, Configurable {
 
     public boolean setSource(RecordSource src) {
         this.src = src;
@@ -167,4 +169,10 @@ public abstract class SourceConcentrator implements AbstractRecordSource, Abstra
     private RecordCapsule currentRecord = null;
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SourceConcentrator");
+
+    /** Takes no settings (it isn't given its element's attributes). */
+    @Override
+    public Settings settings() {
+        return Settings.NONE; // its source is configured, not the concentrator
+    }
 }

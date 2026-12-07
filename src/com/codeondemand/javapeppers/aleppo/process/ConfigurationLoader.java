@@ -282,14 +282,12 @@ public class ConfigurationLoader {
             }
         }
 
-        checkSettings(retval, n);
         return retval;
     }
 
     private static SourceConcentrator createConcentrator(Element conc, RecordSource src) {
         SourceConcentrator retval = instantiate(conc, SourceConcentrator.class);
         retval.setSource(src);
-        checkSettings(retval, conc);
         return retval;
     }
 
@@ -299,7 +297,6 @@ public class ConfigurationLoader {
         for (int i = 0; i < srcs.getLength(); i++) {
             retval.setSource(createSource((Element) srcs.item(i)));
         }
-        checkSettings(retval, agg);
         return retval;
     }
 
@@ -318,7 +315,6 @@ public class ConfigurationLoader {
             }
             retval.initialize(arg);
         }
-        checkSettings(retval, n);
         return retval;
     }
 
@@ -350,6 +346,13 @@ public class ConfigurationLoader {
             // requires a delimiter string to be specified, and a null
             // parser which basically
             // just returns the incoming record unchanged.
+            // ParserFactory builds these two (and reads the format file), so check
+            // their settings first, against a throwaway instance's declaration.
+            if (name.equals("com.codeondemand.javapeppers.aleppo.parser.FixedFormatParser")) { //$NON-NLS-1$
+                checkSettings(new com.codeondemand.javapeppers.aleppo.parser.FixedFormatParser(), nl.item(0));
+            } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.DelimiterParser")) { //$NON-NLS-1$
+                checkSettings(new com.codeondemand.javapeppers.aleppo.parser.DelimiterParser(","), nl.item(0));
+            }
             if (name.equals("com.codeondemand.javapeppers.aleppo.parser.FixedFormatParser")) { //$NON-NLS-1$
                 retval = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, getAttributeFromNode(nl.item(0), "file")); //$NON-NLS-1$
             } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.DelimiterParser")) { //$NON-NLS-1$
@@ -365,10 +368,12 @@ public class ConfigurationLoader {
                 }
             } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.NullRecordParser")) { //$NON-NLS-1$
                 retval = new NullRecordParser();
+                checkSettings(retval, nl.item(0));
                 // Its record and field settings used to be ignored: it wasn't given them.
                 retval.initialize(getAttributes(nl.item(0)));
             } else if (name.equals("com.codeondemand.javapeppers.aleppo.parser.JSONParser")) { //$NON-NLS-1$
                 retval = new JSONParser();
+                checkSettings(retval, nl.item(0));
                 // Set the properties object
                 retval.setProperties(props);
 
@@ -395,7 +400,6 @@ public class ConfigurationLoader {
                 throw new ConfigException(describe(nl.item(0)) + ": " + name + " couldn't be set up");
             }
         }
-        checkSettings(retval, nl == null ? null : nl.item(0));
         return retval;
     }
 
@@ -432,7 +436,6 @@ public class ConfigurationLoader {
             }
 
         }
-        checkSettings(retval, nl == null ? null : nl.item(0));
         return retval;
     }
 
@@ -464,7 +467,6 @@ public class ConfigurationLoader {
             node.setProperties(props);
         }
         logger.debug(AleppoMessages.getString("RecordConnector.16") + retval); //$NON-NLS-1$
-        checkSettings(retval, n);
         return retval;
     }
 
@@ -536,7 +538,6 @@ public class ConfigurationLoader {
             retval.initialize(getAttributes(n));
         }
 
-        checkSettings(retval, n);
         return retval;
     }
 
@@ -545,6 +546,7 @@ public class ConfigurationLoader {
         String name = requiredClass(nl.item(0));
         if (name.equals("com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter")) { //$NON-NLS-1$
             retval = new FileRecordWriter();
+            checkSettings(retval, nl.item(0)); // before it opens its file
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
@@ -552,6 +554,7 @@ public class ConfigurationLoader {
                     .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
         } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter")) { //$NON-NLS-1$
             retval = new SplitFileWriter();
+            checkSettings(retval, nl.item(0)); // before it opens its file
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
@@ -559,6 +562,7 @@ public class ConfigurationLoader {
                     .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
         } else if (name.equals("com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter")) { //$NON-NLS-1$
             retval = new GZIPDataFileWriter();
+            checkSettings(retval, nl.item(0)); // before it opens its file
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
@@ -579,7 +583,6 @@ public class ConfigurationLoader {
             }
         }
 
-        checkSettings(retval, nl.item(0));
         return retval;
     }
 
@@ -613,6 +616,7 @@ public class ConfigurationLoader {
             retval = instantiate(nl.item(0), RecordBuilder.class);
         }
 
+        checkSettings(retval, nl.item(0)); // before it is given them
         retval.initialize(getAttributes(nl.item(0)));
         retval.setProperties(props);
         if (retval == null) {
@@ -622,7 +626,6 @@ public class ConfigurationLoader {
             logger.debug("Instantiated builder:" + retval); //$NON-NLS-1$
             retval.setProperties(props);
         }
-        checkSettings(retval, nl.item(0));
         return retval;
     }
 
@@ -948,6 +951,10 @@ public class ConfigurationLoader {
         if (!kind.isInstance(o)) {
             throw new ConfigException(describe(n) + ": class " + name + " is not a " + kind.getSimpleName());
         }
+        // Before the component is given its settings: setting up with a
+        // mistaken setting can fail, or have effects (a writer opening and
+        // emptying its file) that a rejected config mustn't have.
+        checkSettings(o, n);
         return kind.cast(o);
     }
 

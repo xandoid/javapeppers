@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.source;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
@@ -147,4 +148,10 @@ public class AggregateSource extends RecordSource {
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("AggregateSource");
+
+    /** Takes no settings (it isn't given its element's attributes). */
+    @Override
+    public Settings settings() {
+        return Settings.NONE; // its sources are configured, not the aggregator
+    }
 }

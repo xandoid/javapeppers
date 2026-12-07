@@ -312,6 +312,53 @@ class ConfigurationErrorsTest {
         assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, process, builder + fileWriter(out()))));
     }
 
+    @Test
+    void aMisspelledConnectorSettingIsRejected() {
+        String config = flow(reader, "", builder + fileWriter(out())).replace(
+                "connector.RecordConnector\">", "connector.RecordConnector\" minrow=\"3\">");
+
+        assertMentions(rejected(config),
+                "<connector> at dataflow: RecordConnector has no setting 'minrow' (did you mean 'minrows'?)");
+    }
+
+    @Test
+    void aMisspelledSourceSettingIsRejected() {
+        String config = flow(reader, "", builder + fileWriter(out())).replace(
+                "source.RecordSource\">", "source.RecordSource\" fil=\"x.csv\">");
+
+        assertMentions(rejected(config), "RecordSource has no setting 'fil' (did you mean 'file'?)");
+    }
+
+    @Test
+    void aMisspelledObserverSettingIsRejected() {
+        String config = flow(reader, "<observers><observer class=\"" + PKG + "observer.FileOutput\" fiel=\"events.txt\"/></observers>",
+                builder + fileWriter(out()));
+
+        assertMentions(rejected(config),
+                "<observer> at dataflow/connector/observers: FileOutput has no setting 'fiel' (did you mean 'file'?)");
+    }
+
+    @Test
+    void anAggregatorTakesNoSettings() {
+        String config = "<dataflow><connector class=\"" + PKG + "connector.RecordConnector\">"
+                + "<aggregator class=\"" + PKG + "source.AggregateSource\" mode=\"join\">"
+                + "<source class=\"" + PKG + "source.RecordSource\">" + reader + "</source></aggregator>"
+                + "<destination>" + builder + fileWriter(out()) + "</destination></connector></dataflow>";
+
+        assertMentions(rejected(config), "AggregateSource has no setting 'mode' (it takes no settings)");
+    }
+
+    @Test
+    void aRejectedConfigLeavesAnExistingOutputFileAlone() throws Exception {
+        // Settings are checked before the writer is set up, so a typo can't let it
+        // open (and empty) its file first.
+        Path existing = Files.writeString(dir.resolve("out.csv"), "keep me\n");
+
+        rejected(flow(reader, "", builder + fileWriter(out() + " apend=\"true\"")));
+
+        assertEquals("keep me\n", Files.readString(existing));
+    }
+
     /** A writer that doesn't declare its settings, as code written outside the library may not. */
     public static class UndeclaredWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
         public boolean write(Object data) {

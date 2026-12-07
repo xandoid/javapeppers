@@ -1,5 +1,8 @@
 package com.codeondemand.javapeppers.aleppo.source;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
+import com.codeondemand.javapeppers.aleppo.common.Configurable;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.parser.NullRecordParser;
 import com.codeondemand.javapeppers.aleppo.parser.RecordParser;
@@ -9,7 +12,7 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
-public class RecordSource implements AbstractRecordSource {
+public class RecordSource implements AbstractRecordSource, Configurable {
 
     /**
      * A generic method that must be implemented to close the record source and
@@ -184,4 +187,11 @@ public class RecordSource implements AbstractRecordSource {
 
     protected Properties props = null;
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("RecordSource");
+
+    /** The settings this source reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "a file to read, for a source without a reader and parser"));
+    }
 }
