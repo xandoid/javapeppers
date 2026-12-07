@@ -28,10 +28,6 @@ public class FixedFormatBuilder extends NullBuilder {
         return true;
     }
 
-    public boolean doInitialization() {
-        return true;
-    }
-
     private boolean buildFields(RecordCapsule r) {
         boolean retval = false;
         if (r != null && r.getFieldCount() > 0) {

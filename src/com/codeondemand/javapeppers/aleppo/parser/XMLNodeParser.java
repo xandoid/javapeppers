@@ -3,7 +3,6 @@
  */
 package com.codeondemand.javapeppers.aleppo.parser;
 
-
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FlowNode;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -35,8 +34,4 @@ public class XMLNodeParser extends FlowNode implements RecordParser {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("XMLNodeParser");
 
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
 }

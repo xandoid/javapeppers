@@ -28,11 +28,6 @@ public abstract class KeyedRecordParser extends FlowNode implements RecordParser
         return retval;
     }
 
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
-
     protected boolean isKeyField(int pos) {
         boolean retval = false;
         if (keyspecs != null) {

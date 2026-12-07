@@ -3,7 +3,6 @@
  */
 package com.codeondemand.javapeppers.aleppo.parser;
 
-
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.FlowNode;
@@ -33,11 +32,6 @@ public class NullRecordParser extends FlowNode implements RecordParser {
             }
         }
         return retval;
-    }
-
-    @Override
-    public boolean doInitialization() {
-        return true;
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("NullRecordParser");

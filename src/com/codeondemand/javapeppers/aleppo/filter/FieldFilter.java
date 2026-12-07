@@ -45,12 +45,6 @@ public class FieldFilter extends RecordFilter {
     }
 
     @Override
-    public boolean doInitialization() {
-        // TODO Auto-generated method stub
-        return true;
-    }
-
-    @Override
     public void done() {
         // TODO Auto-generated method stub
 

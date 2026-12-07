@@ -19,6 +19,7 @@ import static com.codeondemand.javapeppers.aleppo.testsupport.Records.record;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The record filters: each returns the record to pass it on, or null to drop it. */
 class FiltersTest {
@@ -122,6 +123,12 @@ class FiltersTest {
 
         assertNull(f.processRecord(record("V", 1)));
         assertNull(f.processRecord(record("V", 2)));
+    }
+
+    @Test
+    void blockingFilterStartsWithoutAnySettings() {
+        // It needs no setup, so it uses FlowNode's default doInitialization().
+        assertTrue(new BlockingFilter().initialize(params()));
     }
 
     @Test

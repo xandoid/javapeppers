@@ -24,10 +24,6 @@ public class NullBuilder extends RecordBuilder {
         return r;
     }
 
-    public boolean doInitialization() {
-        return true;
-    }
-
     public Object buildHeader(RecordCapsule r) {
 
         return new String("");

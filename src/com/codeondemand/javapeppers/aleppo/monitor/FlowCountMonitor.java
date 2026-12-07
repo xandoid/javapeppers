@@ -10,7 +10,6 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.GregorianCalendar;
 
-
 public class FlowCountMonitor extends MonitorProcess {
 
     @Override
@@ -112,11 +111,6 @@ public class FlowCountMonitor extends MonitorProcess {
             System.out.println(name + ":" + totPerSec + ":" + intervalPerSec + ":" + cnt);
         }
 
-    }
-
-    @Override
-    public boolean doInitialization() {
-        return true;
     }
 
     private long interval = Long.MAX_VALUE;

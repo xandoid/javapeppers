@@ -21,10 +21,4 @@ public class NullObserver extends FlowNode implements FlowEventListener {
         // this is a passive observer - lol
     }
 
-
-    public boolean doInitialization() {
-        // TODO Auto-generated method stub
-        return true;
-    }
-
 }

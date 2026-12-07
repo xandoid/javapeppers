@@ -140,10 +140,4 @@ public class RESTProcess extends RecordProcessor {
 
     }
 
-    @Override
-    public boolean doInitialization() {
-        // TODO Auto-generated method stub
-        return true;
-    }
-
 }

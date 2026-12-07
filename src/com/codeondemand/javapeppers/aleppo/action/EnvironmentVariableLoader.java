@@ -6,14 +6,7 @@ import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 
 import java.util.StringTokenizer;
 
-
 public class EnvironmentVariableLoader extends RecordProcessor {
-
-
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
 
     @Override
     public RecordCapsule processRecord(RecordCapsule input) {

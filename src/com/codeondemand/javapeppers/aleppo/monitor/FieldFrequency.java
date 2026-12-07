@@ -115,11 +115,6 @@ public class FieldFrequency extends MonitorProcess {
     }
 
     @Override
-    public boolean doInitialization() {
-        return true;
-    }
-
-    @Override
     protected synchronized boolean doMonitor(RecordCapsule input) {
 
         if (counters == null) {

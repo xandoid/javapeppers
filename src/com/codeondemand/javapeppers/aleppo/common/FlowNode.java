@@ -52,14 +52,20 @@ public abstract class FlowNode {
     }
 
     /**
-     * The implementing component should do any initialization that is required.
-     * All information that is needed should have been provided the 'protected'
-     * pmap variable. The pmap variable is accessible from subclasses, but not
-     * externally.
+     * Sets the component up from its parameters, which are in the protected
+     * pmap variable when this is called (by initialize). The pmap variable is
+     * accessible from subclasses, but not externally.
+     * <p>
+     * The default does nothing and returns true, for components that need no
+     * setup. A component that needs parameters (a file name, a delimiter, a
+     * percentage) must override it, check them, and return false when they are
+     * missing or unusable, so the flow is reported as failing to start.
      *
-     * @return Return true if successfully initialized.
+     * @return true if successfully initialized.
      */
-    public abstract boolean doInitialization();
+    public boolean doInitialization() {
+        return true;
+    }
 
     /**
      * Sets the properties object to give the node a processing context.

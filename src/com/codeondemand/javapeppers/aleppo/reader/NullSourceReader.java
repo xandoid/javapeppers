@@ -43,10 +43,5 @@ public class NullSourceReader extends SourceReader {
         return true;
     }
 
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
-
     protected int counter = 0;
 }

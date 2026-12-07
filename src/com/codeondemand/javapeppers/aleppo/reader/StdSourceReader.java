@@ -49,15 +49,9 @@ public class StdSourceReader extends SourceReader {
         return retval;
     }
 
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
-
     private boolean wait = false;
     private BufferedReader rdr = new BufferedReader(new InputStreamReader(System.in));
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("StdSourceReader");
-
 
 }

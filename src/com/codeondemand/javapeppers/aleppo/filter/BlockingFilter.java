@@ -15,20 +15,7 @@ import org.apache.logging.log4j.LogManager;
  *
  * @author gfa
  */
-public final class BlockingFilter extends RandomPercentageFilter {
-
-
-    /**
-     * There is really no current functionality when this method is called.  It is
-     * implemented for compatibility purposes.
-     *
-     * @return Always returns true.
-     */
-    public boolean doInitialization() {
-        initialized = true;
-        logger.debug(AleppoMessages.getString("BlockingFilter.0")); //$NON-NLS-1$
-        return true;
-    }
+public final class BlockingFilter extends RecordFilter {
 
     /**
      * Does not permit any records to be emitted from this record processing step.
@@ -37,13 +24,15 @@ public final class BlockingFilter extends RandomPercentageFilter {
      */
     @Override
     protected final RecordCapsule filterRecord(RecordCapsule o) {
-        if (!initialized) {
-            initialized = doInitialization();
-        }
 
         logger.debug(AleppoMessages.getString("BlockingFilter.1") + o); //$NON-NLS-1$
 
         return null;
+    }
+
+    /** Nothing to finish: no records were passed on. */
+    @Override
+    public void done() {
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("BlockingFilter");

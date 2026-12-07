@@ -16,7 +16,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
-
 public class UIPrompt extends UISourceReader implements ActionListener {
 
     public UIPrompt() {
@@ -102,7 +101,6 @@ public class UIPrompt extends UISourceReader implements ActionListener {
         return true;
     }
 
-
     public synchronized void actionPerformed(ActionEvent e) {
         if (e.getSource() == exitbtn) {
             logger.debug("exit action performed");
@@ -140,12 +138,6 @@ public class UIPrompt extends UISourceReader implements ActionListener {
         return retval;
     }
 
-    @Override
-    public boolean doInitialization() {
-        return true;
-    }
-
-
     private static Object[] parseArray(String value, String delim) {
         ArrayList<String> retval = MiscUtil.StringToList(value, delim);
         return retval.toArray();
@@ -161,6 +153,5 @@ public class UIPrompt extends UISourceReader implements ActionListener {
     private RecordCapsule rc = null;
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("UIPrompt");
-
 
 }
