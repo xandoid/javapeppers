@@ -453,6 +453,63 @@ class ConfigurationErrorsTest {
         }
     }
 
+    // ---- typed settings ---------------------------------------------------------------
+
+    @Test
+    void aFlagThatIsntTrueOrFalseIsRejected() {
+        assertMentions(rejected(flow(reader, "", builder + fileWriter(out() + " append=\"yes\""))),
+                "<writer> at dataflow/connector/destination: FileRecordWriter's 'append' must be true or false, not 'yes'");
+    }
+
+    @Test
+    void aCountThatIsntAWholeNumberIsRejected() {
+        String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" url=\"http://localhost/x\" retries=\"three\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)),
+                "HttpWriter's 'retries' must be a whole number, 0 or more, not 'three'");
+    }
+
+    @Test
+    void aChoiceOutsideItsValuesIsRejected() {
+        String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" url=\"http://localhost/x\" method=\"GET\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)),
+                "HttpWriter's 'method' must be POST, PUT or PATCH, not 'GET'");
+    }
+
+    @Test
+    void aNumberThatIsntOneIsRejected() {
+        String step = "<action class=\"" + PKG.replace("aleppo.", "") + "sambal.util.GridGeocodeGenerator\" "
+                + "min_lat=\"0\" max_lat=\"north\" min_long=\"0\" max_long=\"1\" lat_incr=\"0.5\" long_incr=\"0.5\" "
+                + "lat_tag=\"lat\" long_tag=\"long\"/>";
+
+        assertMentions(rejected(flow(reader, "<process>" + step + "</process>", builder + fileWriter(out()))),
+                "GridGeocodeGenerator's 'max_lat' must be a number, not 'north'");
+    }
+
+    @Test
+    void typedValuesAreCheckedAfterReferencesAreFilledIn() {
+        System.setProperty("cet.retries", "many");
+        try {
+            String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" url=\"http://localhost/x\" "
+                    + "retries=\"${sysprop:cet.retries}\"/>";
+
+            // The message quotes the reference, not what it stands for (which could be a secret).
+            assertMentions(rejected(flow(reader, "", builder + writer)),
+                    "'retries' must be a whole number, 0 or more, not '${sysprop:cet.retries}'");
+        } finally {
+            System.clearProperty("cet.retries");
+        }
+    }
+
+    @Test
+    void choicesAndFlagsMatchInAnyCase() {
+        String writer = fileWriter(out() + " append=\"FALSE\"");
+        String csv = "<builder class=\"" + PKG + "builder.CsvBuilder\" line_ending=\"CRLF\" quote_all=\"True\"/>";
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", csv + writer)));
+    }
+
     @Test
     void aConfigNamingTheSchemaForEditorsLoads() {
         String config = flow(reader, "", builder + fileWriter(out())).replace("<dataflow>",

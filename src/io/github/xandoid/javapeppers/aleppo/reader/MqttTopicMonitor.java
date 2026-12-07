@@ -91,6 +91,6 @@ public class MqttTopicMonitor extends MqttReader implements MqttCallback {
     @Override
     public Settings settings() {
         return super.settings().and(
-                optional("omit_topic", "true to leave the topic out of each record", "false"));
+                optional("omit_topic", "true to leave the topic out of each record", "false").flag());
     }
 }

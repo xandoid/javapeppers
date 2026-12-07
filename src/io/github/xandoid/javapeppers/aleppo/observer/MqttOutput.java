@@ -148,12 +148,12 @@ public class MqttOutput extends NullObserver {
     public Settings settings() {
         return Settings.of(
                 optional("mqtt.host", "the MQTT broker's host"),
-                optional("mqtt.port", "the MQTT broker's port"),
+                optional("mqtt.port", "the MQTT broker's port").count(),
                 optional("mqtt.topic", "the topic to publish events to"),
-                optional("mqtt.qos", "the MQTT quality of service: 0, 1 or 2"),
+                optional("mqtt.qos", "the MQTT quality of service").oneOf("0", "1", "2"),
                 optional("mqtt.client", "the client id; one is generated if left out"),
                 optional("mqtt.uid", "the user for the broker"),
-                optional("mqtt.pwd", "the password for the broker"),
+                optional("mqtt.pwd", "the password for the broker").secret(),
                 optional("mqtt.pwd_encrypted", "present if mqtt.pwd is base64-encoded the old way"),
                 optional("initmsg", "a message to publish when the observer starts"));
     }

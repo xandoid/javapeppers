@@ -192,6 +192,6 @@ public class RecordSource implements AbstractRecordSource, Configurable {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "a file to read, for a source without a reader and parser"));
+                optional("file", "a file to read, for a source without a reader and parser").file());
     }
 }

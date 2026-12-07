@@ -32,6 +32,6 @@ public class NullAction extends RecordProcessor {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("delay", "milliseconds to wait for each record", "0"));
+                optional("delay", "milliseconds to wait for each record", "0").count());
     }
 }

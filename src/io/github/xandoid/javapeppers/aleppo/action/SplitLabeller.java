@@ -50,6 +50,6 @@ public class SplitLabeller extends RecordProcessor {
     public Settings settings() {
         return Settings.of(
                 optional("split_label", "the name of the field holding each record's split number"),
-                optional("split_count", "how many splits to number records across"));
+                optional("split_count", "how many splits to number records across").count());
     }
 }

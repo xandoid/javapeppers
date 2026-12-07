@@ -168,6 +168,6 @@ public class FileSourceReader extends SourceReader {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the file to read"));
+                required("file", "the file to read").file());
     }
 }

@@ -779,8 +779,16 @@ public class ConfigurationLoader {
             if (name.equals(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS) || name.startsWith("xmlns") || name.contains(":")) {
                 continue;
             }
-            if (settings.find(name).isEmpty()) {
+            Optional<Settings.Setting> setting = settings.find(name);
+            if (setting.isEmpty()) {
                 throw new ConfigException(describe(n) + ": " + who + " has no setting '" + name + "'" + hint(name, settings));
+            }
+            // The value as the component will get it (references filled in), but
+            // the message quotes it as written, so it never shows a secret.
+            String problem = setting.get().problem(getAttributeFromNode(n, name));
+            if (problem != null) {
+                throw new ConfigException(describe(n) + ": " + who + "'s '" + name + "' " + problem
+                        + ", not '" + attributes.item(i).getNodeValue() + "'");
             }
         }
         for (Settings.Setting s : settings.list()) {
@@ -806,7 +814,11 @@ public class ConfigurationLoader {
      * for them.
      */
     private static boolean declaresOwnSettings(Object component) {
-        Class<?> c = component.getClass();
+        return declaresOwnSettings(component.getClass());
+    }
+
+    /** As {@link #declaresOwnSettings(Object)}, for a class (used by ComponentCatalog too). */
+    static boolean declaresOwnSettings(Class<?> c) {
         // The library's classes come from the same jar (or folder) as this one.
         if (Objects.equals(codeSource(c), codeSource(ConfigurationLoader.class))) {
             return true;

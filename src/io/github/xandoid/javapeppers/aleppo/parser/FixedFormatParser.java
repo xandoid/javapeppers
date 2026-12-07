@@ -95,6 +95,6 @@ public class FixedFormatParser extends KeyedRecordParser {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the format file giving each field's name, type, position and length"));
+                required("file", "the format file giving each field's name, type, position and length").file());
     }
 }

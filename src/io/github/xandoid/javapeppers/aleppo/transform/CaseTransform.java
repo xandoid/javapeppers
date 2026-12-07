@@ -136,7 +136,7 @@ public class CaseTransform extends RecordTransform {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("conversion", "the case conversion to apply, as a number"),
+                optional("conversion", "0 leaves the case as it is, 1 makes it upper case, 2 lower case").oneOf("0", "1", "2"),
                 optional("xformnames", "the fields to convert, separated by :"));
     }
 }

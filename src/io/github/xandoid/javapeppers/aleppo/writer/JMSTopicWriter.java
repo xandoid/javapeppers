@@ -127,7 +127,7 @@ public class JMSTopicWriter extends DestinationWriter {
     public Settings settings() {
         return Settings.of(
                 required("jms.host", "the JMS broker's host"),
-                required("jms.port", "the JMS broker's port"),
+                required("jms.port", "the JMS broker's port").count(),
                 optional("jms.topic", "the topic to publish to"));
     }
 }

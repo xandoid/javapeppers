@@ -160,7 +160,7 @@ public class CsvBuilder extends RecordBuilder {
     public Settings settings() {
         return Settings.of(
                 optional("delimiter", "the separator; \\t means a tab", ","),
-                optional("quote_all", "true to quote every value, not only those that need it", "false"),
-                optional("line_ending", "lf or crlf", "lf"));
+                optional("quote_all", "true to quote every value, not only those that need it", "false").flag(),
+                optional("line_ending", "the line ending after each record", "lf").oneOf("lf", "crlf"));
     }
 }

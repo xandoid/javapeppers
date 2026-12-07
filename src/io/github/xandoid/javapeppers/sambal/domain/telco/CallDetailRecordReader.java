@@ -114,6 +114,6 @@ public class CallDetailRecordReader extends SourceReader {
                 optional("area_codes", "area codes to choose from, separated by |"),
                 optional("prefix_codes", "prefixes to choose from, separated by |"),
                 optional("type_codes", "call types to choose from, separated by |", "1"),
-                optional("number_length", "how many digits follow the codes", "10"));
+                optional("number_length", "how many digits follow the codes", "10").count());
     }
 }

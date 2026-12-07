@@ -240,14 +240,14 @@ public class SplitFileWriter extends DestinationWriter {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "the start of each file's name: file, then the split number, then suffix"),
-                optional("append", "true to add to existing files instead of replacing them", "false"),
-                optional("splits", "how many files to spread records across", "1"),
+                optional("file", "the start of each file's name: file, then the split number, then suffix").file(),
+                optional("append", "true to add to existing files instead of replacing them", "false").flag(),
+                optional("splits", "how many files to spread records across", "1").count(),
                 optional("suffix", "the end of each file's name, such as .txt"),
                 optional("field", "write only this field, not the built record"),
                 optional("fields", "write these fields, separated by delimiter"),
                 optional("delimiter", "the separator in fields, also written between values"),
-                optional("isBinary", "true to write the field's bytes as they are", "false"))
+                optional("isBinary", "true to write the field's bytes as they are", "false").flag())
                 .requireOneOf("file", "field");
     }
 }

@@ -18,6 +18,11 @@ import java.util.Objects;
 
 public class DelimiterParser extends KeyedRecordParser {
 
+    /** A parser for comma-separated values (as in a config, where its delimiter setting can change that). */
+    public DelimiterParser() {
+        this(",");
+    }
+
     public DelimiterParser(String delimiter) {
         if (delimiter != null && delimiter.length() > 0) {
             this.delimiter = delimiter;
@@ -153,6 +158,6 @@ public class DelimiterParser extends KeyedRecordParser {
     public Settings settings() {
         return Settings.of(
                 optional("delimiter", "the separator between values; with , values in CSV quotes are unquoted"),
-                optional("file", "a format file naming and typing the fields"));
+                optional("file", "a format file naming and typing the fields").file());
     }
 }

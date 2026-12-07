@@ -114,6 +114,6 @@ public class DelimiterBuilder extends NullBuilder {
     public Settings settings() {
         return Settings.of(
                 optional("delimiter", "the separator between values"),
-                optional("timestamp", "true to start each line with the time", "false"));
+                optional("timestamp", "true to start each line with the time", "false").flag());
     }
 }

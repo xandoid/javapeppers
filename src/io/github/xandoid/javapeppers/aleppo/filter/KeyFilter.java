@@ -75,6 +75,6 @@ public class KeyFilter extends RecordFilter {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the file of keys that pass, one per line"));
+                required("file", "the file of keys that pass, one per line").file());
     }
 }

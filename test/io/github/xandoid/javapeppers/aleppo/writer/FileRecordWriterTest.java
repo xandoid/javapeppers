@@ -125,6 +125,29 @@ class FileRecordWriterTest {
     }
 
     @Test
+    void doTSFalseWritesNoTimestamp() throws IOException {
+        // Any doTS value used to turn timestamps on, false included.
+        Path out = dir.resolve("out.txt");
+        FileRecordWriter w = writer(out, "field", "NAME", "doTS", "false");
+
+        w.write(record("NAME", "alice"));
+        w.close();
+
+        assertEquals(List.of("alice"), Files.readAllLines(out));
+    }
+
+    @Test
+    void doTSTrueStartsEachValueWithATimestamp() throws IOException {
+        Path out = dir.resolve("out.txt");
+        FileRecordWriter w = writer(out, "field", "NAME", "doTS", "true");
+
+        w.write(record("NAME", "alice"));
+        w.close();
+
+        assertTrue(Files.readAllLines(out).get(0).matches("\\d{8}_\\d{6}\\|alice"), Files.readString(out));
+    }
+
+    @Test
     void fieldDelimWritesSeveralFields() throws IOException {
         Path out = dir.resolve("out.txt");
         FileRecordWriter w = writer(out, "field", "NAME|AGE", "field_delim", "|");

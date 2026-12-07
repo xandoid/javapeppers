@@ -55,6 +55,6 @@ public class TransformFilter extends RecordFilter {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "an XSLT stylesheet"));
+                optional("file", "an XSLT stylesheet").file());
     }
 }

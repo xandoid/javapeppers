@@ -226,11 +226,11 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "the pipeline template file"),
+                optional("file", "the pipeline template file").file(),
                 optional("keypfx", "the prefix of the metadata.db.* properties to use"),
                 optional("hdfs.uri", "the HDFS address"),
                 optional("hdfs.uid", "the HDFS user"),
                 optional("dbout", "the output database"),
-                optional("incl_tbl", "true to include the table name"));
+                optional("incl_tbl", "true to include the table name").flag());
     }
 }

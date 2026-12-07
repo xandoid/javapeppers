@@ -113,6 +113,6 @@ public class DecryptionTransform extends RecordTransform {
         return Settings.of(
                 optional("input_field", "the field to read"),
                 optional("output_field", "the field to write"),
-                required("key_file", "the key file"));
+                required("key_file", "the key file").file());
     }
 }

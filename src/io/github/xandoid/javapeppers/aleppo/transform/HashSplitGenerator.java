@@ -71,8 +71,8 @@ public class HashSplitGenerator extends RecordTransform {
     public Settings settings() {
         return Settings.of(
                 required("field", "the field to hash"),
-                required("splits", "how many splits"),
-                optional("start", "where the hashed part of the value starts"),
-                optional("end", "where it ends"));
+                required("splits", "how many splits").count(),
+                optional("start", "where the hashed part of the value starts").count(),
+                optional("end", "where it ends").count());
     }
 }

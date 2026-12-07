@@ -63,6 +63,6 @@ public class PropertyLoader extends RecordProcessor {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "a properties file on the classpath, if the connector has none"));
+                optional("file", "a properties file on the classpath, if the connector has none").file());
     }
 }

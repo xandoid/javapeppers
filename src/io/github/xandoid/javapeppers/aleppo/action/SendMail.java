@@ -151,14 +151,14 @@ public class SendMail extends RecordProcessor {
         return Settings.of(
                 required("mail.smtp.host", "the mail server"),
                 required("mail.uid", "the user for the mail server"),
-                required("mail.pwd", "the password for the mail server"),
+                required("mail.pwd", "the password for the mail server").secret(),
                 required("mail.address.sentfrom", "the From address"),
                 required("mail.addresses.sendto", "the recipients, separated by |"),
                 optional("mail.subject", "the subject"),
                 optional("message", "the message text"),
-                optional("mail.send_capsule_data", "true to send the record's data as the message", "false"),
-                optional("mail.attachment", "a file to attach"),
-                optional("mail.attachment.dir", "a folder of files to attach"),
+                optional("mail.send_capsule_data", "true to send the record's data as the message", "false").flag(),
+                optional("mail.attachment", "a file to attach").file(),
+                optional("mail.attachment.dir", "a folder of files to attach").folder(),
                 optional("mail.attachment.pattern", "which files in mail.attachment.dir to attach"));
     }
 }

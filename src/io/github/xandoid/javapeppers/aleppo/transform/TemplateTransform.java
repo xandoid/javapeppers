@@ -14,7 +14,7 @@ public class TemplateTransform extends RecordTransform {
     @Override
     public RecordCapsule doTransform(RecordCapsule input) {
         RecordCapsule retval = input;
-        if (pmap.containsKey("append") && pmap.get("append").toString().equals("yes")) {
+        if (pmap.containsKey("append") && pmap.get("append").toString().trim().equalsIgnoreCase("yes")) {
             retval = input;
         } else {
             retval = new RecordCapsule("record", null);
@@ -56,8 +56,8 @@ public class TemplateTransform extends RecordTransform {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the template file"),
+                required("file", "the template file").file(),
                 required("output_tag", "the field to put the result in"),
-                optional("append", "yes to append to the field"));
+                optional("append", "yes to append to the field").oneOf("yes", "no"));
     }
 }

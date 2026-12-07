@@ -129,10 +129,10 @@ public class FlowCountMonitor extends MonitorProcess {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("interval", "report after every this many records"),
+                optional("interval", "report after every this many records").count(),
                 optional("name", "a name for the reports"),
-                optional("decimals", "true to show rates with decimals"),
-                optional("show_time", "true to show the time"),
-                optional("do_notify", "true to notify listeners"));
+                optional("decimals", "true to show rates with decimals").flag(),
+                optional("show_time", "true to show the time").flag(),
+                optional("do_notify", "true to notify listeners").flag());
     }
 }

@@ -104,12 +104,12 @@ public class GridGeocodeGenerator extends RecordProcessor {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("min_lat", "the grid's lowest latitude"),
-                required("max_lat", "the grid's highest latitude"),
-                required("min_long", "the grid's lowest longitude"),
-                required("max_long", "the grid's highest longitude"),
-                required("lat_incr", "the latitude step"),
-                required("long_incr", "the longitude step"),
+                required("min_lat", "the grid's lowest latitude").number(),
+                required("max_lat", "the grid's highest latitude").number(),
+                required("min_long", "the grid's lowest longitude").number(),
+                required("max_long", "the grid's highest longitude").number(),
+                required("lat_incr", "the latitude step").number(),
+                required("long_incr", "the longitude step").number(),
                 required("lat_tag", "the name of the latitude field"),
                 required("long_tag", "the name of the longitude field"));
     }

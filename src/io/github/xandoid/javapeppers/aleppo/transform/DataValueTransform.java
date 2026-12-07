@@ -135,7 +135,7 @@ public class DataValueTransform extends RecordTransform {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the translation table on the classpath"),
+                required("file", "the translation table on the classpath").file(),
                 required("delimiter", "the separator in the table"));
     }
 }

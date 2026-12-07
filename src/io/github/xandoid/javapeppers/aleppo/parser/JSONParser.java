@@ -198,7 +198,7 @@ public class JSONParser extends NullRecordParser {
     public Settings settings() {
         return Settings.of(
                 optional("fields", "the members to read, separated by |"),
-                optional("doTS", "true to add a timestamp", "false"),
+                optional("doTS", "true to add a timestamp", "false").flag(),
                 optional("outputField", "the field to put the result in"));
     }
 }

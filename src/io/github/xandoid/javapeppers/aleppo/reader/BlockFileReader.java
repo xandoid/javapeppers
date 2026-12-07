@@ -241,8 +241,8 @@ public class BlockFileReader extends SourceReader {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the file to read"),
-                optional("isBinary", "true to read bytes instead of text", "false"),
+                required("file", "the file to read").file(),
+                optional("isBinary", "true to read bytes instead of text", "false").flag(),
                 optional("encode", "give it (any value) to turn each block into hex"),
                 optional("decode", "give it (any value) to turn each block from hex into bytes"));
     }

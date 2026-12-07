@@ -7,8 +7,11 @@ The packages are renamed from `com.codeondemand.javapeppers` to
 `com.codeondemand` to `io.github.xandoid`. The `codeondemand.com` domain the
 old names were based on is no longer the project's, and `io.github.xandoid`
 is tied to the project's GitHub account (Maven Central accepts it as a group
-ID). Class names and packages below the root are the same. The only other
-change in behavior is one bug fix (see "Fixes").
+ID). Class names and packages below the root are the same.
+
+Component settings now have types, which configs are checked against, and a
+new `ComponentCatalog` command lists every component and its settings (see
+"New" and "Behavior changes").
 
 ### Upgrading
 
@@ -32,6 +35,35 @@ change in behavior is one bug fix (see "Fixes").
   skipped.
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
+
+### New
+
+- **Typed settings.** A component can say what kind of value each setting
+  takes: `.flag()` (true or false), `.count()` (a whole number, 0 or more),
+  `.number()`, `.oneOf(...)` (a fixed list, matched in any case), `.file()`,
+  `.folder()` or `.secret()`. Every built-in component's settings are typed.
+  `Settings.Setting` has two more components (`type`, `choices`); its 1.1
+  constructor still works and makes a text setting.
+- **`ComponentCatalog`** (in `aleppo.process`) lists the components a config
+  can use, as JSON for tools or Markdown for people: each one's class, the
+  element it goes in, and its settings with type, default, choices and
+  description. `--package` adds your own packages.
+- `DelimiterParser` has a no-argument constructor (comma-separated).
+- `FlowControlReader` and `FlowControlWriter` declare their settings, so
+  configs using them are checked like the rest.
+
+### Behavior changes
+
+- **A setting's value must fit its type,** or the config is rejected when it
+  loads, naming the component, the setting and the value as written (a
+  `${...}` reference is checked after it is filled in, but the message shows
+  the reference, never the secret). Before, a bad flag such as
+  `append="yes"` silently meant false, and a bad number crashed the component
+  when it started. Blank values aren't checked.
+- `FileRecordWriter`'s `doTS="false"` used to turn timestamps *on* (any value
+  did); it now means false.
+- `TemplateTransform`'s `append` and `SanitizeTransform`'s `type` now match in
+  any case (`YES`, `Passport_Number`), as the type check does.
 
 ### Fixes
 

@@ -155,6 +155,6 @@ public class XMLBuilder extends NullBuilder {
     public Settings settings() {
         return Settings.of(
                 optional("rootname", "the name of the root element"),
-                optional("dopreamble", "true to start with an XML declaration", "false"));
+                optional("dopreamble", "true to start with an XML declaration", "false").flag());
     }
 }

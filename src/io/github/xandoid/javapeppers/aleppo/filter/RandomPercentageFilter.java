@@ -84,6 +84,6 @@ public class RandomPercentageFilter extends RecordFilter {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("pct", "the percentage of records to pass, 0 to 100", "100"));
+                optional("pct", "the percentage of records to pass, 0 to 100", "100").count());
     }
 }

@@ -181,9 +181,9 @@ public class ShellProcess extends RecordProcessor {
                 required("command", "the program to run"),
                 optional("args", "its arguments"),
                 optional("outputField", "the field to put its output in"),
-                optional("capture_stdout", "true to capture its output"),
-                optional("capture_stderr", "true to capture its error output"),
-                optional("combine_stderr", "true to merge error output into the output"),
+                optional("capture_stdout", "true to capture its output").flag(),
+                optional("capture_stderr", "true to capture its error output").flag(),
+                optional("combine_stderr", "true to merge error output into the output").flag(),
                 optional("exit_code.none", "give it to ignore a non-zero exit code"));
     }
 }

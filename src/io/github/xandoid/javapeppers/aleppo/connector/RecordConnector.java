@@ -484,10 +484,10 @@ public class RecordConnector extends FlowNode implements Runnable {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "a properties file on the classpath whose settings the connector's components can use"),
-                optional("doheader", "true to send a header record to the destinations first", "false"),
-                optional("minrows", "the run fails if fewer records than this are read", "0"),
-                optional("maxrows", "stop after this many records"),
-                optional("instances", "run this many copies; @I_NUM@ and @I_CHAR@ in settings become each copy's number and letter"));
+                optional("file", "a properties file on the classpath whose settings the connector's components can use").file(),
+                optional("doheader", "true to send a header record to the destinations first", "false").flag(),
+                optional("minrows", "the run fails if fewer records than this are read", "0").count(),
+                optional("maxrows", "stop after this many records").count(),
+                optional("instances", "run this many copies; @I_NUM@ and @I_CHAR@ in settings become each copy's number and letter").count());
     }
 }

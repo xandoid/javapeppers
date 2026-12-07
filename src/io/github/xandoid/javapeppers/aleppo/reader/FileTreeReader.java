@@ -124,10 +124,10 @@ public class FileTreeReader extends SourceReader {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("root", "the folder to list"),
+                optional("root", "the folder to list").folder(),
                 optional("extensions", "only files with these extensions, separated by |"),
-                optional("list_files", "true to list files"),
-                optional("list_dirs", "true to list folders"),
-                optional("recurse", "true to include subfolders"));
+                optional("list_files", "true to list files").flag(),
+                optional("list_dirs", "true to list folders").flag(),
+                optional("recurse", "true to include subfolders").flag());
     }
 }

@@ -3,6 +3,8 @@
  */
 package io.github.xandoid.javapeppers.aleppo.flowcontrol;
 
+import static io.github.xandoid.javapeppers.aleppo.common.Settings.optional;
+import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.habanero.util.secrets.SecretResolver;
 import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
@@ -179,4 +181,10 @@ public class FlowControlReader extends SourceReader {
 
     private static final Logger logger = LogManager.getLogger(FlowControlReader.class);
     // Properties props = null;
+
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "a properties file on the classpath with the flow database's db.* settings, if the connector has none").file());
+    }
 }

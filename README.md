@@ -39,6 +39,31 @@ it names), and settings are checked before any component is set up, so a
 rejected config has no effects. Your own components aren't checked until they
 declare their settings, even if they extend a library class that does.
 
+Settings also have types. A flag must be `true` or `false`, a count a whole
+number, a number a number, and a choice one of its values (in any case), so
+`append="yes"` or `method="GET"` is rejected when the config loads
+(`HttpWriter's 'method' must be POST, PUT or PATCH, not 'GET'`). A component
+declares a type with `optional("retries", "...", "0").count()`,
+`.flag()`, `.number()`, `.oneOf("lf", "crlf")`, `.file()`, `.folder()` or
+`.secret()`; the last three aren't checked, but tell editors what to offer.
+
+## The component catalog
+
+`ComponentCatalog` lists every component a config can use, the element each
+goes in, and its settings with their types, defaults, choices and
+descriptions:
+
+```
+java -cp javapeppers.jar:<dependencies> io.github.xandoid.javapeppers.aleppo.process.ComponentCatalog \
+     [--format json|markdown] [--package com.example.flows]... [--out catalog.json]
+```
+
+JSON is for tools such as config editors; Markdown is a reference to read.
+The built-in components' reference is [docs/components.md](docs/components.md),
+generated with `--format markdown --out docs/components.md`.
+Add `--package` to include your own components (they must be on the
+classpath).
+
 ## Passwords and other secrets
 
 Settings in properties files and in dataflow configs can refer to secrets

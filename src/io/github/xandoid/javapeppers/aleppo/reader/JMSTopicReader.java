@@ -133,7 +133,7 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
     public Settings settings() {
         return Settings.of(
                 optional("jms.host", "the JMS broker's host"),
-                optional("jms.port", "the JMS broker's port"),
+                optional("jms.port", "the JMS broker's port").count(),
                 optional("jms.topic", "the topic to read"));
     }
 }

@@ -142,6 +142,6 @@ public class RESTProcess extends RecordProcessor {
         return Settings.of(
                 required("url", "the service's URL; %FIELD% is filled in from each record"),
                 optional("username", "the user for Basic authentication"),
-                optional("password", "the password for Basic authentication"));
+                optional("password", "the password for Basic authentication").secret());
     }
 }

@@ -247,6 +247,6 @@ public class FieldFrequency extends MonitorProcess {
     @Override
     public Settings settings() {
         return Settings.of(
-                optional("file", "the file to write the report to"));
+                optional("file", "the file to write the report to").file());
     }
 }

@@ -221,8 +221,8 @@ public class WholeFileReader extends SourceReader {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the file to read"),
-                optional("isBinary", "true to read bytes instead of text", "false"),
-                optional("doTrim", "true to trim the text", "false"));
+                required("file", "the file to read").file(),
+                optional("isBinary", "true to read bytes instead of text", "false").flag(),
+                optional("doTrim", "true to trim the text", "false").flag());
     }
 }

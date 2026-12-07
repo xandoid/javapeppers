@@ -98,6 +98,15 @@ class TransformsTest {
         }
     }
 
+    @Test
+    void templateTransformAppendMatchesInAnyCase() {
+        try (ClasspathFile tpl = ClasspathFile.write(".txt", "Hi @NAME@")) {
+            TemplateTransform t = configured(new TemplateTransform(), "file", tpl.name(), "output_tag", "MSG", "append", "YES");
+
+            assertEquals("Ann", field(t.processRecord(record("NAME", "Ann")), "NAME"), "the input record was kept");
+        }
+    }
+
     // ---- DataValueTransform -----------------------------------------------------
 
     @Test
@@ -144,6 +153,15 @@ class TransformsTest {
     @Test
     void sanitizeReplacesAPassportNumber() {
         SanitizeTransform t = configured(new SanitizeTransform(), "field", "P", "type", "passport_number");
+
+        Object p = field(t.processRecord(record("P", "real-passport")), "P");
+
+        assertTrue(((String) p).matches("[1-9]{9}"), "got " + p);
+    }
+
+    @Test
+    void sanitizeTypeMatchesInAnyCase() {
+        SanitizeTransform t = configured(new SanitizeTransform(), "field", "P", "type", "Passport_Number");
 
         Object p = field(t.processRecord(record("P", "real-passport")), "P");
 

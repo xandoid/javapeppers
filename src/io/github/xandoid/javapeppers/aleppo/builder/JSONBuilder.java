@@ -89,7 +89,7 @@ public class JSONBuilder extends NullBuilder {
     public Settings settings() {
         return Settings.of(
                 optional("fields", "the fields to include, separated by |"),
-                optional("doTS", "true to add a timestamp member", "false"),
+                optional("doTS", "true to add a timestamp member", "false").flag(),
                 optional("outputField", "the field to put the JSON in"));
     }
 }

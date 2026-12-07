@@ -211,8 +211,8 @@ public class FileOutput extends NullObserver {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the file to write events to"),
-                optional("append", "true to add to an existing file instead of replacing it", "false"),
-                optional("max_rows", "move on to a numbered file (events-1.txt, ...) after this many lines; with append, keep one file"));
+                required("file", "the file to write events to").file(),
+                optional("append", "true to add to an existing file instead of replacing it", "false").flag(),
+                optional("max_rows", "move on to a numbered file (events-1.txt, ...) after this many lines; with append, keep one file").count());
     }
 }

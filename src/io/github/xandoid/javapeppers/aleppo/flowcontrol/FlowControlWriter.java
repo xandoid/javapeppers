@@ -3,6 +3,7 @@
  */
 package io.github.xandoid.javapeppers.aleppo.flowcontrol;
 
+import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
@@ -102,4 +103,8 @@ public class FlowControlWriter extends DestinationWriter {
 
     }
 
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
+    }
 }

@@ -72,11 +72,13 @@ class DeclaredSettingsTest {
     @Test
     void everyBuiltInWriterDeclaresItsSettings() throws Exception {
         assertAllDeclared(DestinationWriter.class);
+        assertAllDeclared(DestinationWriter.class, "io.github.xandoid.javapeppers.aleppo.flowcontrol");
     }
 
     @Test
     void everyBuiltInReaderDeclaresItsSettings() throws Exception {
         assertAllDeclared(SourceReader.class);
+        assertAllDeclared(SourceReader.class, "io.github.xandoid.javapeppers.aleppo.flowcontrol");
     }
 
     @Test

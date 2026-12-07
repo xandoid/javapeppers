@@ -155,8 +155,8 @@ public class XSLTTransform extends RecordTransform {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the XSLT stylesheet"),
+                required("file", "the XSLT stylesheet").file(),
                 optional("xformnames", "the fields to transform, separated by :"),
-                optional("tokenize", "true to tokenize the result"));
+                optional("tokenize", "true to tokenize the result").flag());
     }
 }

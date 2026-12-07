@@ -27,7 +27,8 @@ public class SanitizeTransform extends RecordTransform {
         }
 
         if (pmap.containsKey(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_TYPE)) {
-            type = (String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_TYPE);
+            // In any case, as the declared choices are checked.
+            type = ((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_TYPE)).trim().toLowerCase(java.util.Locale.ROOT);
             retval = true;
         } else {
             logger.error("Unable to initialize SanitizeTransform: Missing field parameter.");
@@ -159,12 +160,12 @@ public class SanitizeTransform extends RecordTransform {
     public Settings settings() {
         return Settings.of(
                 required("field", "the field to replace with generated data"),
-                required("type", "the kind of data to generate"),
+                required("type", "the kind of data to generate").oneOf("passport_number", "national_id", "token_sample", "integer", "timestamp", "date", "ip_address"),
                 optional("country", "the country for national id numbers"),
                 optional("min", "the smallest value or date"),
                 optional("max", "the largest value or date"),
-                optional("mean", "the mean of generated numbers"),
-                optional("stddev", "the standard deviation of generated numbers"),
+                optional("mean", "the mean of generated numbers").number(),
+                optional("stddev", "the standard deviation of generated numbers").number(),
                 optional("values", "values to choose from, separated by |"),
                 optional("ip1", "a fixed first part of IP addresses"),
                 optional("ip2", "a fixed second part"),

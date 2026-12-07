@@ -194,9 +194,9 @@ public class SOAPHTTPProcess extends RecordProcessor {
     @Override
     public Settings settings() {
         return Settings.of(
-                required("file", "the SOAP request template file"),
+                required("file", "the SOAP request template file").file(),
                 optional("url", "the service's URL"),
                 optional("userid", "the user for Basic authentication"),
-                optional("pwd", "the password for Basic authentication"));
+                optional("pwd", "the password for Basic authentication").secret());
     }
 }
