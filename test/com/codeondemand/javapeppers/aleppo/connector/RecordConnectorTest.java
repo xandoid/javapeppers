@@ -233,4 +233,154 @@ class RecordConnectorTest {
         assertEquals(1, out.writer().closeCount());
         assertEquals(1, proc.doneCount());
     }
+
+    // ---- failures -------------------------------------------------------------------
+
+    /** Accepts records until the one numbered {@code failAt}, which it rejects or throws on. */
+    static class FailingWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
+        final int failAt;
+        final boolean throwInstead;
+        int attempts = 0;
+
+        FailingWriter(int failAt, boolean throwInstead) {
+            this.failAt = failAt;
+            this.throwInstead = throwInstead;
+        }
+
+        @Override
+        public boolean write(Object data) {
+            attempts++;
+            if (attempts == failAt) {
+                if (throwInstead) {
+                    throw new IllegalStateException("disk full");
+                }
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public boolean close() {
+            return true;
+        }
+
+        @Override
+        public boolean reset() {
+            return true;
+        }
+
+        @Override
+        public void activate() {
+        }
+    }
+
+    private static com.codeondemand.javapeppers.aleppo.destination.RecordDestination to(FailingWriter w) {
+        var d = new com.codeondemand.javapeppers.aleppo.destination.RecordDestination();
+        d.initialize(w, null);
+        return d;
+    }
+
+    /** Runs the connector and returns what it told its listener. */
+    private static ConnectorFinished runAndListen(RecordConnector conn) {
+        RecordingObserver observer = new RecordingObserver();
+        conn.addConnectorListener(observer);
+        conn.run();
+        return (ConnectorFinished) observer.notifications().get(0).arg();
+    }
+
+    @Test
+    void aFailedWriteStopsTheConnectorAndIsReportedAsAFailure() {
+        FailingWriter writer = new FailingWriter(2, false);
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), to(writer));
+
+        ConnectorFinished finished = runAndListen(conn);
+
+        assertEquals(new ConnectorFinished(1, false), finished);
+        assertEquals(2, writer.attempts, "stops at the failed record");
+        assertTrue(conn.hasFailed());
+        assertTrue(conn.getFailure().contains("record 2"), conn.getFailure());
+    }
+
+    @Test
+    void aWriterThatThrowsIsReportedAsAFailure() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), to(new FailingWriter(2, true)));
+
+        ConnectorFinished finished = runAndListen(conn);
+
+        assertEquals(new ConnectorFinished(1, false), finished);
+        assertTrue(conn.getFailure().contains("disk full"), conn.getFailure());
+    }
+
+    @Test
+    void aProcessingStepThatThrowsIsReportedAsAFailure() {
+        var out = CapturingWriter.destination();
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), out.destination());
+        conn.addProcess(new FnProcessor(r -> {
+            if (Integer.valueOf(2).equals(field(r, "N"))) {
+                throw new IllegalArgumentException("bad value");
+            }
+            return r;
+        }));
+
+        ConnectorFinished finished = runAndListen(conn);
+
+        assertEquals(new ConnectorFinished(1, false), finished);
+        assertTrue(conn.getFailure().contains("bad value"), conn.getFailure());
+    }
+
+    @Test
+    void aSourceThatThrowsIsReportedAsAFailure() {
+        ListSource source = new ListSource(List.of(record("N", 1), record("N", 2))) {
+            private int reads = 0;
+
+            @Override
+            public synchronized RecordCapsule getNextRecord() {
+                if (++reads == 2) {
+                    throw new IllegalStateException("connection reset");
+                }
+                return super.getNextRecord();
+            }
+        };
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(source, CapturingWriter.destination().destination());
+
+        ConnectorFinished finished = runAndListen(conn);
+
+        assertEquals(new ConnectorFinished(1, false), finished);
+        assertTrue(conn.getFailure().contains("connection reset"), conn.getFailure());
+    }
+
+    @Test
+    void theFailureIsLoggedAsAnError() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), to(new FailingWriter(2, false)));
+
+        try (com.codeondemand.javapeppers.testsupport.LogCapture log =
+                     com.codeondemand.javapeppers.testsupport.LogCapture.of("RecordConnector")) {
+            conn.run();
+            assertEquals(1, log.errors().size(), log.errors().toString());
+            assertTrue(log.errors().get(0).contains("stopped after 1 record"), log.errors().get(0));
+        }
+    }
+
+    @Test
+    void aSuccessfulRunHasNoFailure() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), CapturingWriter.destination().destination());
+
+        assertEquals(new ConnectorFinished(3, true), runAndListen(conn));
+        assertTrue(!conn.hasFailed() && conn.getFailure() == null);
+    }
+
+    @Test
+    void theLauncherReportsAFailedWriteAsAFailedRun() {
+        RecordConnector conn = new RecordConnector();
+        conn.initialize(numbered(3), to(new FailingWriter(2, false)));
+
+        assertTrue(!new com.codeondemand.javapeppers.aleppo.process.ProcessLauncher()
+                .process(new java.util.ArrayList<>(List.of(conn))));
+    }
 }

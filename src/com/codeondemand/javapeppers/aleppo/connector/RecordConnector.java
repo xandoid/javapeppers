@@ -158,7 +158,13 @@ public class RecordConnector extends FlowNode implements Runnable {
         if (src != null) {
 
             // Get the record from the source
-            RecordCapsule recin = src.getNextRecord();
+            RecordCapsule recin;
+            try {
+                recin = src.getNextRecord();
+            } catch (RuntimeException e) {
+                fail("reading record " + (read + 1) + " failed: " + e);
+                return false;
+            }
             logger.debug(AleppoMessages.getString("RecordConnector.9") + recin); //$NON-NLS-1$
 
             // If there is a record, then process it and push it to
@@ -176,8 +182,8 @@ public class RecordConnector extends FlowNode implements Runnable {
                         try {
                             recin = processors.elementAt(i).processRecord(recin);
                         } catch (Exception e) {
-                            logger.error(e.toString());
-                            e.printStackTrace();
+                            fail("processing step " + processors.elementAt(i).getClass().getSimpleName()
+                                    + " failed on record " + read + ": " + e);
                             recin = null;
                             retval = false;
                             break;
@@ -198,25 +204,34 @@ public class RecordConnector extends FlowNode implements Runnable {
                         headerSet = true;
                     }
 
-                    switch (mode) {
-                        case CONNECT_MODE_RANDOM:
-                            split_index = rangen.nextInt(dst.size());
-                            retval = dst.elementAt(split_index).setRecord(recin) && retval;
-                            break;
-                        case CONNECT_MODE_SPLIT:
-                            if (split_index > dst.size() - 1) {
-                                split_index = 0;
-                            }
-                            retval = dst.elementAt(split_index++).setRecord(recin) && retval;
-                            break;
-                        default:
-                            for (int i = 0; i < dst.size(); i++) {
-                                retval = dst.elementAt(i).setRecord(recin) && retval;
-                            }
+                    try {
+                        switch (mode) {
+                            case CONNECT_MODE_RANDOM:
+                                split_index = rangen.nextInt(dst.size());
+                                retval = dst.elementAt(split_index).setRecord(recin) && retval;
+                                break;
+                            case CONNECT_MODE_SPLIT:
+                                if (split_index > dst.size() - 1) {
+                                    split_index = 0;
+                                }
+                                retval = dst.elementAt(split_index++).setRecord(recin) && retval;
+                                break;
+                            default:
+                                for (int i = 0; i < dst.size(); i++) {
+                                    retval = dst.elementAt(i).setRecord(recin) && retval;
+                                }
+                        }
+                    } catch (RuntimeException e) {
+                        fail("writing record " + read + " failed: " + e);
+                        return false;
                     }
 
                     if (retval) {
                         delivered++;
+                    } else {
+                        // A destination rejected the record. Stop here rather than
+                        // carry on past a gap (the destination is usually broken).
+                        fail("a destination couldn't write record " + read);
                     }
 
 
@@ -234,6 +249,7 @@ public class RecordConnector extends FlowNode implements Runnable {
     public long moveAll() {
         // Start with a negative return value in case the system fails to move anything.
         long retval = 0;
+        failure = null;
         logger.debug(AleppoMessages.getString("RecordConnector.12") + doHeader + AleppoMessages.getString("RecordConnector.13") + maxrows); //$NON-NLS-1$ //$NON-NLS-2$
         if (dst != null || src != null) {
 
@@ -262,6 +278,9 @@ public class RecordConnector extends FlowNode implements Runnable {
             }
             retval = moved;
 
+        }
+        if (failure != null) {
+            logger.error("Connector stopped after " + delivered + " record(s): " + failure);
         }
         // minrows counts records actually read from the source, not move
         // attempts (moved includes the final read that finds no record).
@@ -404,9 +423,11 @@ public class RecordConnector extends FlowNode implements Runnable {
     public void run() {
 
         logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.4")); //$NON-NLS-1$
-        // moveAll() returns -1 when fewer than minrows records were read.
+        // moveAll() returns -1 when fewer than minrows records were read; a record
+        // that couldn't be read, processed or written also fails the run.
         boolean minRowsMet = moveAll() >= 0L;
-        connectorListeners.fire(l -> l.connectorFinished(this, delivered, minRowsMet));
+        boolean succeeded = minRowsMet && failure == null;
+        connectorListeners.fire(l -> l.connectorFinished(this, delivered, succeeded));
     }
 
     private long maxrows = Long.MAX_VALUE;
@@ -419,6 +440,28 @@ public class RecordConnector extends FlowNode implements Runnable {
     private long moved = 0L;
     private long read = 0L;
     private long delivered = 0L;
+    /** Why the last run stopped early, or null if it didn't. */
+    private volatile String failure = null;
+
+    /** Records the first failure of a run; the run then stops. */
+    private void fail(String reason) {
+        if (failure == null) {
+            failure = reason;
+        }
+    }
+
+    /**
+     * @return true if the last run stopped early because a record couldn't be
+     * read, processed or written
+     */
+    public boolean hasFailed() {
+        return failure != null;
+    }
+
+    /** @return why the last run stopped early, such as "a destination couldn't write record 2", or null */
+    public String getFailure() {
+        return failure;
+    }
     private boolean doHeader = false;
     Vector<RecordProcessor> processors = new Vector<>();
     private final ListenerList<ConnectorListener> connectorListeners = new ListenerList<>();

@@ -124,7 +124,7 @@ public class MultiplexConnector implements ConnectorListener {
         return retval;
     }
 
-    public synchronized void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
+    public synchronized void connectorFinished(RecordConnector connector, long delivered, boolean succeeded) {
 
         logger.debug(AleppoMessages.getString("MultiplexConnector.1") + connector + AleppoMessages.getString("MultiplexConnector.2") //$NON-NLS-1$ //$NON-NLS-2$
                 + delivered);

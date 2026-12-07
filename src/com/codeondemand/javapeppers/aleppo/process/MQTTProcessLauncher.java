@@ -100,11 +100,11 @@ public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorList
         bar = p;
     }
 
-    public void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
-        if (!minRowsMet) {
+    public void connectorFinished(RecordConnector connector, long delivered, boolean succeeded) {
+        if (!succeeded) {
             success = false;
         }
-        logger.debug("Connector reports delivering " + delivered + " record(s); minrows met: " + minRowsMet);
+        logger.debug("Connector reports delivering " + delivered + " record(s); succeeded: " + succeeded);
     }
 
     private boolean success = true;

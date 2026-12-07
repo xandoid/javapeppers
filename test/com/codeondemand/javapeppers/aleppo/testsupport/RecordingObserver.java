@@ -23,7 +23,7 @@ public class RecordingObserver implements ConnectorListener, MultiplexListener, 
     }
 
     /** What a RecordConnector reports when it finishes. */
-    public record ConnectorFinished(long delivered, boolean minRowsMet) {
+    public record ConnectorFinished(long delivered, boolean succeeded) {
     }
 
     private final List<Notification> received = new ArrayList<>();
@@ -34,8 +34,8 @@ public class RecordingObserver implements ConnectorListener, MultiplexListener, 
     }
 
     @Override
-    public void connectorFinished(RecordConnector connector, long delivered, boolean minRowsMet) {
-        record(connector, new ConnectorFinished(delivered, minRowsMet));
+    public void connectorFinished(RecordConnector connector, long delivered, boolean succeeded) {
+        record(connector, new ConnectorFinished(delivered, succeeded));
     }
 
     @Override
