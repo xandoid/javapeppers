@@ -1,5 +1,139 @@
 # Release notes
 
+## 1.1 (not yet released)
+
+Dataflow configs are now checked for mistakes when they load, and a run that
+fails partway is reported as failed. Before, many mistakes in a config were
+silently ignored or crashed the loader, and a run that stopped at a bad
+record could still report success.
+
+**Requirements:** unchanged: Java 21 or later, built with Maven.
+
+**Before upgrading:** load each of your dataflow configs once with 1.1. A
+config with a mistake that 1.0 ignored now fails to load, with an error
+saying what to fix and where. See "Changes that may affect existing users".
+
+### Highlights
+
+- **Config mistakes are caught when a config loads.** Instead of crashing or
+  being ignored, a mistake stops the config from loading, with one error
+  that names the element, where it is, and what's wrong:
+  ```
+  Dataflow config: <wirter> at dataflow/connector/destination isn't a known element (did you mean <writer>?)
+  Dataflow config: <writer> at dataflow/connector/destination: HttpWriter has no setting 'ulr' (did you mean 'url'?)
+  Dataflow config: <connector> at dataflow: minrows must be a whole number, 0 or more (or a ${...} reference), not 'ten'.
+  ```
+  Three checks run, in order:
+  - Every element must be one the loader knows.
+  - The config must match `dataflow.xsd`, a schema shipped in the jar. It
+    covers what goes inside what, that every component names its class, and
+    the values of `doheader`, `minrows`, `maxrows`, `instances` and `iskey`.
+    Name the schema on `<dataflow>` and editors such as IntelliJ check and
+    complete configs as you type (see the README).
+  - Every component's attributes must be settings that component reads, and
+    its required settings must be given. Every built-in component declares
+    its settings, except `AleppoProcess`, which passes its settings on to
+    the runnable it names.
+
+  All three checks run before any component is set up, so a rejected config
+  has no effects. A writer doesn't open, or empty, its output file first.
+- **Failed runs are reported as failed.** When a record can't be read,
+  processed or written, the connector stops there, as before. Now it also
+  logs why (`Connector stopped after 1 record(s): a destination couldn't
+  write record 2`), and `ProcessLauncher` and `MQTTProcessLauncher` report
+  the run as failed. Before, the run was reported as successful. An
+  exception from a writer or source used to end the connector's thread
+  silently. `RecordConnector.getFailure()` gives the reason in code.
+- **Fixes**
+  - `FileOutput` with `max_rows` started the same file over, discarding
+    earlier events. It now moves on to numbered files (`events.txt`,
+    `events-1.txt`, …), or keeps one file with `append="true"`, as
+    `FileRecordWriter` does.
+  - `NullRecordParser` ignored its `record` and `field` settings in a config.
+  - `instances="${env:...}"` didn't work. References now work in every
+    attribute, including class names.
+  - A missing optional setting was logged as an error for every config,
+    which hid real errors. A correct config now loads with no errors logged.
+  - `FileOutput` threw an exception for a missing file name. It treated a
+    blank one as success, then threw on every event.
+
+### Changes that may affect existing users
+
+**Configs that may no longer load.** These were ignored, or failed later,
+in 1.0:
+- **Elements:**
+  - an element the loader doesn't know (use XML comments for notes)
+  - an element in the wrong place, such as a `<writer>` inside `<process>`
+- **Classes:**
+  - a component with no `class`, a class that can't be found, or one of the
+    wrong kind (a transform in `<filter>`)
+  - an observer class that isn't a `FlowEventListener`. These were skipped
+    before.
+- **Settings on built-in components:**
+  - a setting the component doesn't read, including a misspelled one or an
+    old, unused one. Remove it.
+  - a missing required setting. A setting is required only where the
+    component can't work without it:
+    - **Writers:** `HttpWriter` `url`; `KafkaWriter` `brokerlist`, `topic`,
+      `keyfield`, `msgfield`; `JMSTopicWriter` `jms.host`, `jms.port`;
+      `FileRecordWriter` and `SplitFileWriter` `file` or `field`
+    - **Readers:** `file` for the file readers; `nodename` for
+      `XMLDocReader`
+    - **Parsers:** `file` for `FixedFormatParser`
+    - **Process steps:** `url` for `RESTProcess`; `file` for
+      `SOAPHTTPProcess`, `KeyFilter` and `XSLTTransform`; `command` for
+      `ShellProcess`; the `SendMail` action's server, login and addresses;
+      `file` and `delimiter` for `DataValueTransform`; `key_file` for the
+      encryption transforms; `field` for `FieldDecoder`; `field` and
+      `splits` for `HashSplitGenerator`; `field` and `type` for
+      `SanitizeTransform`; `file` and `output_tag` for `TemplateTransform`;
+      the grid for `GridGeocodeGenerator`
+    - **Observers:** `file` for `FileOutput`
+- **Values and structure:**
+  - a value that isn't valid for `doheader` (true or false), or for
+    `minrows`, `maxrows` or `instances` (whole numbers)
+  - a connector with a source but no `<destination>`, or a destination with
+    no `<writer>`
+
+Your own components (readers, writers, steps and so on) aren't checked until
+they declare their settings by overriding `settings()`, even if they extend
+a library class that declares some.
+
+**Runs:**
+- A run in which a record fails is now reported as failed, rather than
+  ending early and reporting success.
+- The `boolean` passed to `ConnectorListener.connectorFinished` now means
+  "succeeded" (false if `minrows` wasn't met *or* a record failed). Before,
+  it was only "minrows met". Existing implementations compile unchanged.
+
+**Output files:**
+- `FileOutput` with `max_rows` writes numbered files instead of reusing one.
+
+### For developers
+
+- **Settings declarations.** A component can declare its settings by
+  implementing `Configurable.settings()` (`FlowNode` and `DestinationWriter`
+  already implement `Configurable`, with "not declared" as the default):
+  ```java
+  @Override
+  public Settings settings() {
+      return Settings.of(
+              required("url", "where to send records"),
+              optional("method", "POST, PUT or PATCH", "POST"),
+              prefix("header.", "an extra request header"));
+  }
+  ```
+  A subclass can extend its parent's list with
+  `super.settings().and(...)`.
+- **Default methods.** `FlowNode.doInitialization()` now returns true by
+  default, and `RecordProcessor.done()` does nothing by default. Override
+  them only when a component has setup or finishing work. 42 empty
+  overrides were removed from the library.
+- **`BlockingFilter` extends `RecordFilter`.** It used to extend
+  `RandomPercentageFilter`.
+- **Design proposal.** `docs/design/schema-2.0.md` proposes shared record
+  schemas for 2.0, to replace per-value `DataCapsule` metadata.
+
 ## 1.0 (December 5, 2026)
 
 The first release with a Maven build, a test suite and continuous
