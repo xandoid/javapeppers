@@ -141,7 +141,9 @@ class ConfigurationErrorsTest {
 
     @Test
     void anElementWithoutAClassIsRejected() {
-        assertMentions(rejected(flow(reader, "", builder + "<writer " + out() + "/>")), "<writer>", "has no class");
+        // The schema catches this before the loader's own check.
+        assertMentions(rejected(flow(reader, "", builder + "<writer " + out() + "/>")),
+                "<writer> at dataflow/connector/destination", "Attribute 'class' must appear on element 'writer'");
     }
 
     // ---- settings ---------------------------------------------------------------------
@@ -158,6 +160,79 @@ class ConfigurationErrorsTest {
         String writer = fileWriter("field=\"FIELD1\"");
 
         assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
+    }
+
+    // ---- the schema (dataflow.xsd) ----------------------------------------------------
+
+    @Test
+    void theSchemaIsPackagedWithTheLibrary() {
+        assertNotNull(ConfigurationLoader.class.getResource("dataflow.xsd"));
+    }
+
+    @Test
+    void aKnownElementInTheWrongPlaceIsRejected() {
+        // <writer> is a known element, but not a process step.
+        String process = "<process><writer class=\"" + PKG + "writer.FileRecordWriter\" " + out() + "/></process>";
+
+        String errors = rejected(flow(reader, process, builder + fileWriter(out())));
+
+        assertMentions(errors, "dataflow/connector", "'writer'", "filter, monitor, transform, action");
+    }
+
+    @Test
+    void aConnectorWithoutAClassIsRejectedByTheSchema() {
+        String config = flow(reader, "", builder + fileWriter(out())).replace(
+                "<connector class=\"" + PKG + "connector.RecordConnector\">", "<connector>");
+
+        assertMentions(rejected(config), "Attribute 'class' must appear on element 'connector'");
+    }
+
+    @Test
+    void aBadValueForAFrameworkSettingIsRejected() {
+        String config = flow(reader, "", builder + fileWriter(out())).replace(
+                "connector.RecordConnector\">", "connector.RecordConnector\" minrows=\"ten\">");
+
+        assertMentions(rejected(config), "minrows must be a whole number, 0 or more (or a ${...} reference), not 'ten'.");
+    }
+
+    @Test
+    void aClassNameCanBeAReference() {
+        System.setProperty("cet.writer", PKG + "writer.FileRecordWriter");
+        try {
+            String writer = "<writer class=\"${sysprop:cet.writer}\" " + out() + "/>";
+
+            assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
+        } finally {
+            System.clearProperty("cet.writer");
+        }
+    }
+
+    @Test
+    void referencesAreAcceptedInTypedSettings() {
+        System.setProperty("cet.copies", "2");
+        try {
+            String config = flow(reader, "", builder + fileWriter(out())).replace(
+                    "connector.RecordConnector\">",
+                    "connector.RecordConnector\" minrows=\"${sysprop:cet.min:-1}\" instances=\"${sysprop:cet.copies}\">");
+
+            ArrayList<RecordConnector> connectors = new ConfigurationLoader().initializeWithString(config);
+
+            assertNotNull(connectors);
+            assertEquals(2, connectors.size(), "instances came from the reference");
+        } finally {
+            System.clearProperty("cet.copies");
+        }
+    }
+
+    @Test
+    void aConfigNamingTheSchemaForEditorsLoads() {
+        String config = flow(reader, "", builder + fileWriter(out())).replace("<dataflow>",
+                "<dataflow xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" "
+                        + "xsi:noNamespaceSchemaLocation=\"https://example.invalid/dataflow.xsd\">");
+
+        // The hint is for editors: the loader uses its own copy and fetches nothing
+        // (example.invalid can't resolve, so a fetch would fail the load).
+        assertNotNull(new ConfigurationLoader().initializeWithString(config));
     }
 
     // ---- a correct config -------------------------------------------------------------

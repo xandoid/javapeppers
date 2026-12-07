@@ -186,6 +186,7 @@
                 <directory>src</directory>
                 <includes>
                     <include>**/*.properties</include>
+                    <include>**/*.xsd</include>
                 </includes>
             </resource>
         </resources>

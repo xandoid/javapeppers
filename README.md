@@ -6,6 +6,31 @@ javapeppers is general purpose ETL program at it's core, but it has the addition
 
 It needs Java 21 or later and builds with Maven (`mvn verify`). What changed in each release is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## Checking dataflow configs
+
+Dataflow configs are checked when they're loaded, against
+[`dataflow.xsd`](src/com/codeondemand/javapeppers/aleppo/process/dataflow.xsd),
+which ships in the jar. A config with a mistake doesn't load, and the error
+says what and where, for example:
+
+```
+Dataflow config: <wirter> at dataflow/connector/destination isn't a known element (did you mean <writer>?)
+Dataflow config: <connector> at dataflow: minrows must be a whole number, 0 or more (or a ${...} reference), not 'ten'.
+```
+
+To have your editor check and complete a config as you type, name the schema
+on its `<dataflow>` element. The loader ignores this hint and fetches nothing:
+
+```xml
+<dataflow xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/xandoid/javapeppers/master/src/com/codeondemand/javapeppers/aleppo/process/dataflow.xsd">
+```
+
+The schema covers what goes inside what, that every component names its
+class, and the values of the settings the framework reads (`doheader`,
+`minrows`, `maxrows`, `instances`, `iskey`). A component's own settings, such
+as a writer's `file` or `url`, are up to its class and aren't checked yet.
+
 ## Passwords and other secrets
 
 Settings in properties files and in dataflow configs can refer to secrets

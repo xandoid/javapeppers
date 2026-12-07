@@ -30,6 +30,16 @@ import org.xml.sax.SAXException;
 import javax.xml.parsers.DocumentBuilder;
 import com.codeondemand.javapeppers.habanero.util.xml.SafeXmlParsers;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.XMLConstants;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamSource;
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
+import javax.xml.validation.Validator;
+import org.xml.sax.ErrorHandler;
+import org.xml.sax.SAXParseException;
+import java.io.InputStream;
+import java.net.URL;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
@@ -55,13 +65,17 @@ public class ConfigurationLoader {
                     // Every element must be one the loader knows; anything else is a
                     // mistake that would otherwise be silently ignored.
                     checkElements((Element) flowlist.item(0));
+                    // Then the structure and the framework's own attributes, against
+                    // dataflow.xsd: what goes inside what, required classes, values.
+                    checkAgainstSchema((Element) flowlist.item(0));
 
                     NodeList connlist = doc.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_CONNECTOR_TAG);
                     for (int i = 0; i < connlist.getLength(); i++) {
                         Element c = (Element) connlist.item(i);
                         Attr a = c.getAttributeNode("instances");
                         if (a != null) {
-                            int instances = Integer.valueOf(a.getValue());
+                            // Through getAttributeFromNode, so ${...} references work here too.
+                            int instances = Integer.parseInt(getAttributeFromNode(c, "instances").trim());
                             for (int j = 0; j < instances; j++) {
                                 instance_num = j;
                                 retval.add(createConnector(c));
@@ -627,6 +641,108 @@ public class ConfigurationLoader {
             "com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter",
             "com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter",
             "com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter");
+
+    /** dataflow.xsd, loaded once; null if it isn't on the classpath. */
+    private static final class DataflowSchema {
+        static final Schema SCHEMA = load();
+
+        private static Schema load() {
+            URL url = ConfigurationLoader.class.getResource("dataflow.xsd");
+            if (url == null) {
+                logger.warn("dataflow.xsd isn't on the classpath, so configs aren't checked against it");
+                return null;
+            }
+            try (InputStream in = url.openStream()) {
+                SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+                factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+                factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+                factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+                return factory.newSchema(new StreamSource(in, url.toString()));
+            } catch (IOException | SAXException e) {
+                logger.error("dataflow.xsd couldn't be loaded, so configs aren't checked against it: " + e);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Checks the dataflow element against dataflow.xsd. The parsed document is
+     * checked (not the text again), so it sees exactly what the loader reads.
+     * A schemaLocation hint in the config is ignored, and nothing is fetched.
+     *
+     * @throws ConfigException naming the element and what is wrong
+     */
+    private static void checkAgainstSchema(Element dataflow) {
+        Schema schema = DataflowSchema.SCHEMA;
+        if (schema == null) {
+            return;
+        }
+        Validator validator = schema.newValidator();
+        List<String> problems = new ArrayList<>();
+        try {
+            validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+            validator.setErrorHandler(new ErrorHandler() {
+                public void warning(SAXParseException e) {
+                }
+
+                public void error(SAXParseException e) {
+                    String message = e.getMessage() == null ? "" : e.getMessage();
+                    // A bad attribute value is reported twice: first in terms of the
+                    // schema's types, then naming the attribute. Keep the second.
+                    if (message.matches("^cvc-(datatype-valid|pattern-valid|enumeration-valid)[\\w.-]*:.*")) {
+                        return;
+                    }
+                    problems.add(where(validator) + plain(message));
+                }
+
+                public void fatalError(SAXParseException e) throws SAXParseException {
+                    throw e;
+                }
+            });
+            validator.validate(new DOMSource(dataflow));
+        } catch (SAXException | IOException e) {
+            problems.add(plain(e.getMessage()));
+        }
+        if (!problems.isEmpty()) {
+            // The first few, without repeats; a value error is reported twice.
+            throw new ConfigException(String.join(" ", new LinkedHashSet<>(problems)
+                    .stream().limit(3).toList()));
+        }
+    }
+
+    /** "<writer> at dataflow/connector/process: " for the element being checked. */
+    private static String where(Validator v) {
+        try {
+            Object node = v.getProperty("http://apache.org/xml/properties/dom/current-element-node");
+            return node instanceof Element e ? describe(e) + ": " : "";
+        } catch (SAXException e) {
+            return ""; // the validator doesn't say where it is
+        }
+    }
+
+    /** What each attribute type in dataflow.xsd accepts, for messages. */
+    private static final Map<String, String> TYPE_WORDS = Map.of(
+            "count", "a whole number, 0 or more",
+            "flag", "true or false",
+            "className", "a Java class name, such as com.example.MyWriter");
+
+    private static final java.util.regex.Pattern BAD_VALUE = java.util.regex.Pattern.compile(
+            "The value '(.*)' of attribute '([^']*)' on element '[^']*' is not valid with respect to its type, '([^']*)'\\.");
+
+    /**
+     * A schema validator's message in plain words: without its rule code
+     * ("cvc-complex-type.4: "), and saying what a bad attribute value should be.
+     */
+    private static String plain(String message) {
+        String m = message == null ? "" : message.replaceFirst("^cvc-[\\w.-]+:\\s*", "");
+        java.util.regex.Matcher bad = BAD_VALUE.matcher(m);
+        if (bad.matches()) {
+            String should = TYPE_WORDS.getOrDefault(bad.group(3), "a valid " + bad.group(3));
+            return bad.group(2) + " must be " + should + " (or a ${...} reference), not '" + bad.group(1) + "'.";
+        }
+        return m;
+    }
 
     /** Rejects any element the loader doesn't know, suggesting the nearest known one. */
     private static void checkElements(Element e) {
