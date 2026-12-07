@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -64,4 +66,13 @@ public class HashSplitGenerator extends RecordTransform {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("HashSplitGenerator");
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("field", "the field to hash"),
+                required("splits", "how many splits"),
+                optional("start", "where the hashed part of the value starts"),
+                optional("end", "where it ends"));
+    }
 }

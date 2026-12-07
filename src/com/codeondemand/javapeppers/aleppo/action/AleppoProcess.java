@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
@@ -133,4 +134,12 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
 
     // Class specific log4j logger
     private static final Logger logger = LogManager.getLogger(AleppoProcess.class);
+
+    /** Not checked: the accepted settings depend on the runnable. */
+    @Override
+    public Settings settings() {
+        // Not declared on purpose: AleppoProcess passes all its attributes on to the
+        // runnable it names, so what it accepts depends on that runnable.
+        return Settings.UNDECLARED;
+    }
 }

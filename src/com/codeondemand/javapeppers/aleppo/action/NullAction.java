@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
 
@@ -26,4 +28,10 @@ public class NullAction extends RecordProcessor {
 
     private long delay = 0L;
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("delay", "milliseconds to wait for each record", "0"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.filter;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
@@ -69,4 +71,10 @@ public class KeyFilter extends RecordFilter {
 
     protected TreeMap<String, Integer> keys = new TreeMap<>();
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the file of keys that pass, one per line"));
+    }
 }

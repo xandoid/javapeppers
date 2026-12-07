@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -219,4 +221,16 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
     private boolean initialized = false;
     private String ingestid = null;
     private String ltime = Long.valueOf(System.currentTimeMillis()).toString();
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "the pipeline template file"),
+                optional("keypfx", "the prefix of the metadata.db.* properties to use"),
+                optional("hdfs.uri", "the HDFS address"),
+                optional("hdfs.uid", "the HDFS user"),
+                optional("dbout", "the output database"),
+                optional("incl_tbl", "true to include the table name"));
+    }
 }

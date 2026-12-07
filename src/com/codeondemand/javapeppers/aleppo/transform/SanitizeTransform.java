@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -152,4 +154,21 @@ public class SanitizeTransform extends RecordTransform {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("SanitizeTransform");
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("field", "the field to replace with generated data"),
+                required("type", "the kind of data to generate"),
+                optional("country", "the country for national id numbers"),
+                optional("min", "the smallest value or date"),
+                optional("max", "the largest value or date"),
+                optional("mean", "the mean of generated numbers"),
+                optional("stddev", "the standard deviation of generated numbers"),
+                optional("values", "values to choose from, separated by |"),
+                optional("ip1", "a fixed first part of IP addresses"),
+                optional("ip2", "a fixed second part"),
+                optional("ip3", "a fixed third part"),
+                optional("ip4", "a fixed fourth part"));
+    }
 }

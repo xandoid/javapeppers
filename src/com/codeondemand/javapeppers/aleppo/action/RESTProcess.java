@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -133,4 +135,13 @@ public class RESTProcess extends RecordProcessor {
     protected URLConnection urlconn = null;
 
     private static final Logger logger = LogManager.getLogger(RESTProcess.class);
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("url", "the service's URL; %FIELD% is filled in from each record"),
+                optional("username", "the user for Basic authentication"),
+                optional("password", "the password for Basic authentication"));
+    }
 }

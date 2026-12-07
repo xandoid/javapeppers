@@ -4,6 +4,7 @@
 
 package com.codeondemand.javapeppers.aleppo.filter;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
@@ -31,4 +32,10 @@ public final class BlockingFilter extends RecordFilter {
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("BlockingFilter");
+
+    /** Takes no settings. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
+    }
 }

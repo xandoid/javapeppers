@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -128,4 +130,12 @@ public class DataValueTransform extends RecordTransform {
     private TreeMap<String, TreeMap<String, String>> tables = new TreeMap<>();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DataValueTransform");
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the translation table on the classpath"),
+                required("delimiter", "the separator in the table"));
+    }
 }

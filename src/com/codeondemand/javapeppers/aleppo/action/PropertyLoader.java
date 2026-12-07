@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -56,4 +58,11 @@ public class PropertyLoader extends RecordProcessor {
 
     private Properties props = null;
     private static final Logger logger = LogManager.getLogger(PropertyLoader.class);
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "a properties file on the classpath, if the connector has none"));
+    }
 }

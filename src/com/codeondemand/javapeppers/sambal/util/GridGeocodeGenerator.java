@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.sambal.util;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -98,4 +100,17 @@ public class GridGeocodeGenerator extends RecordProcessor {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("GridGeocodeGenerator");
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("min_lat", "the grid's lowest latitude"),
+                required("max_lat", "the grid's highest latitude"),
+                required("min_long", "the grid's lowest longitude"),
+                required("max_long", "the grid's highest longitude"),
+                required("lat_incr", "the latitude step"),
+                required("long_incr", "the longitude step"),
+                required("lat_tag", "the name of the latitude field"),
+                required("long_tag", "the name of the longitude field"));
+    }
 }

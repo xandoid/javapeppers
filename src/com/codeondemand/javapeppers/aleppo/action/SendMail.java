@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -143,4 +145,20 @@ public class SendMail extends RecordProcessor {
 
     private static final Logger logger = LogManager.getLogger(SendMail.class);
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("mail.smtp.host", "the mail server"),
+                required("mail.uid", "the user for the mail server"),
+                required("mail.pwd", "the password for the mail server"),
+                required("mail.address.sentfrom", "the From address"),
+                required("mail.addresses.sendto", "the recipients, separated by |"),
+                optional("mail.subject", "the subject"),
+                optional("message", "the message text"),
+                optional("mail.send_capsule_data", "true to send the record's data as the message", "false"),
+                optional("mail.attachment", "a file to attach"),
+                optional("mail.attachment.dir", "a folder of files to attach"),
+                optional("mail.attachment.pattern", "which files in mail.attachment.dir to attach"));
+    }
 }

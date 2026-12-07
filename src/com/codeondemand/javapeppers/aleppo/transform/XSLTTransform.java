@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -148,4 +150,13 @@ public class XSLTTransform extends RecordTransform {
     private ArrayList<String> names = new ArrayList<>(1);
     private boolean tokenize = false;
     net.sf.saxon.s9api.Processor p = null;
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the XSLT stylesheet"),
+                optional("xformnames", "the fields to transform, separated by :"),
+                optional("tokenize", "true to tokenize the result"));
+    }
 }

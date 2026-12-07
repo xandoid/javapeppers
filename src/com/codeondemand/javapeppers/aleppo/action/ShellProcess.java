@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -171,4 +173,17 @@ public class ShellProcess extends RecordProcessor {
         return sb.toString();
     }
     private static final Logger logger = LogManager.getLogger(ShellProcess.class);
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("command", "the program to run"),
+                optional("args", "its arguments"),
+                optional("outputField", "the field to put its output in"),
+                optional("capture_stdout", "true to capture its output"),
+                optional("capture_stderr", "true to capture its error output"),
+                optional("combine_stderr", "true to merge error output into the output"),
+                optional("exit_code.none", "give it to ignore a non-zero exit code"));
+    }
 }

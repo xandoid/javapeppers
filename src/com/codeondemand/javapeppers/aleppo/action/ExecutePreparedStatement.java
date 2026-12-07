@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -129,4 +131,13 @@ public class ExecutePreparedStatement extends RecordProcessor {
     protected String keypfx = "";
     protected ArrayList<String> fields = new ArrayList<>();
     protected ArrayList<String> output = new ArrayList<>();
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("keypfx", "the prefix of the db.* properties to use"),
+                optional("fields", "the record fields for the statement's parameters, in order, separated by |"),
+                optional("output", "the fields to put the results in, separated by |"));
+    }
 }

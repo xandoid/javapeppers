@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.filter;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -77,4 +79,11 @@ public class RandomPercentageFilter extends RecordFilter {
     protected Random rangen = new Random();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("RandomPercentageFilter");
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("pct", "the percentage of records to pass, 0 to 100", "100"));
+    }
 }

@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
@@ -99,4 +101,13 @@ public class EncryptionTransform extends RecordTransform {
     protected String input_field = null;
     protected String output_field = null;
     protected PublicKey pkey = null;
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("input_field", "the field to read"),
+                optional("output_field", "the field to write"),
+                required("key_file", "the key file"));
+    }
 }

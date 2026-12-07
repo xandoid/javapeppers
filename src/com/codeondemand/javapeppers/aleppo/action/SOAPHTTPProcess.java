@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordProcessor;
@@ -187,4 +189,14 @@ public class SOAPHTTPProcess extends RecordProcessor {
 
     // Class specific log4j logger
     private static final Logger logger = LogManager.getLogger(SOAPHTTPProcess.class);
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the SOAP request template file"),
+                optional("url", "the service's URL"),
+                optional("userid", "the user for Basic authentication"),
+                optional("pwd", "the password for Basic authentication"));
+    }
 }

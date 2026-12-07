@@ -21,7 +21,11 @@ class DeclaredSettingsTest {
 
     /** The concrete classes of {@code kind} in the package of {@code kind}. */
     private static List<Class<?>> builtIn(Class<?> kind) throws Exception {
-        String pkg = kind.getPackageName();
+        return builtIn(kind, kind.getPackageName());
+    }
+
+    /** The concrete classes of {@code kind} in package {@code pkg}. */
+    private static List<Class<?>> builtIn(Class<?> kind, String pkg) throws Exception {
         // Main and test classes share package names, so look in every folder for it.
         List<File> files = new ArrayList<>();
         for (URL dir : java.util.Collections.list(kind.getClassLoader().getResources(pkg.replace('.', '/')))) {
@@ -45,9 +49,15 @@ class DeclaredSettingsTest {
         return found;
     }
 
-    private static void assertAllDeclared(Class<?> kind) throws Exception {
+    private static void assertAllDeclared(Class<?> kind, String... packages) throws Exception {
         List<String> undeclared = new ArrayList<>();
-        List<Class<?>> classes = builtIn(kind);
+        List<Class<?>> classes = new ArrayList<>();
+        if (packages.length == 0) {
+            classes.addAll(builtIn(kind));
+        }
+        for (String pkg : packages) {
+            classes.addAll(builtIn(kind, pkg));
+        }
         for (Class<?> c : classes) {
             // Declared in the class or a library parent, not just Configurable's default.
             // (Checked by reflection: several parsers have no no-argument constructor.)
@@ -77,6 +87,13 @@ class DeclaredSettingsTest {
     @Test
     void everyBuiltInBuilderDeclaresItsSettings() throws Exception {
         assertAllDeclared(com.codeondemand.javapeppers.aleppo.builder.RecordBuilder.class);
+    }
+
+    @Test
+    void everyBuiltInProcessStepDeclaresItsSettings() throws Exception {
+        String base = "com.codeondemand.javapeppers.";
+        assertAllDeclared(RecordProcessor.class, base + "aleppo.action", base + "aleppo.filter",
+                base + "aleppo.monitor", base + "aleppo.transform", base + "aleppo.flowcontrol", base + "sambal.util");
     }
 
     @Test

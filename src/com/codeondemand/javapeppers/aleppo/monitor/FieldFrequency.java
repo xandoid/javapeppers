@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.monitor;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
@@ -241,4 +243,10 @@ public class FieldFrequency extends MonitorProcess {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FieldFrequency");
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "the file to write the report to"));
+    }
 }

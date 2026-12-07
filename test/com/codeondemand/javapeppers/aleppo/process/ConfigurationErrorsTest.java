@@ -276,6 +276,42 @@ class ConfigurationErrorsTest {
                 "DeclaringBuilder has no setting 'styel' (did you mean 'style'?)");
     }
 
+    private String step(String element, String cls, String attributes) {
+        return "<process><" + element + " class=\"" + PKG + cls + "\" " + attributes + "/></process>";
+    }
+
+    @Test
+    void aMisspelledProcessStepSettingIsRejected() {
+        String process = step("action", "action.RESTProcess", "ulr=\"http://localhost/x\"");
+
+        assertMentions(rejected(flow(reader, process, builder + fileWriter(out()))),
+                "<action> at dataflow/connector/process: RESTProcess has no setting 'ulr' (did you mean 'url'?)");
+    }
+
+    @Test
+    void aProcessStepMissingARequiredSettingIsRejected() {
+        String process = step("transform", "transform.SanitizeTransform", "field=\"FIELD1\"");
+
+        assertMentions(rejected(flow(reader, process, builder + fileWriter(out()))),
+                "SanitizeTransform needs a 'type' setting (the kind of data to generate)");
+    }
+
+    @Test
+    void aFilterSettingWithNoNearMatchListsTheSettings() {
+        String process = step("filter", "filter.FieldFilter", "field=\"FIELD1\" values=\"a\" match=\"exact\"");
+
+        assertMentions(rejected(flow(reader, process, builder + fileWriter(out()))),
+                "FieldFilter has no setting 'match' (its settings are field, values, delim)");
+    }
+
+    @Test
+    void anAleppoProcessAcceptsItsRunnablesSettings() {
+        // AleppoProcess hands all its attributes to its runnable, so it isn't checked.
+        String process = step("action", "action.AleppoProcess", "runnable=\"" + PKG + "action.NullRunnable\" anything=\"x\"");
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, process, builder + fileWriter(out()))));
+    }
+
     /** A writer that doesn't declare its settings, as code written outside the library may not. */
     public static class UndeclaredWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
         public boolean write(Object data) {

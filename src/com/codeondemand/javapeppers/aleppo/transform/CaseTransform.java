@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -130,4 +132,11 @@ public class CaseTransform extends RecordTransform {
         initialized = false;
     }
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("conversion", "the case conversion to apply, as a number"),
+                optional("xformnames", "the fields to convert, separated by :"));
+    }
 }

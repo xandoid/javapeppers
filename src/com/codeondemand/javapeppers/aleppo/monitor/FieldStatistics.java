@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.monitor;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter;
@@ -102,4 +104,11 @@ public class FieldStatistics extends MonitorProcess {
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FieldStatistics");
 
     protected TreeMap<String, Object> stats = new TreeMap<>();
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "the file to write the report to"));
+    }
 }

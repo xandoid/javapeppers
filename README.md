@@ -33,9 +33,10 @@ class, and the values of the settings the framework reads (`doheader`,
 A component's own settings, such as a writer's `file` or `url`, are checked
 against the list its class declares (`Configurable.settings()`): an unknown
 setting is rejected with a suggestion (`HttpWriter has no setting 'ulr' (did
-you mean 'url'?)`), and so is a missing required one. Every writer, reader, parser and
-builder declares its settings; the process steps, observers, sources and
-connectors are being added. Your own components aren't checked until they
+you mean 'url'?)`), and so is a missing required one. Every built-in writer, reader,
+parser, builder and process step declares its settings (except AleppoProcess,
+which passes its settings on to the runnable it names); observers, sources
+and connectors are being added. Your own components aren't checked until they
 declare their settings, even if they extend a library class that does.
 
 ## Passwords and other secrets

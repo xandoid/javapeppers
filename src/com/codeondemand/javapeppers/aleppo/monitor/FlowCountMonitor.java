@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.monitor;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 
@@ -123,4 +125,14 @@ public class FlowCountMonitor extends MonitorProcess {
     private boolean do_notify = false;
     protected String name = "monitor";
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("interval", "report after every this many records"),
+                optional("name", "a name for the reports"),
+                optional("decimals", "true to show rates with decimals"),
+                optional("show_time", "true to show the time"),
+                optional("do_notify", "true to notify listeners"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -50,4 +52,12 @@ public class TemplateTransform extends RecordTransform {
     protected String template = null;
     protected String output_tag = null;
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the template file"),
+                required("output_tag", "the field to put the result in"),
+                optional("append", "yes to append to the field"));
+    }
 }

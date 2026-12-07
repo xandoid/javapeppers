@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.transform;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.commons.codec.binary.Base64;
 
@@ -50,4 +52,11 @@ public class FieldDecoder extends RecordTransform {
 
     private String field = null;
 //	private String codec = null;
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("field", "the field to decode"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.action;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
@@ -315,4 +317,10 @@ public class ReadTableMetaData extends RecordProcessor {
         return false;
     }
 
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("keypfx", "the prefix of the db.* properties to use"));
+    }
 }

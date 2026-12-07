@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.filter;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 
@@ -42,5 +44,14 @@ public class FieldFilter extends RecordFilter {
             }
         }
         return retval;
+    }
+
+    /** The settings this step reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("field", "the field to test"),
+                optional("values", "the values that pass, separated by delim"),
+                optional("delim", "the separator in values", "|"));
     }
 }
