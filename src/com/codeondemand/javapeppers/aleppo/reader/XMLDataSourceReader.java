@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
@@ -95,4 +97,11 @@ public class XMLDataSourceReader extends DBSourceReader {
 
     }
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return super.settings().and(
+                optional("data_name", "the name given to the data in the XML output"),
+                optional("key_fields", "the fields that make up each row's key, separated by |"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.activemq.ActiveMQConnection;
 import org.apache.activemq.ActiveMQConnectionFactory;
 
@@ -124,5 +126,14 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
         } else {
             System.out.println(arg0.toString());
         }
+    }
+
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("jms.host", "the JMS broker's host"),
+                optional("jms.port", "the JMS broker's port"),
+                optional("jms.topic", "the topic to read"));
     }
 }

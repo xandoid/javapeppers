@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import org.apache.logging.log4j.LogManager;
@@ -162,4 +164,10 @@ public class FileSourceReader extends SourceReader {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FileSourceReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the file to read"));
+    }
 }

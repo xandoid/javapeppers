@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -85,4 +87,10 @@ public class MqttTopicMonitor extends MqttReader implements MqttCallback {
         }
     }
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return super.settings().and(
+                optional("omit_topic", "true to leave the topic out of each record", "false"));
+    }
 }

@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.sambal.domain.telco;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.reader.SourceReader;
 import com.codeondemand.javapeppers.sambal.util.UtilityGenerator;
 
@@ -104,4 +106,14 @@ public class CallDetailRecordReader extends SourceReader {
     private String delimiter = "|";
     //private long time_seed = Long.MAX_VALUE;
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("country_codes", "country codes to choose from, separated by |"),
+                optional("area_codes", "area codes to choose from, separated by |"),
+                optional("prefix_codes", "prefixes to choose from, separated by |"),
+                optional("type_codes", "call types to choose from, separated by |", "1"),
+                optional("number_length", "how many digits follow the codes", "10"));
+    }
 }

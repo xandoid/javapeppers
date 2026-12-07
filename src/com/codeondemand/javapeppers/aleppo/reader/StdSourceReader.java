@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.BufferedReader;
@@ -54,4 +55,9 @@ public class StdSourceReader extends SourceReader {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("StdSourceReader");
 
+    /** Takes no settings in a dataflow config (a UI reader takes a record layout instead). */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
+    }
 }

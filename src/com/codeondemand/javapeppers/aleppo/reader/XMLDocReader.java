@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.logging.log4j.LogManager;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
@@ -87,4 +89,10 @@ public class XMLDocReader extends FileSourceReader {
     private NodeList nlist = null;
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("XMLDocReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return super.settings().and(
+                required("nodename", "the element to return from each read"));
+    }
 }

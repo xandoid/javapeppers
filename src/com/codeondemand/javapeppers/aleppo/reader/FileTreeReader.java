@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.File;
@@ -118,4 +120,14 @@ public class FileTreeReader extends SourceReader {
     private boolean listFiles = true;
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FileTreeReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("root", "the folder to list"),
+                optional("extensions", "only files with these extensions, separated by |"),
+                optional("list_files", "true to list files"),
+                optional("list_dirs", "true to list folders"),
+                optional("recurse", "true to include subfolders"));
+    }
 }

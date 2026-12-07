@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -282,4 +284,10 @@ public class ExcelReader extends SourceReader implements FilenameFilter {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ExcelReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("pfx", "the prefix of this reader's settings in the properties file (workbook, worksheet_number and so on)"));
+    }
 }

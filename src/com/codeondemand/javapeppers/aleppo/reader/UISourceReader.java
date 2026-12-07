@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
 public abstract class UISourceReader extends SourceReader {
@@ -21,4 +22,9 @@ public abstract class UISourceReader extends SourceReader {
         return false;
     }
 
+    /** Takes no settings in a dataflow config (a UI reader takes a record layout instead). */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
+    }
 }

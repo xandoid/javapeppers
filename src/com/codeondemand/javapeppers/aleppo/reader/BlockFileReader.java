@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -235,4 +237,13 @@ public class BlockFileReader extends SourceReader {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("BlockFileReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("file", "the file to read"),
+                optional("isBinary", "true to read bytes instead of text", "false"),
+                optional("encode", "give it (any value) to turn each block into hex"),
+                optional("decode", "give it (any value) to turn each block from hex into bytes"));
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 
@@ -44,4 +46,12 @@ public class NullSourceReader extends SourceReader {
     }
 
     protected int counter = 0;
+
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("fieldname", "the name of the field each record gets"),
+                optional("fieldvalue", "the value of that field"));
+    }
 }

@@ -201,6 +201,24 @@ class ConfigurationErrorsTest {
         assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
     }
 
+    @Test
+    void aMisspelledReaderSettingIsRejected() {
+        String source = "<reader class=\"" + PKG + "reader.FileSourceReader\" fiel=\"in.csv\"/>"
+                + "<parser class=\"" + PKG + "parser.DelimiterParser\" delimiter=\",\"/>";
+
+        assertMentions(rejected(flow(source, "", builder + fileWriter(out()))),
+                "<reader> at dataflow/connector/source: FileSourceReader has no setting 'fiel' (did you mean 'file'?)");
+    }
+
+    @Test
+    void aReaderMissingARequiredSettingIsRejected() {
+        String source = "<reader class=\"" + PKG + "reader.XMLDocReader\" file=\"doc.xml\"/>"
+                + "<parser class=\"" + PKG + "parser.NullRecordParser\"/>";
+
+        assertMentions(rejected(flow(source, "", builder + fileWriter(out()))),
+                "XMLDocReader needs a 'nodename' setting (the element to return from each read)");
+    }
+
     /** A writer that doesn't declare its settings, as code written outside the library may not. */
     public static class UndeclaredWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
         public boolean write(Object data) {

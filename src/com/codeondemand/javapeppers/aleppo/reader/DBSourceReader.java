@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.reader;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.DataCapsule;
@@ -292,4 +294,11 @@ public class DBSourceReader extends SourceReader {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DBSourceReader");
 
+    /** The settings this reader reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("keypfx", "the prefix of the db.* properties to use (db.url, db.query and so on)"),
+                optional("rowtag", "the element name for each row, when rows are written as XML"));
+    }
 }
