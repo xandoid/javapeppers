@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.db.DbAccessManager;
@@ -349,4 +351,10 @@ public class DBRecordWriter extends DestinationWriter {
 
     }
 
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("keypfx", "the prefix of the db.* properties to use, for several databases in one properties file"));
+    }
 }

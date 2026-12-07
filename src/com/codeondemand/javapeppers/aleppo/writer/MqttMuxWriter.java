@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import com.codeondemand.javapeppers.poblano.mqtt.base.MqttPublisherThread;
@@ -177,5 +179,15 @@ public class MqttMuxWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("host.count", "how many brokers there are, each described by an mqtt.spec.N setting"),
+                prefix("mqtt.spec.", "a broker, as mqtt.spec.0, mqtt.spec.1 and so on"),
+                optional("field", "publish only these fields, not the built record"),
+                optional("sleep_interval", "milliseconds to wait between messages"));
     }
 }

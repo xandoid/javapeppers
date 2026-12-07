@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.activemq.ActiveMQConnection;
 import org.apache.activemq.ActiveMQConnectionFactory;
 
@@ -118,5 +120,14 @@ public class JMSTopicWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("jms.host", "the JMS broker's host"),
+                required("jms.port", "the JMS broker's port"),
+                optional("jms.topic", "the topic to publish to"));
     }
 }

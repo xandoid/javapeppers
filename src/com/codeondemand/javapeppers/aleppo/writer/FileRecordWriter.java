@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -377,4 +379,21 @@ public class FileRecordWriter extends DestinationWriter {
 
     }
 
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "the file to write; %TS%, %DT% and %property% are filled in"),
+                optional("append", "true to add to an existing file instead of replacing it", "false"),
+                optional("field", "write only these fields (separated by field_delim), not the built record"),
+                optional("field_delim", "the separator between the names in field, also written between values"),
+                optional("file_pfx", "the prefix of the output_file_name field that switches files"),
+                optional("path", "the folder for files named by records"),
+                optional("isBinary", "true to write the field's bytes as they are", "false"),
+                optional("doTS", "true to start each value with a timestamp", "false"),
+                optional("chmod", "permissions for the file, such as 640 or rw-r-----"),
+                optional("max_rows", "start a new numbered file after this many rows"),
+                optional("trim", "false to write records exactly as built", "true"))
+                .requireOneOf("file", "field");
+    }
 }

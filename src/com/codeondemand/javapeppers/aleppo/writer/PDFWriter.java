@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.itextpdf.text.*;
 import org.apache.logging.log4j.LogManager;
 
@@ -54,5 +55,11 @@ public class PDFWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** Takes no settings in a dataflow config; any it needs come from the properties file. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
     }
 }

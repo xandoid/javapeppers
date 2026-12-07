@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.aleppo.common.Configurable;
 import java.util.Properties;
 import java.util.TreeMap;
 
@@ -18,7 +19,7 @@ import java.util.TreeMap;
  *
  * @author gfa
  */
-public abstract class DestinationWriter {
+public abstract class DestinationWriter implements Configurable {
 
     /**
      * This method should implement whatever tasks need to be done to terminate

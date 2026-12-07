@@ -36,7 +36,7 @@ import java.util.TreeMap;
  *
  *
  */
-public abstract class FlowNode {
+public abstract class FlowNode implements Configurable {
 
     /**
      * Provides a mechanism to easily bring in key/value table (in a TreeMap

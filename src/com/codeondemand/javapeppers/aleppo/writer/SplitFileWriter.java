@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.AleppoMessages;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
@@ -234,4 +236,18 @@ public class SplitFileWriter extends DestinationWriter {
 
     }
 
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                optional("file", "the start of each file's name: file, then the split number, then suffix"),
+                optional("append", "true to add to existing files instead of replacing them", "false"),
+                optional("splits", "how many files to spread records across", "1"),
+                optional("suffix", "the end of each file's name, such as .txt"),
+                optional("field", "write only this field, not the built record"),
+                optional("fields", "write these fields, separated by delimiter"),
+                optional("delimiter", "the separator in fields, also written between values"),
+                optional("isBinary", "true to write the field's bytes as they are", "false"))
+                .requireOneOf("file", "field");
+    }
 }

@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.Producer;
@@ -122,4 +124,13 @@ public class KafkaWriter extends DestinationWriter {
 
     }
 
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("brokerlist", "the Kafka brokers, as host:port,host:port"),
+                required("topic", "the topic to send to"),
+                required("keyfield", "the field whose value is each message's key"),
+                required("msgfield", "the field whose value is each message"));
+    }
 }

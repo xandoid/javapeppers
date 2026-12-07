@@ -3,6 +3,8 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
+
 /**
  * The NullWriter is a one-way trip to the bit bucket, but always indicates
  * success at the task.
@@ -27,5 +29,11 @@ public class NullWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** Takes no settings in a dataflow config; any it needs come from the properties file. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
     }
 }

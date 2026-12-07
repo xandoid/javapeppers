@@ -1,5 +1,7 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import static com.codeondemand.javapeppers.aleppo.common.Settings.*;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
@@ -235,4 +237,20 @@ public class HttpWriter extends DestinationWriter {
     private final List<byte[]> batch = new ArrayList<>();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("HttpWriter");
+
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.of(
+                required("url", "where to send records"),
+                optional("method", "POST, PUT or PATCH", "POST"),
+                optional("content_type", "the Content-Type header", "application/json"),
+                prefix("header.", "an extra request header, such as header.X-Api-Key"),
+                optional("user", "the user for Basic authentication"),
+                optional("password", "the password for Basic authentication"),
+                optional("batch_size", "records per request", "1"),
+                optional("timeout_seconds", "the time allowed to connect and for each request", "30"),
+                optional("retries", "how many times to retry a request that fails with 5xx, 429 or a connection error", "0"),
+                optional("retry_delay_ms", "the first wait between retries, doubling each time", "1000"));
+    }
 }

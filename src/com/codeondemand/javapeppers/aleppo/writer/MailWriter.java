@@ -1,5 +1,6 @@
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.habanero.util.secrets.SecretResolver;
 import com.codeondemand.javapeppers.aleppo.common.AleppoConstants;
 import com.codeondemand.javapeppers.aleppo.common.RecordCapsule;
@@ -136,5 +137,11 @@ public class MailWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** The settings this writer reads from its element in a dataflow config. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE; // its settings, if any, come from the properties file
     }
 }

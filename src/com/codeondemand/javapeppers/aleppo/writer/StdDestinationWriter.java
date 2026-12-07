@@ -3,6 +3,7 @@
  */
 package com.codeondemand.javapeppers.aleppo.writer;
 
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.IOException;
@@ -52,5 +53,11 @@ public class StdDestinationWriter extends DestinationWriter {
     public void activate() {
         // TODO Auto-generated method stub
 
+    }
+
+    /** Takes no settings in a dataflow config; any it needs come from the properties file. */
+    @Override
+    public Settings settings() {
+        return Settings.NONE;
     }
 }

@@ -28,8 +28,15 @@ on its `<dataflow>` element. The loader ignores this hint and fetches nothing:
 
 The schema covers what goes inside what, that every component names its
 class, and the values of the settings the framework reads (`doheader`,
-`minrows`, `maxrows`, `instances`, `iskey`). A component's own settings, such
-as a writer's `file` or `url`, are up to its class and aren't checked yet.
+`minrows`, `maxrows`, `instances`, `iskey`).
+
+A component's own settings, such as a writer's `file` or `url`, are checked
+against the list its class declares (`Configurable.settings()`): an unknown
+setting is rejected with a suggestion (`HttpWriter has no setting 'ulr' (did
+you mean 'url'?)`), and so is a missing required one. Every writer declares its
+settings; the other built-in components are being added. Components that don't
+declare their settings, including your own until you add a list, aren't
+checked.
 
 ## Passwords and other secrets
 

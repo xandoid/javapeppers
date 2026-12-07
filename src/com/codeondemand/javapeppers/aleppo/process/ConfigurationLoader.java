@@ -11,6 +11,8 @@ import com.codeondemand.javapeppers.aleppo.connector.RecordConnector;
 import com.codeondemand.javapeppers.aleppo.destination.RecordDestination;
 import com.codeondemand.javapeppers.aleppo.filter.RecordFilter;
 import com.codeondemand.javapeppers.aleppo.monitor.MonitorProcess;
+import com.codeondemand.javapeppers.aleppo.common.Configurable;
+import com.codeondemand.javapeppers.aleppo.common.Settings;
 import com.codeondemand.javapeppers.aleppo.parser.JSONParser;
 import com.codeondemand.javapeppers.aleppo.parser.NullRecordParser;
 import com.codeondemand.javapeppers.aleppo.parser.ParserFactory;
@@ -280,12 +282,14 @@ public class ConfigurationLoader {
             }
         }
 
+        checkSettings(retval, n);
         return retval;
     }
 
     private static SourceConcentrator createConcentrator(Element conc, RecordSource src) {
         SourceConcentrator retval = instantiate(conc, SourceConcentrator.class);
         retval.setSource(src);
+        checkSettings(retval, conc);
         return retval;
     }
 
@@ -295,6 +299,7 @@ public class ConfigurationLoader {
         for (int i = 0; i < srcs.getLength(); i++) {
             retval.setSource(createSource((Element) srcs.item(i)));
         }
+        checkSettings(retval, agg);
         return retval;
     }
 
@@ -313,6 +318,7 @@ public class ConfigurationLoader {
             }
             retval.initialize(arg);
         }
+        checkSettings(retval, n);
         return retval;
     }
 
@@ -387,6 +393,7 @@ public class ConfigurationLoader {
                 throw new ConfigException(describe(nl.item(0)) + ": " + name + " couldn't be set up");
             }
         }
+        checkSettings(retval, nl == null ? null : nl.item(0));
         return retval;
     }
 
@@ -423,6 +430,7 @@ public class ConfigurationLoader {
             }
 
         }
+        checkSettings(retval, nl == null ? null : nl.item(0));
         return retval;
     }
 
@@ -454,6 +462,7 @@ public class ConfigurationLoader {
             node.setProperties(props);
         }
         logger.debug(AleppoMessages.getString("RecordConnector.16") + retval); //$NON-NLS-1$
+        checkSettings(retval, n);
         return retval;
     }
 
@@ -525,15 +534,13 @@ public class ConfigurationLoader {
             retval.initialize(getAttributes(n));
         }
 
+        checkSettings(retval, n);
         return retval;
     }
 
     private DestinationWriter createWriter(NodeList nl) {
         DestinationWriter retval = null;
         String name = requiredClass(nl.item(0));
-        if (FILE_WRITERS.contains(name)) {
-            requireFile(nl.item(0), name);
-        }
         if (name.equals("com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter")) { //$NON-NLS-1$
             retval = new FileRecordWriter();
             retval.setPmap(getAttributes(nl.item(0)));
@@ -570,6 +577,7 @@ public class ConfigurationLoader {
             }
         }
 
+        checkSettings(retval, nl.item(0));
         return retval;
     }
 
@@ -612,6 +620,7 @@ public class ConfigurationLoader {
             logger.debug("Instantiated builder:" + retval); //$NON-NLS-1$
             retval.setProperties(props);
         }
+        checkSettings(retval, nl.item(0));
         return retval;
     }
 
@@ -635,12 +644,6 @@ public class ConfigurationLoader {
             AleppoConstants.ALEPPO_CONFIG_READER_TAG, AleppoConstants.ALEPPO_CONFIG_PARSER_TAG,
             AleppoConstants.ALEPPO_CONFIG_BUILDER_TAG, AleppoConstants.ALEPPO_CONFIG_WRITER_TAG,
             AleppoConstants.ALEPPO_CONFIG_RECORD_TAG, AleppoConstants.ALEPPO_CONFIG_FIELD_TAG);
-
-    /** Writers that write to a file named by "file", or by records when "field" is set. */
-    private static final Set<String> FILE_WRITERS = Set.of(
-            "com.codeondemand.javapeppers.aleppo.writer.FileRecordWriter",
-            "com.codeondemand.javapeppers.aleppo.writer.SplitFileWriter",
-            "com.codeondemand.javapeppers.aleppo.writer.GZIPDataFileWriter");
 
     /** dataflow.xsd, loaded once; null if it isn't on the classpath. */
     private static final class DataflowSchema {
@@ -744,6 +747,73 @@ public class ConfigurationLoader {
         return m;
     }
 
+    /**
+     * Checks an element's attributes against the settings its component
+     * declares (see {@link Configurable#settings()}): each attribute must be a
+     * setting it reads, and required ones must be given. Components that don't
+     * declare their settings aren't checked.
+     *
+     * @throws ConfigException naming the component and the setting
+     */
+    private static void checkSettings(Object component, Node n) {
+        if (n == null || !(component instanceof Configurable configurable)) {
+            return;
+        }
+        Settings settings = configurable.settings();
+        if (settings == null || !settings.isDeclared()) {
+            return;
+        }
+        String who = component.getClass().getSimpleName();
+        NamedNodeMap attributes = n.getAttributes();
+        for (int i = 0; i < attributes.getLength(); i++) {
+            String name = attributes.item(i).getNodeName();
+            if (name.equals(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS) || name.startsWith("xmlns") || name.contains(":")) {
+                continue;
+            }
+            if (settings.find(name).isEmpty()) {
+                throw new ConfigException(describe(n) + ": " + who + " has no setting '" + name + "'" + hint(name, settings));
+            }
+        }
+        for (Settings.Setting s : settings.list()) {
+            if (s.required() && !s.prefix() && isBlank(getAttributeFromNode(n, s.name()))) {
+                throw new ConfigException(describe(n) + ": " + who + " needs a '" + s.name() + "' setting ("
+                        + s.description() + ")");
+            }
+        }
+        for (List<String> group : settings.oneOfGroups()) {
+            if (group.stream().allMatch(name -> isBlank(getAttributeFromNode(n, name)))) {
+                throw new ConfigException(describe(n) + ": " + who + " needs a "
+                        + String.join(" or ", group.stream().map(g -> "'" + g + "'").toList()) + " setting");
+            }
+        }
+    }
+
+    /** " (did you mean 'url'?)", or the settings it does take, for an unknown setting. */
+    private static String hint(String name, Settings settings) {
+        if (settings.list().isEmpty()) {
+            return " (it takes no settings)";
+        }
+        String best = null;
+        int bestDistance = 3; // at most two edits
+        for (Settings.Setting s : settings.list()) {
+            String candidate = s.prefix() ? s.name() + name.substring(Math.min(name.length(), s.name().length())) : s.name();
+            int d = editDistance(name, candidate);
+            if (d < bestDistance) {
+                best = s.prefix() ? s.name() + "*" : s.name();
+                bestDistance = d;
+            }
+        }
+        if (best != null) {
+            return " (did you mean '" + best + "'?)";
+        }
+        return " (its settings are " + String.join(", ", settings.list().stream()
+                .map(s -> s.prefix() ? s.name() + "*" : s.name()).toList()) + ")";
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
     /** Rejects any element the loader doesn't know, suggesting the nearest known one. */
     private static void checkElements(Element e) {
         if (!KNOWN_ELEMENTS.contains(e.getNodeName())) {
@@ -821,16 +891,6 @@ public class ConfigurationLoader {
             throw new ConfigException(describe(n) + " has no class attribute");
         }
         return name.trim();
-    }
-
-    /** A file writer needs a file to write to, unless records name their files ("field"). */
-    private static void requireFile(Node n, String name) {
-        String file = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE);
-        String field = getAttributeFromNode(n, AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FIELD);
-        if ((file == null || file.isBlank()) && (field == null || field.isBlank())) {
-            throw new ConfigException(describe(n) + ": " + name.substring(name.lastIndexOf('.') + 1)
-                    + " needs a file setting (or field, to take file names from records)");
-        }
     }
 
     /**

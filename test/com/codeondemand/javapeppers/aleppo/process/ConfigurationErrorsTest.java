@@ -152,7 +152,78 @@ class ConfigurationErrorsTest {
     void aFileWriterWithoutAFileIsRejected() {
         String errors = rejected(flow(reader, "", builder + fileWriter("fiel=\"" + dir.resolve("out.csv") + "\"")));
 
-        assertMentions(errors, "FileRecordWriter", "needs a file");
+        assertMentions(errors, "FileRecordWriter has no setting 'fiel' (did you mean 'file'?)");
+    }
+
+    @Test
+    void aFileWriterWithNeitherFileNorFieldIsRejected() {
+        assertMentions(rejected(flow(reader, "", builder + fileWriter("append=\"true\""))),
+                "FileRecordWriter needs a 'file' or 'field' setting");
+    }
+
+    @Test
+    void aMisspelledSettingIsRejectedWithASuggestion() {
+        String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" ulr=\"http://localhost/x\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)),
+                "<writer> at dataflow/connector/destination: HttpWriter has no setting 'ulr' (did you mean 'url'?)");
+    }
+
+    @Test
+    void aMissingRequiredSettingIsRejected() {
+        String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" method=\"PUT\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)),
+                "HttpWriter needs a 'url' setting (where to send records)");
+    }
+
+    @Test
+    void anUnknownSettingWithNoNearMatchListsTheSettings() {
+        String writer = "<writer class=\"" + PKG + "writer.KafkaWriter\" brokerlist=\"b:9092\" topic=\"t\" "
+                + "keyfield=\"K\" msgfield=\"M\" compression=\"gzip\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)),
+                "KafkaWriter has no setting 'compression' (its settings are brokerlist, topic, keyfield, msgfield)");
+    }
+
+    @Test
+    void aWriterThatTakesNoSettingsRejectsAny() {
+        String writer = "<writer class=\"" + PKG + "writer.LogRecordWriter\" level=\"info\"/>";
+
+        assertMentions(rejected(flow(reader, "", builder + writer)), "LogRecordWriter has no setting 'level' (it takes no settings)");
+    }
+
+    @Test
+    void prefixedSettingsAreAccepted() {
+        String writer = "<writer class=\"" + PKG + "writer.HttpWriter\" url=\"http://localhost/x\" "
+                + "header.X-Api-Key=\"k\" header.X-Trace=\"t\"/>";
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
+    }
+
+    /** A writer that doesn't declare its settings, as code written outside the library may not. */
+    public static class UndeclaredWriter extends com.codeondemand.javapeppers.aleppo.writer.DestinationWriter {
+        public boolean write(Object data) {
+            return true;
+        }
+
+        public boolean close() {
+            return true;
+        }
+
+        public boolean reset() {
+            return true;
+        }
+
+        public void activate() {
+        }
+    }
+
+    @Test
+    void componentsThatDontDeclareSettingsAreNotChecked() {
+        String writer = "<writer class=\"" + UndeclaredWriter.class.getName() + "\" anything=\"goes\"/>";
+
+        assertNotNull(new ConfigurationLoader().initializeWithString(flow(reader, "", builder + writer)));
     }
 
     @Test
