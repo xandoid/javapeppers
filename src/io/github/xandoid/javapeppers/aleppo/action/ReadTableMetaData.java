@@ -130,7 +130,6 @@ public class ReadTableMetaData extends RecordProcessor {
         return retval;
     }
 
-
     public boolean doInitialization(RecordCapsule input) {
         boolean retval = true;
         if (pmap.containsKey("keypfx")) {
@@ -147,13 +146,6 @@ public class ReadTableMetaData extends RecordProcessor {
 
                 dbmgr.registerDriver(driver);
                 con = dbmgr.getConnection();
-                /*
-				 * try { stmt =
-				 * con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
-				 * java.sql.ResultSet.CONCUR_READ_ONLY); // System.out.println(
-				 * stmt); } catch (SQLException e) {
-				 * catch block e.printStackTrace(); }
-				 */
             } else {
                 logger.error("No properties available for initializing reader.");
                 retval = false;
@@ -245,7 +237,6 @@ public class ReadTableMetaData extends RecordProcessor {
     }
 
     protected void addField(RecordCapsule rc, String name, int type, Object value) {
-
 
         DataCapsule d = new DataCapsule(name, value);
         d.setMetaData("type", type);

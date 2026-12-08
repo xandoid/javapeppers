@@ -13,7 +13,6 @@ public abstract class Process implements Runnable {
     public Process() {
     }
 
-
     // ***********************************************************************
     // Public methods and data
     // ***********************************************************************
@@ -53,21 +52,6 @@ public abstract class Process implements Runnable {
     }
 
     private final ListenerList<ProcessListener> listeners = new ListenerList<>();
-
-
-/*	public void run() {
-		setChanged();
-		logger.debug( "Notifying "+ this.countObservers() + " Observer(s)");
-		synchronized(this ){
-			logger.debug("Process is a nop class, just notifying and quitting.");
-			try {
-				Thread.sleep(1500);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
-			}
-			notifyObservers();
-		}
-	}*/
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("Process");
 }
