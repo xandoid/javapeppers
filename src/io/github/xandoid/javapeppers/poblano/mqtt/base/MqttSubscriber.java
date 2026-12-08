@@ -73,7 +73,7 @@ public class MqttSubscriber implements MqttCallback {
      *
      * @param topic The topic that should be unsubscribed.
      */
-    public void unsubscibe(String topic) {
+    public void unsubscribe(String topic) {
 
         try {
             String[] theseTopics = new String[1];
@@ -85,6 +85,17 @@ public class MqttSubscriber implements MqttCallback {
             ex.printStackTrace();
             logger.error(ex.toString());
         }
+    }
+
+    /**
+     * The misspelled name unsubscribe had before 2.0.
+     *
+     * @param topic The topic that should be unsubscribed.
+     * @deprecated use {@link #unsubscribe(String)}; this name goes in 3.0
+     */
+    @Deprecated(since = "2.0", forRemoval = true)
+    public void unsubscibe(String topic) {
+        unsubscribe(topic);
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("MqttSubscriber");

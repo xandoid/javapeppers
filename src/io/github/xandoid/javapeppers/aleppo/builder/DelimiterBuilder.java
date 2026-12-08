@@ -32,14 +32,16 @@ public class DelimiterBuilder extends NullBuilder {
     }
 
     /**
-     * Reads the delimiter and timestamp settings. Returns false if there is no
-     * delimiter setting; the delimiter then stays as it was.
+     * Reads the delimiter and timestamp settings. Without a delimiter setting,
+     * the delimiter stays as it was.
      */
     public boolean doInitialization() {
-        boolean retval = false;
+        // The delimiter is optional: without it, the one given to the
+        // constructor (or none) is kept. This used to return false then,
+        // failing the setup of a builder configured as declared.
+        boolean retval = true;
         if (pmap.containsKey(AleppoConstants.ALEPPO_DELIMITER_KEY)) {
             this.delimiter = (String) pmap.get(AleppoConstants.ALEPPO_DELIMITER_KEY);
-            retval = true;
         } else {
             logger.debug("No value for delimiter found in the parameter map");
         }

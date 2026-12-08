@@ -2,6 +2,7 @@ package io.github.xandoid.javapeppers.aleppo.filter;
 
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
+import io.github.xandoid.javapeppers.testsupport.ClasspathFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -131,14 +132,40 @@ class FiltersTest {
         assertTrue(new BlockingFilter().initialize(params()));
     }
 
-    @Test
-    void transformFilterPassesEverythingUnchanged() {
-        // TransformFilter loads an XSLT stylesheet when given one but never
-        // applies it: today it is a pass-through.
-        TransformFilter f = configured(new TransformFilter());
-        RecordCapsule rec = record("V", 1);
+    private static final String OPEN_ONLY = """
+            <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+              <xsl:output method="text"/>
+              <xsl:template match="/"><xsl:value-of select="/record/STATUS = 'open'"/></xsl:template>
+            </xsl:stylesheet>""";
 
-        assertSame(rec, f.processRecord(rec));
+    @Test
+    void transformFilterPassesWhatTheStylesheetSaysIsTrue() {
+        // It used to load the stylesheet and pass every record.
+        try (ClasspathFile xsl = ClasspathFile.write(".xsl", OPEN_ONLY)) {
+            TransformFilter f = configured(new TransformFilter(), "file", xsl.name());
+            RecordCapsule open = record("ID", 1, "STATUS", "open");
+
+            assertSame(open, f.processRecord(open));
+            assertNull(f.processRecord(record("ID", 2, "STATUS", "closed")));
+            assertNull(f.processRecord(record("ID", 3)), "no STATUS: the test is false");
+        }
+    }
+
+    @Test
+    void transformFilterDropsARecordThatIsntValidXml() {
+        try (ClasspathFile xsl = ClasspathFile.write(".xsl", OPEN_ONLY)) {
+            TransformFilter f = configured(new TransformFilter(), "file", xsl.name());
+
+            assertNull(f.processRecord(record("not a name", "open", "STATUS", "open")));
+        }
+    }
+
+    @Test
+    void transformFilterNeedsAStylesheet() {
+        TransformFilter f = new TransformFilter();
+        f.initialize(params());
+
+        assertNull(f.processRecord(record("STATUS", "open")), "without one it passes nothing");
     }
 
     // ---- RandomPercentageFilter ---------------------------------------------------

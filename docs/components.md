@@ -377,7 +377,7 @@ Takes no settings.
 
 | Setting | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `file` | file |  |  | an XSLT stylesheet |
+| `file` | file | yes |  | the XSLT stylesheet that decides, on the classpath: output true to pass a record |
 
 ## `<transform>`
 
@@ -590,8 +590,8 @@ Doesn't declare its settings, so they aren't checked.
 | `max_lat` | number | yes |  | the grid's highest latitude |
 | `min_long` | number | yes |  | the grid's lowest longitude |
 | `max_long` | number | yes |  | the grid's highest longitude |
-| `lat_incr` | number | yes |  | the latitude step |
-| `long_incr` | number | yes |  | the longitude step |
+| `lat_incr` | number |  |  | the latitude step between grid points; without it, any latitude |
+| `long_incr` | number |  |  | the longitude step between grid points; without it, any longitude |
 | `lat_tag` | text | yes |  | the name of the latitude field |
 | `long_tag` | text | yes |  | the name of the longitude field |
 

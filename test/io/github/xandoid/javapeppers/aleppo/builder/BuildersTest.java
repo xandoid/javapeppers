@@ -49,6 +49,15 @@ class BuildersTest {
     // ---- DelimiterBuilder -------------------------------------------------------------
 
     @Test
+    void delimiterBuilderStartsWithoutADelimiterSetting() {
+        // The setting is optional; leaving it out used to fail the setup.
+        DelimiterBuilder b = new DelimiterBuilder("|");
+
+        assertTrue(b.initialize(params()));
+        assertEquals("a|1", b.buildRecord(record("A", "a", "B", 1)).toString().strip());
+    }
+
+    @Test
     void delimiterBuilderJoinsTrimmedValuesOnALine() {
         DelimiterBuilder b = new DelimiterBuilder(",");
 

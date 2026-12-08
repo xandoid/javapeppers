@@ -14,6 +14,11 @@ import java.util.TreeMap;
  * Adds a random location to each record: a latitude and longitude field
  * (lat_tag and long_tag), inside the bounds given by min_lat, max_lat, min_long
  * and max_long.
+ * <p>
+ * With lat_incr and long_incr, the locations are points of a grid: the minimum
+ * plus a whole number of steps, up to the maximum. (They used to be required
+ * but ignored.) Without them, any point within the bounds can be chosen, to
+ * five decimal places.
  */
 public class GridGeocodeGenerator extends RecordProcessor {
 
@@ -25,15 +30,16 @@ public class GridGeocodeGenerator extends RecordProcessor {
         if (params != null && params.length > 0 && params[0] instanceof TreeMap) {
             TreeMap<String, String> map = (TreeMap<String, String>) params[0];
 
-            if (map.containsKey("min_lat") && map.containsKey("max_lat") && map.containsKey("min_long") && map.containsKey("max_long") && map.containsKey("lat_incr") && map.containsKey("long_incr") && map.containsKey("lat_tag") && map.containsKey("long_tag")) {
-                min_lat = Double.valueOf(map.get("min_lat"));
-                max_lat = Double.valueOf(map.get("max_lat"));
-                min_long = Double.valueOf(map.get("min_long"));
-                max_long = Double.valueOf(map.get("max_long"));
+            if (map.containsKey("min_lat") && map.containsKey("max_lat") && map.containsKey("min_long")
+                    && map.containsKey("max_long") && map.containsKey("lat_tag") && map.containsKey("long_tag")) {
+                min_lat = Double.parseDouble(map.get("min_lat").trim());
+                max_lat = Double.parseDouble(map.get("max_lat").trim());
+                min_long = Double.parseDouble(map.get("min_long").trim());
+                max_long = Double.parseDouble(map.get("max_long").trim());
+                lat_incr = step(map.get("lat_incr"));
+                long_incr = step(map.get("long_incr"));
                 lat_tag = map.get("lat_tag");
                 long_tag = map.get("long_tag");
-                lat_range = (int) (100000 * (max_lat - min_lat));
-                long_range = (int) (100000 * (max_long - min_long));
                 retval = true;
             }
 
@@ -42,6 +48,30 @@ public class GridGeocodeGenerator extends RecordProcessor {
         // Remember it, so processRecord() doesn't initialize again.
         initialized = retval;
         return retval;
+    }
+
+    /** A grid step from a setting, or 0 (no grid) if it is missing, blank or not positive. */
+    private static double step(String value) {
+        if (value == null || value.isBlank()) {
+            return 0;
+        }
+        double d = Double.parseDouble(value.trim());
+        return d > 0 ? d : 0;
+    }
+
+    /**
+     * A random value from min up to max: a grid point (min plus a whole number
+     * of steps, max included if it is one) when step is positive, otherwise
+     * any value to five decimal places, max excluded.
+     */
+    private double pick(double min, double max, double step) {
+        if (step > 0) {
+            // The small allowance keeps max when rounding leaves it a hair short of a whole step.
+            long steps = (long) Math.floor((max - min) / step + 1e-9);
+            return min + (steps > 0 ? rangen.nextLong(steps + 1) : 0) * step;
+        }
+        int range = (int) (100000 * (max - min));
+        return min + (range > 0 ? rangen.nextInt(range) : 0) / 100000.0;
     }
 
     @Override
@@ -55,19 +85,20 @@ public class GridGeocodeGenerator extends RecordProcessor {
 
         if (initialized) {
 
-            double templat = (lat_range > 0 ? rangen.nextInt(lat_range) : 0) / 100000.0;
-            double templong = (long_range > 0 ? rangen.nextInt(long_range) : 0) / 100000.0;
-            DataCapsule dclat = new DataCapsule(lat_tag, min_lat + templat);
+            double lat = pick(min_lat, max_lat, lat_incr);
+            double lon = pick(min_long, max_long, long_incr);
+            DataCapsule dclat = new DataCapsule(lat_tag, lat);
             dclat.setMetaData("typeName", "REAL");
             dclat.setMetaData("type", java.sql.Types.REAL);
             dclat.setMetaData("length", 10);
-            DataCapsule dclong = new DataCapsule(long_tag, min_long + templong);
+            DataCapsule dclong = new DataCapsule(long_tag, lon);
             dclong.setMetaData("typeName", "REAL");
             dclong.setMetaData("type", java.sql.Types.REAL);
             dclong.setMetaData("length", 10);
 
-            logger.debug("added " + lat_tag + " with value:" + templong);
-            logger.debug("added " + long_tag + " with value:" + templat);
+            // (These used to log each field with the other's offset.)
+            logger.debug("added " + lat_tag + " with value:" + lat);
+            logger.debug("added " + long_tag + " with value:" + lon);
 
             input.addDataCapsule(dclat, false);
             input.addDataCapsule(dclong, false);
@@ -81,8 +112,8 @@ public class GridGeocodeGenerator extends RecordProcessor {
     private double min_lat = 0.0;
     private double max_lat = 0.0;
     private Random rangen = new Random();
-    private int lat_range = 0;
-    private int long_range = 0;
+    private double lat_incr = 0.0;
+    private double long_incr = 0.0;
     private String lat_tag = null;
     private String long_tag = null;
     private boolean initialized = false;
@@ -108,8 +139,8 @@ public class GridGeocodeGenerator extends RecordProcessor {
                 required("max_lat", "the grid's highest latitude").number(),
                 required("min_long", "the grid's lowest longitude").number(),
                 required("max_long", "the grid's highest longitude").number(),
-                required("lat_incr", "the latitude step").number(),
-                required("long_incr", "the longitude step").number(),
+                optional("lat_incr", "the latitude step between grid points; without it, any latitude").number(),
+                optional("long_incr", "the longitude step between grid points; without it, any longitude").number(),
                 required("lat_tag", "the name of the latitude field"),
                 required("long_tag", "the name of the longitude field"));
     }

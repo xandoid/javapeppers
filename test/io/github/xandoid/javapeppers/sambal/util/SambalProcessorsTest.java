@@ -52,6 +52,44 @@ class SambalProcessorsTest {
     }
 
     @Test
+    void gridGeocodesArePointsOfTheGrid() {
+        // lat_incr and long_incr used to be required but ignored.
+        TreeMap<String, String> m = grid();
+        m.put("lat_incr", "0.25");
+        m.put("long_incr", "0.5");
+        GridGeocodeGenerator g = new GridGeocodeGenerator();
+        assertTrue(g.initialize(new Object[]{m}));
+
+        java.util.Set<Double> lats = new java.util.TreeSet<>();
+        java.util.Set<Double> lons = new java.util.TreeSet<>();
+        for (int i = 0; i < 300; i++) {
+            RecordCapsule r = g.processRecord(record("ID", i));
+            lats.add((Double) r.getField("LAT").getData());
+            lons.add((Double) r.getField("LON").getData());
+        }
+
+        assertEquals(java.util.Set.of(40.0, 40.25, 40.5, 40.75, 41.0), lats, "both ends included");
+        assertEquals(java.util.Set.of(-75.0, -74.5, -74.0), lons);
+    }
+
+    @Test
+    void withoutStepsAnyPointInsideCanBeChosen() {
+        TreeMap<String, String> m = grid();
+        m.remove("lat_incr");
+        m.remove("long_incr");
+        GridGeocodeGenerator g = new GridGeocodeGenerator();
+        assertTrue(g.initialize(new Object[]{m}), "the steps are optional");
+
+        java.util.Set<Double> lats = new java.util.HashSet<>();
+        for (int i = 0; i < 50; i++) {
+            RecordCapsule r = g.processRecord(record("ID", i));
+            assertInGrid(r);
+            lats.add((Double) r.getField("LAT").getData());
+        }
+        assertTrue(lats.size() > 10, "not just grid points: " + lats);
+    }
+
+    @Test
     void gridGeocodesWorkWhenSetUpFromConfig() {
         GridGeocodeGenerator g = new GridGeocodeGenerator();
         TreeMap<String, Object> config = new TreeMap<>(grid());

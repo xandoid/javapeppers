@@ -14,8 +14,9 @@ import java.util.Properties;
 /**
  * Reports the outcome of a flow-control process: for each FlowResult in the
  * process token, its step's result, time, message and (on failure) error code
- * and reason, to standard output and/or the log, as the flowcontrol.* properties
- * say.
+ * and reason, to standard output and/or the log. The flowcontrol.to_stdout
+ * property (or flowcontrol.stdout) turns standard output off with false, and
+ * flowcontrol.log_results turns logging on with true.
  *
  * @author gfa
  */
@@ -41,8 +42,11 @@ public class FlowControlWriter extends DestinationWriter {
                 if (temp.containsKey("flowcontrol.log_results")) {
                     log_results = Boolean.parseBoolean(temp.getProperty("flowcontrol.log_results"));
                 }
-                if (temp.containsKey("flowcontrol.stdout")) {
-                    print_to_stdout = Boolean.parseBoolean(temp.getProperty("flowcontrol.to_stdout"));
+                // flowcontrol.to_stdout, or flowcontrol.stdout. (It used to check
+                // for one and read the other, so neither worked on its own.)
+                String stdout = temp.getProperty("flowcontrol.to_stdout", temp.getProperty("flowcontrol.stdout"));
+                if (stdout != null) {
+                    print_to_stdout = Boolean.parseBoolean(stdout.trim());
                 }
             }
 

@@ -46,7 +46,7 @@ public class ReadTableMetaData extends RecordProcessor {
             initialized = doInitialization(input);
         }
 
-        System.out.println(input.toString());
+        logger.debug(input.toString());
         if ((input.checkField("SCHEMA") || input.checkField("TABLE_SCHEMA")) && input.checkField("TABLE_NAME") && input.checkField("FIELDS") && con != null) {
             String schema = null;
             if (input.checkField("TABLE_SCHEMA")) {
@@ -106,7 +106,7 @@ public class ReadTableMetaData extends RecordProcessor {
                             // being used right now
                             int type = rsmd.getColumnType(i);
                             addField(foo, name, type, null);
-                            System.out.println(name + ":" + type);
+                            logger.debug(name + ":" + type);
                         }
 
                         input.addDataCapsule(foo, false);
@@ -115,7 +115,7 @@ public class ReadTableMetaData extends RecordProcessor {
 
                         rs.close();
 
-                        System.out.println(retval);
+                        logger.debug(retval);
 
                         stmt.close();
                     }

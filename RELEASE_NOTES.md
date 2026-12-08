@@ -84,6 +84,28 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **SimpleRecordConcentrator never returned totals.** It set each sum on the
+  record instead of the field, returned the last record read rather than its
+  totals, and never started over for a new key. Each record it returns now
+  holds the totals of one key's run of records.
+- **TransformFilter passed every record.** It loaded its stylesheet but never
+  used it. It now turns each record into XML (a `<record>` element with an
+  element per field), runs the stylesheet on it, and passes the record when
+  the output is `true`. Its `file` setting is now required.
+- **GridGeocodeGenerator ignored `lat_incr` and `long_incr`,** though they
+  were required. They are now optional, and when given the locations are
+  points of that grid (min, min + step, ... up to max). Its debug log no
+  longer swaps latitude and longitude.
+- **FlowControlWriter's standard-output switch didn't work:** it checked for
+  `flowcontrol.stdout` but read `flowcontrol.to_stdout`. Either name now
+  works.
+- **DelimiterBuilder failed to set up without a `delimiter` setting,**
+  though the setting is optional.
+- ReadTableMetaData printed every record to standard output; it now logs at
+  debug level.
+- `MqttSubscriber.unsubscibe` and `MqttReader.unsubscibe` are now
+  `unsubscribe`; the misspelled names stay, deprecated, until 3.0.
+
 - **A file writer that couldn't open its file was run anyway,** and the run
   failed on its first record with a NullPointerException. Now the config is
   rejected when it loads, before any record is read, saying why:

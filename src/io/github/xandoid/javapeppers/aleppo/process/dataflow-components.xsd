@@ -459,7 +459,7 @@ FixedFormatParser: the format file giving each field's name, type, position and 
                         <xs:annotation><xs:documentation>RandomPercentageFilter. Settings: pct.</xs:documentation></xs:annotation>
                     </xs:enumeration>
                     <xs:enumeration value="io.github.xandoid.javapeppers.aleppo.filter.TransformFilter">
-                        <xs:annotation><xs:documentation>TransformFilter. Settings: file.</xs:documentation></xs:annotation>
+                        <xs:annotation><xs:documentation>TransformFilter. Settings: file (required).</xs:documentation></xs:annotation>
                     </xs:enumeration>
                 </xs:restriction>
             </xs:simpleType>
@@ -475,7 +475,7 @@ FixedFormatParser: the format file giving each field's name, type, position and 
         </xs:attribute>
         <xs:attribute name="file" type="xs:string">
             <xs:annotation><xs:documentation>KeyFilter: the file of keys that pass, one per line (required; a file)
-TransformFilter: an XSLT stylesheet (a file)</xs:documentation></xs:annotation>
+TransformFilter: the XSLT stylesheet that decides, on the classpath: output true to pass a record (required; a file)</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="pct" type="xs:string">
             <xs:annotation><xs:documentation>RandomPercentageFilter: the percentage of records to pass, 0 to 100 (a whole number; default 100)</xs:documentation></xs:annotation>
@@ -747,7 +747,7 @@ FlowCountMonitorUI: true to show the time (true or false)</xs:documentation></xs
                         <xs:annotation><xs:documentation>FlowCtrlNode. Its settings aren't declared.</xs:documentation></xs:annotation>
                     </xs:enumeration>
                     <xs:enumeration value="io.github.xandoid.javapeppers.sambal.util.GridGeocodeGenerator">
-                        <xs:annotation><xs:documentation>GridGeocodeGenerator. Settings: min_lat (required), max_lat (required), min_long (required), max_long (required), lat_incr (required), long_incr (required), lat_tag (required), long_tag (required).</xs:documentation></xs:annotation>
+                        <xs:annotation><xs:documentation>GridGeocodeGenerator. Settings: min_lat (required), max_lat (required), min_long (required), max_long (required), lat_incr, long_incr, lat_tag (required), long_tag (required).</xs:documentation></xs:annotation>
                     </xs:enumeration>
                 </xs:restriction>
             </xs:simpleType>
@@ -803,13 +803,13 @@ ExecutePreparedStatement: the prefix of the db.* properties to use
 ReadTableMetaData: the prefix of the db.* properties to use</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="lat_incr" type="xs:string">
-            <xs:annotation><xs:documentation>GridGeocodeGenerator: the latitude step (required; a number)</xs:documentation></xs:annotation>
+            <xs:annotation><xs:documentation>GridGeocodeGenerator: the latitude step between grid points; without it, any latitude (a number)</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="lat_tag" type="xs:string">
             <xs:annotation><xs:documentation>GridGeocodeGenerator: the name of the latitude field (required)</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="long_incr" type="xs:string">
-            <xs:annotation><xs:documentation>GridGeocodeGenerator: the longitude step (required; a number)</xs:documentation></xs:annotation>
+            <xs:annotation><xs:documentation>GridGeocodeGenerator: the longitude step between grid points; without it, any longitude (a number)</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="long_tag" type="xs:string">
             <xs:annotation><xs:documentation>GridGeocodeGenerator: the name of the longitude field (required)</xs:documentation></xs:annotation>
