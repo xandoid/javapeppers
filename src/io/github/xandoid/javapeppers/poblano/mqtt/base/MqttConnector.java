@@ -1,7 +1,3 @@
-// --------------------------------------------------------------------------
-//  
-// --------------------------------------------------------------------------
-
 package io.github.xandoid.javapeppers.poblano.mqtt.base;
 
 import org.apache.logging.log4j.LogManager;
