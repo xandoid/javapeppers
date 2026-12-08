@@ -69,7 +69,7 @@ public class DataCapsule implements Serializable {
             this.name = name;
             retval = true;
         } else {
-            System.err.println(AleppoMessages.getString("DataCapsule.0")); //$NON-NLS-1$
+            System.err.println(AleppoMessages.getString("DataCapsule.0"));
         }
         return retval;
     }

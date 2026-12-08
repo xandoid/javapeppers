@@ -22,7 +22,7 @@ public class RESTConnectionSSL {
     private boolean intializeURL(String urlstring) {
         boolean retval = false;
         if (urlstring != null) {
-            String temp = urlstring.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
+            String temp = urlstring.replaceAll("\\s+", "+");
             try {
                 url = new URI(temp).toURL();
                 retval = true;
@@ -115,7 +115,7 @@ public class RESTConnectionSSL {
                 String str = null;
                 StringBuilder result = new StringBuilder();
                 while (in.ready() && (str = in.readLine()) != null) {
-                    result.append(str + " "); //$NON-NLS-1$
+                    result.append(str + " ");
                 }
                 retval = result.toString();
                 in.close();
@@ -129,7 +129,6 @@ public class RESTConnectionSSL {
                 try {
                     in.close();
                 } catch (IOException e1) {
-                    // TODO Auto-generated catch block
                     e1.printStackTrace();
                 }
             }
@@ -217,7 +216,6 @@ public class RESTConnectionSSL {
                     urlconn.disconnect();
                 }
             } catch (Exception e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
             }
             logger.error(e.toString() + "|" + request_string);

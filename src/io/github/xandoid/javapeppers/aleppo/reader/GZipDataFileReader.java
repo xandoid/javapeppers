@@ -18,7 +18,7 @@ public class GZipDataFileReader extends FileSourceReader {
         boolean retval = false;
 
         if (file != null) {
-            logger.debug(AleppoMessages.getString("FileSourceReader.4") //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("FileSourceReader.4")
                     + file.getName());
 
             try {
@@ -32,9 +32,9 @@ public class GZipDataFileReader extends FileSourceReader {
                         //read();
                         retval = true;
                     }
-                    logger.debug(AleppoMessages.getString("FileSourceReader.5")); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("FileSourceReader.5"));
                 } else {
-                    logger.error(AleppoMessages.getString("FileSourceReader.6") + file.getAbsolutePath()); //$NON-NLS-1$
+                    logger.error(AleppoMessages.getString("FileSourceReader.6") + file.getAbsolutePath());
                 }
             } catch (IOException ioe) {
                 logger.error(ioe.toString());

@@ -127,7 +127,6 @@ public class XSLTTransform extends RecordTransform {
             try {
                 retval = db.build(new StreamSource(new StringReader(input.getData().toString())));
             } catch (SaxonApiException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }

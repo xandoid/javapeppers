@@ -113,10 +113,10 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
                 DataCapsule dc = fc.getField(i);
                 if (dc != null) {
 
-                    boolean isNullable = !fc.isKey(dc.getName()); // $NON-NLS-1$
+                    boolean isNullable = !fc.isKey(dc.getName());
                     if (dc.getMetaData("typeName") != null && dc.getMetaData("length") != null) {
-                        sb.append(addColumn(dc.getName(), xlate(dc.getMetaData("typeName").toString(), dc.getMetaData("length").toString(), dc.getMetaData("scale").toString()), //$NON-NLS-1$
-                                Integer.parseInt((dc.getMetaData("length").toString())), Integer.parseInt((dc.getMetaData("scale").toString())), isNullable)); //$NON-NLS-1$
+                        sb.append(addColumn(dc.getName(), xlate(dc.getMetaData("typeName").toString(), dc.getMetaData("length").toString(), dc.getMetaData("scale").toString()),
+                                Integer.parseInt((dc.getMetaData("length").toString())), Integer.parseInt((dc.getMetaData("scale").toString())), isNullable));
                     }
                 }
                 colnum++;
@@ -136,21 +136,21 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
     private String addColumn(String name, String type, int len, int scale, boolean nullable) {
         StringBuilder sb = new StringBuilder();
         if (colnum > 0) {
-            sb.append(","); //$NON-NLS-1$
+            sb.append(",");
         }
         String newname = mapFieldName(name);
-        sb.append("\n     `" + newname + "` "); //$NON-NLS-1$ //$NON-NLS-2$
-        if (type.equalsIgnoreCase("CHAR")) { //$NON-NLS-1$
-            sb.append("CHAR(" + len + ") "); //$NON-NLS-1$ //$NON-NLS-2$
-        } else if (type.equalsIgnoreCase("VARCHAR")) { //$NON-NLS-1$
-            sb.append("VARCHAR(" + len + ") "); //$NON-NLS-1$ //$NON-NLS-2$
-        } else if (type.equalsIgnoreCase("DECIMAL")) { //$NON-NLS-1$
-            sb.append("DECIMAL(" + len + "," + scale + ") "); //$NON-NLS-1$
+        sb.append("\n     `" + newname + "` ");
+        if (type.equalsIgnoreCase("CHAR")) {
+            sb.append("CHAR(" + len + ") ");
+        } else if (type.equalsIgnoreCase("VARCHAR")) {
+            sb.append("VARCHAR(" + len + ") ");
+        } else if (type.equalsIgnoreCase("DECIMAL")) {
+            sb.append("DECIMAL(" + len + "," + scale + ") ");
         } else {
-            sb.append(type + " "); //$NON-NLS-1$
+            sb.append(type + " ");
         }
         if (!nullable) {
-            sb.append(" NOT NULL"); //$NON-NLS-1$
+            sb.append(" NOT NULL");
         }
         return sb.toString();
     }
@@ -160,7 +160,7 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
         if (partition != null) {
             retval = retval + "PARTITIONED BY (" + partition + ")\n";
         }
-        retval = retval + " ROW FORMAT " + format + " FIELDS TERMINATED BY '" + delim + "\' STORED AS TEXTFILE;\n"; //$NON-NLS-1$
+        retval = retval + " ROW FORMAT " + format + " FIELDS TERMINATED BY '" + delim + "\' STORED AS TEXTFILE;\n";
         // retval = retval + " LOCATION
         // \'/data/warehouse/example.db/"+source+"_"+schema + "_" +
         // table+"\';\n";
@@ -258,7 +258,6 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
     private String buildStart() {
 
         String tblname = "t_" + dbout + "_" + schema + "_e_" + table;
-        // //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
 
 
 

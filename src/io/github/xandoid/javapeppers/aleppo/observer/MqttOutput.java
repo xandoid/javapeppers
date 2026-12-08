@@ -21,7 +21,6 @@ public class MqttOutput extends NullObserver {
 
     public boolean close() {
         boolean retval = false;
-        // TODO Auto-generated method stub
         try {
             if (mqtt_pub != null) {
                 mqtt_pub.disconnect();
@@ -41,7 +40,6 @@ public class MqttOutput extends NullObserver {
             try {
                 mqtt_pub.publish(topics[0], ((String) pmap.get("initmsg")).getBytes(), bqos[0], false);
             } catch (MqttException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }
@@ -68,7 +66,6 @@ public class MqttOutput extends NullObserver {
                     try {
                         mqtt_pub.publish(topics[0], payload, bqos[0], false);
                     } catch (MqttException e) {
-                        // TODO Auto-generated catch block
                         logger.error(e.toString());
                     }
                 }
@@ -129,7 +126,6 @@ public class MqttOutput extends NullObserver {
             retval = true;
 
         } catch (MqttException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 

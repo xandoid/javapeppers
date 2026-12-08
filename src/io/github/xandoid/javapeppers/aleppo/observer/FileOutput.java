@@ -122,8 +122,8 @@ public class FileOutput extends NullObserver {
                 wrtr = new BufferedWriter(new FileWriter(file, append));
                 written.add(file.getAbsoluteFile());
                 currentFile = file.getAbsolutePath();
-                logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile //$NON-NLS-1$
-                        + AleppoMessages.getString("FileRecordDestination.6") + append); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile
+                        + AleppoMessages.getString("FileRecordDestination.6") + append);
 
                 retval = true;
             } catch (IOException ioe) {
@@ -183,7 +183,7 @@ public class FileOutput extends NullObserver {
             myfilename = MiscUtil.mapString(props, myfilename, "%");
         }
         try {
-            return myfilename.startsWith("file://") ? new File(new URI(myfilename)) : new File(myfilename); //$NON-NLS-1$
+            return myfilename.startsWith("file://") ? new File(new URI(myfilename)) : new File(myfilename);
         } catch (URISyntaxException | IllegalArgumentException e) {
             logger.error(e.toString());
             return null;

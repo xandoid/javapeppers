@@ -31,13 +31,13 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
         if (!this.initialized) {
             this.initialized = doInitialization();
             if (!this.initialized) {
-                logger.error(AleppoMessages.getString("AleppoProcess.0")); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("AleppoProcess.0"));
             }
         }
 
         if (process != null) {
 
-            logger.debug(AleppoMessages.getString("AleppoProcess.1") + process.toString()); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("AleppoProcess.1") + process.toString());
 
             process.setParameters(pmap);
             process.setProcessData(input);
@@ -55,7 +55,7 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
                 logger.error(e.toString());
             }
         } else {
-            logger.error(AleppoMessages.getString("AleppoProcess.2")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("AleppoProcess.2"));
         }
 
         // Only return a non-null value if the underlying Runnable successfully
@@ -69,8 +69,8 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
             }
         } else {
             if (process != null) {
-                logger.debug(AleppoMessages.getString("AleppoProcess.5") + //$NON-NLS-1$
-                        process.getClass().toString() + AleppoMessages.getString("AleppoProcess.6")); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("AleppoProcess.5") +
+                        process.getClass().toString() + AleppoMessages.getString("AleppoProcess.6"));
 
             }
         }
@@ -96,14 +96,14 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
                 if (temp instanceof AleppoRunnable) {
                     process = (AleppoRunnable) temp;
                     process.addRunnableListener(this);
-                    logger.debug(AleppoMessages.getString("AleppoProcess.7")  //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("AleppoProcess.7")
                             + process.getClass().toString());
                     retval = true;
                 } else {
 
                     // If not a runnable, then dump the object that was created.
                     temp = null;
-                    logger.error(AleppoMessages.getString("AleppoProcess.8")); //$NON-NLS-1$
+                    logger.error(AleppoMessages.getString("AleppoProcess.8"));
                 }
             } catch (ReflectiveOperationException e) {
                 logger.error(e);
@@ -122,8 +122,8 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
     public void runnableFinished(AleppoRunnable runnable, boolean success, FlowResult flowResult) {
         process_result = success;
         Object detail = flowResult != null ? flowResult : success;
-        logger.debug(AleppoMessages.getString("AleppoProcess.11") //$NON-NLS-1$
-                + runnable.getClass() + AleppoMessages.getString("AleppoProcess.12") + detail); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("AleppoProcess.11")
+                + runnable.getClass() + AleppoMessages.getString("AleppoProcess.12") + detail);
     }
 
     private boolean initialized = false;

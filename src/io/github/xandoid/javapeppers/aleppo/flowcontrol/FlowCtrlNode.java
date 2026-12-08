@@ -18,7 +18,7 @@ public class FlowCtrlNode extends AleppoProcess {
     /** Only FlowResult outcomes count; a plain success/failure is ignored. */
     @Override
     public void runnableFinished(AleppoRunnable runnable, boolean success, FlowResult flowResult) {
-        logger.debug(AleppoMessages.getString("FlowCtrlNode.0") + runnable.getClass().getCanonicalName()); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("FlowCtrlNode.0") + runnable.getClass().getCanonicalName());
         if (flowResult != null) {
             super.runnableFinished(runnable, success, flowResult);
         }

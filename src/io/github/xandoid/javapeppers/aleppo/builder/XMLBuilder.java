@@ -144,7 +144,7 @@ public class XMLBuilder extends NullBuilder {
         return "<?xml version=\"1.0\" encoding=\"utf-8\" ?>";
     }
 
-    protected String rootName = null; //$NON-NLS-1$
+    protected String rootName = null;
     protected boolean doPreamble = false;
 
     /** The settings this builder reads from its element in a dataflow config. */

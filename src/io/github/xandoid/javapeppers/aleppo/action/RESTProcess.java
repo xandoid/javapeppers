@@ -47,7 +47,7 @@ public class RESTProcess extends RecordProcessor {
             urlstring = (String) pmap.get(URL_STRING);
             retval = true;
         } else {
-            logger.error(AleppoMessages.getString("RESTProcess.0")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("RESTProcess.0"));
         }
         if (pmap.containsKey("username")) {
             username = (String) pmap.get("username");
@@ -74,7 +74,7 @@ public class RESTProcess extends RecordProcessor {
             // URLEncoder turns spaces into "+", matching the old behavior.
             String temp = input.replaceTokens(urlstring,
                     v -> java.net.URLEncoder.encode(v, java.nio.charset.StandardCharsets.UTF_8));
-            temp = temp.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
+            temp = temp.replaceAll("\\s+", "+");
             try {
                 retval = new URI(temp).toURL();
             } catch (IOException | URISyntaxException | IllegalArgumentException e) {
@@ -89,7 +89,7 @@ public class RESTProcess extends RecordProcessor {
         // Build the URL from this record so %field% tokens get its values.
         url = createURL(input);
         if (url == null) {
-            logger.error(AleppoMessages.getString("RESTProcess.4")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("RESTProcess.4"));
             return null;
         }
         try {
@@ -100,7 +100,7 @@ public class RESTProcess extends RecordProcessor {
                 String str = null;
                 StringBuilder result = new StringBuilder();
                 while ((str = in.readLine()) != null) {
-                    result.append(str + " "); //$NON-NLS-1$
+                    result.append(str + " ");
                 }
                 retval = result.toString();
                 in.close();
@@ -116,13 +116,13 @@ public class RESTProcess extends RecordProcessor {
         if (response != null && response.length() > 0) {
             input.addDataCapsule(new DataCapsule(REST_RESPONSE, response.toString()), false);
         } else {
-            input.addDataCapsule(new DataCapsule(REST_RESPONSE, AleppoMessages.getString("RESTProcess.5")), false); //$NON-NLS-1$
+            input.addDataCapsule(new DataCapsule(REST_RESPONSE, AleppoMessages.getString("RESTProcess.5")), false);
         }
         return input;
     }
 
-    public final static String REST_RESPONSE = "REST_RESPONSE"; //$NON-NLS-1$
-    public final static String URL_STRING = "url"; //$NON-NLS-1$
+    public final static String REST_RESPONSE = "REST_RESPONSE";
+    public final static String URL_STRING = "url";
     protected String username = null;
     protected String password = null;
     protected URL url = null;

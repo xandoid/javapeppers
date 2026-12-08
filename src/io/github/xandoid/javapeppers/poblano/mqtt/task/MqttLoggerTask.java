@@ -7,12 +7,10 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class MqttLoggerTask extends MqttTaskNode {
 
     public MqttLoggerTask() {
-        // TODO Auto-generated constructor stub
     }
 
     public MqttLoggerTask(String name) {
         super(name);
-        // TODO Auto-generated constructor stub
     }
 
     protected void processPayload(byte[] data) {

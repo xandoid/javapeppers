@@ -41,7 +41,6 @@ public class XMLDocReader extends FileSourceReader {
         try {
             dbldr = SafeXmlParsers.newDocumentBuilder();
         } catch (ParserConfigurationException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 

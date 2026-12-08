@@ -24,7 +24,6 @@ public class JMSTopicWriter extends DestinationWriter {
                 c.close();
             }
         } catch (JMSException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return true;
@@ -85,7 +84,6 @@ public class JMSTopicWriter extends DestinationWriter {
             prod = session.createProducer(topic);
             retval = true;
         } catch (JMSException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;
@@ -100,7 +98,6 @@ public class JMSTopicWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

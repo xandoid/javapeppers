@@ -24,7 +24,6 @@ public class MqttWriter extends DestinationWriter {
     @Override
     public boolean close() {
         boolean retval = false;
-        // TODO Auto-generated method stub
         try {
             if (mqtt_pub != null) {
                 mqtt_pub.disconnect();
@@ -38,7 +37,6 @@ public class MqttWriter extends DestinationWriter {
 
     @Override
     public boolean reset() {
-        // TODO Auto-generated method stub
         return false;
     }
 
@@ -51,7 +49,6 @@ public class MqttWriter extends DestinationWriter {
             try {
                 mqtt_pub.publish(topics[0], ((String) pmap.get("initmsg")).getBytes(), bqos[0], false);
             } catch (MqttException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
 
@@ -197,7 +194,6 @@ public class MqttWriter extends DestinationWriter {
             retval = true;
 
         } catch (MqttException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 

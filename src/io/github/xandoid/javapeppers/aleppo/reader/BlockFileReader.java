@@ -50,12 +50,12 @@ public class BlockFileReader extends SourceReader {
                 rdr = null;
                 endOfRecords = true;
                 retval = true;
-                logger.debug(this.toString() + AleppoMessages.getString("FileSourceReader.9")); //$NON-NLS-1$
+                logger.debug(this.toString() + AleppoMessages.getString("FileSourceReader.9"));
             } catch (IOException e) {
                 logger.error(e.toString());
             }
         } else {
-            logger.error(AleppoMessages.getString("FileSourceReader.0")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("FileSourceReader.0"));
         }
         return retval;
     }
@@ -82,10 +82,10 @@ public class BlockFileReader extends SourceReader {
             decode = true;
         }
 
-        logger.debug(AleppoMessages.getString("FileSourceReader.1")); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("FileSourceReader.1"));
         File f = null;
         URI uri = null;
-        if (filename.startsWith("file://")) { //$NON-NLS-1$
+        if (filename.startsWith("file://")) {
             try {
                 uri = new URI(filename);
             } catch (URISyntaxException e) {
@@ -100,7 +100,7 @@ public class BlockFileReader extends SourceReader {
         if (f != null && f.isFile()) {
             retval = initialize(f);
         } else {
-            logger.error(f + AleppoMessages.getString("FileSourceReader.3")); //$NON-NLS-1$
+            logger.error(f + AleppoMessages.getString("FileSourceReader.3"));
         }
         return retval;
     }
@@ -115,7 +115,7 @@ public class BlockFileReader extends SourceReader {
         boolean retval = false;
 
         if (file != null) {
-            logger.debug(AleppoMessages.getString("FileSourceReader.4") //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("FileSourceReader.4")
                     + file.getName());
 
             try {
@@ -140,10 +140,10 @@ public class BlockFileReader extends SourceReader {
                             // read();
                             retval = true;
                         }
-                        logger.debug(AleppoMessages.getString("FileSourceReader.5")); //$NON-NLS-1$
+                        logger.debug(AleppoMessages.getString("FileSourceReader.5"));
                     }
                 } else {
-                    logger.error(AleppoMessages.getString("FileSourceReader.6") + file.getAbsolutePath()); //$NON-NLS-1$
+                    logger.error(AleppoMessages.getString("FileSourceReader.6") + file.getAbsolutePath());
                 }
             } catch (IOException ioe) {
                 logger.error(ioe.toString());
@@ -205,7 +205,7 @@ public class BlockFileReader extends SourceReader {
                         }
                         // See if that was the last record.n
                         if (!rdr.ready()) {
-                            logger.debug(AleppoMessages.getString("FileSourceReader.7") + currentFile); //$NON-NLS-1$
+                            logger.debug(AleppoMessages.getString("FileSourceReader.7") + currentFile);
                             endOfRecords = true;
                             retval = bigbuff.toString();
                         }
@@ -213,7 +213,7 @@ public class BlockFileReader extends SourceReader {
                 }
             }
         } catch (java.io.EOFException eofe) {
-            logger.error(AleppoMessages.getString("FileSourceReader.8")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("FileSourceReader.8"));
             endOfRecords = true;
             retval = bigbuff.toString();
         } catch (IOException ioe) {

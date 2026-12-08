@@ -173,7 +173,6 @@ public class UIDisplay extends UIRecordWriter implements ActionListener {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

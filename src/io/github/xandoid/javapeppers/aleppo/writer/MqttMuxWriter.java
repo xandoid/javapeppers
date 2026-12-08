@@ -39,7 +39,6 @@ public class MqttMuxWriter extends DestinationWriter {
 
     @Override
     public boolean reset() {
-        // TODO Auto-generated method stub
         return false;
     }
 
@@ -158,7 +157,6 @@ public class MqttMuxWriter extends DestinationWriter {
                     thread.start();
                     retval = true;
                 } catch (MqttException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             }
@@ -177,7 +175,6 @@ public class MqttMuxWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

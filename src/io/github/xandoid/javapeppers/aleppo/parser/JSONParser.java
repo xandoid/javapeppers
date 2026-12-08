@@ -60,7 +60,6 @@ public class JSONParser extends NullRecordParser {
     }
 
     public boolean doInitialization() {
-        // TODO Auto-generated method stub
         if (pmap.containsKey("fields")) {
             StringTokenizer stok = new StringTokenizer((String) pmap.get("fields"), "|");
             while (stok.hasMoreTokens()) {
@@ -128,7 +127,6 @@ public class JSONParser extends NullRecordParser {
     // }
     //
     // private static DataCapsule getDataCapsule(String string) {
-    // // TODO Auto-generated method stub
     // DataCapsule retval = null;
     // StringTokenizer stok1 = new StringTokenizer(string, "|");
     // String name = stok1.nextToken();
@@ -186,7 +184,6 @@ public class JSONParser extends NullRecordParser {
     // }
     //
     // public void setProperties(Properties props) {
-    // // TODO Auto-generated method stub
     //
     // }
     //

@@ -110,7 +110,6 @@ public class DBRecordWriter extends DestinationWriter {
                 try {
                     pstmt.setObject(i + 1, bar);
                 } catch (SQLException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             }
@@ -138,8 +137,8 @@ public class DBRecordWriter extends DestinationWriter {
         }
         if (data instanceof RecordCapsule) {
             RecordCapsule rc = (RecordCapsule) data;
-            StringBuilder sbuff = new StringBuilder("insert into " + //$NON-NLS-1$
-                    dbschema + "." + dbtable + "( "); //$NON-NLS-1$ //$NON-NLS-2$
+            StringBuilder sbuff = new StringBuilder("insert into " +
+                    dbschema + "." + dbtable + "( ");
             types = new int[rc.getFieldCount()];
             String comma = new String();
             if (con == null || typeTable == null) {
@@ -156,9 +155,9 @@ public class DBRecordWriter extends DestinationWriter {
                 }
                 types[idx] = typeTable.get(column);
                 sbuff.append(comma + column);
-                comma = ","; //$NON-NLS-1$
+                comma = ",";
             }
-            sbuff.append(") values( "); //$NON-NLS-1$
+            sbuff.append(") values( ");
             comma = new String();
             String quote = new String();
             for (int i = 0; i < rc.getFieldCount(); i++) {
@@ -167,13 +166,13 @@ public class DBRecordWriter extends DestinationWriter {
                 if (types[i] == java.sql.Types.CHAR || types[i] == java.sql.Types.VARCHAR || types[i] == java.sql.Types.DATE || types[i] == java.sql.Types.TIMESTAMP || types[i] == java.sql.Types.LONGVARCHAR || types[i] == java.sql.Types.OTHER) {
 
                     // Not using quotes anymore since using prepared statements
-                    quote = ""; //$NON-NLS-1$
+                    quote = "";
 
                 }
-                sbuff.append(quote + "?" + quote); //$NON-NLS-1$
-                comma = ","; //$NON-NLS-1$
+                sbuff.append(quote + "?" + quote);
+                comma = ",";
             }
-            sbuff.append(")"); //$NON-NLS-1$
+            sbuff.append(")");
 
             try {
                 pstmt = con.prepareStatement(sbuff.toString());
@@ -226,14 +225,14 @@ public class DBRecordWriter extends DestinationWriter {
             keypfx = pmap.get("keypfx").toString();
         }
 
-        String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
-        String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
+        String dburl = props.getProperty(keypfx + "db.url");
+        String dbuser = props.getProperty(keypfx + "db.uid");
         String dbpwd = SecretResolver.password(props, keypfx + "db.pwd",
                 Boolean.parseBoolean(props.getProperty(keypfx + "db.encrypted.pwd", "false")));
 
-        dbtable = props.getProperty(keypfx + "db.table"); //$NON-NLS-1$
-        dbschema = props.getProperty(keypfx + "db.schema"); //$NON-NLS-1$
-        String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$
+        dbtable = props.getProperty(keypfx + "db.table");
+        dbschema = props.getProperty(keypfx + "db.schema");
+        String driver = props.getProperty(keypfx + "db.driver");
 
         // Register the database driver.
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
@@ -259,8 +258,8 @@ public class DBRecordWriter extends DestinationWriter {
                                 logger.error(e.toString());
                             }
                         } else {
-                            retval = stmt.execute("Select * from " + dbschema + "." + dbtable + //$NON-NLS-1$ //$NON-NLS-2$
-                                    " fetch first row only"); //$NON-NLS-1$
+                            retval = stmt.execute("Select * from " + dbschema + "." + dbtable +
+                                    " fetch first row only");
                             try (ResultSet rs = stmt.getResultSet()) {
                                 if (rs != null) {
                                     ResultSetMetaData rsmd = rs.getMetaData();
@@ -344,7 +343,6 @@ public class DBRecordWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

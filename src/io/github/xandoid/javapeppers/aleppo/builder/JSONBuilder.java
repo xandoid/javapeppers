@@ -31,7 +31,6 @@ public class JSONBuilder extends NullBuilder {
     }
 
     public Object buildHeader(RecordCapsule r) {
-        // TODO Auto-generated method stub
         return "";
     }
 
@@ -59,7 +58,6 @@ public class JSONBuilder extends NullBuilder {
 
     @Override
     public boolean doInitialization() {
-        // TODO Auto-generated method stub
         if (pmap.containsKey("fields")) {
 
             StringTokenizer stok = new StringTokenizer((String) pmap.get("fields"), "|");

@@ -23,7 +23,6 @@ public class FieldDecoder extends RecordTransform {
             try (GZIPInputStream gzis = new GZIPInputStream(new ByteArrayInputStream(zipped))) {
                 input.getField(field).setData(new String(gzis.readAllBytes(), StandardCharsets.UTF_8));
             } catch (IOException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }
@@ -46,7 +45,6 @@ public class FieldDecoder extends RecordTransform {
 
     @Override
     public RecordCapsule doTransform(RecordCapsule input) {
-        // TODO Auto-generated method stub
         return null;
     }
 

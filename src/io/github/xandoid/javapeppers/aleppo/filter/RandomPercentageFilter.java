@@ -30,11 +30,11 @@ public class RandomPercentageFilter extends RecordFilter {
 
             filterPct = Integer.parseInt((String) pmap.get(AleppoConstants.ALEPPO_FILTER_PCT_KEY));
             if (filterPct >= 0 && filterPct <= 100) {
-                logger.debug(AleppoMessages.getString("RandomPercentageFilter.0") + filterPct); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("RandomPercentageFilter.0") + filterPct);
                 initialized = true;
                 retval = true;
             } else {
-                logger.error(AleppoMessages.getString("RandomPercentageFilter.1") + filterPct); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("RandomPercentageFilter.1") + filterPct);
                 retval = false;
             }
         }
@@ -63,10 +63,10 @@ public class RandomPercentageFilter extends RecordFilter {
                 // (A feedback term here used to pull the rate toward 50%, and
                 // a pct of 90 or more used to pass everything.)
                 if (rangen.nextDouble() >= filterPct / 100.0) {
-                    logger.debug(AleppoMessages.getString("RandomPercentageFilter.2") + input.toString()); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("RandomPercentageFilter.2") + input.toString());
                     retval = null;
                 } else {
-                    logger.debug(AleppoMessages.getString("RandomPercentageFilter.3") + input.toString()); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("RandomPercentageFilter.3") + input.toString());
                 }
             }
         }

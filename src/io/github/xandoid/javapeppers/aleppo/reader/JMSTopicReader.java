@@ -25,7 +25,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
                 c.close();
             }
         } catch (JMSException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return true;
@@ -74,7 +73,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
             consumer.setMessageListener(this);
             retval = true;
         } catch (JMSException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;
@@ -95,7 +93,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
             try {
                 messages.add(msg.getText());
             } catch (JMSException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         } else {

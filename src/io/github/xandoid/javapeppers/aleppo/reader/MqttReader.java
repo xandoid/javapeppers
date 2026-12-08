@@ -19,7 +19,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
     @Override
     public boolean close() {
-        // TODO Auto-generated method stub
         try {
             if (mqtt_sub != null) {
                 mqtt_sub.disconnect();
@@ -32,7 +31,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
     @Override
     public boolean reset() {
-        // TODO Auto-generated method stub
         return true;
     }
 
@@ -43,7 +41,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
             //Thread.yield();
@@ -117,7 +114,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
             retval = true;
         } catch (MqttException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 
@@ -196,7 +192,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken arg0) {
-        // TODO Auto-generated method stub
 
     }
 

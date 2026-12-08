@@ -11,7 +11,6 @@ import java.sql.Statement;
 public class DbQueryApp extends DbApplication {
 
     public DbQueryApp() {
-        // TODO Auto-generated constructor stub
     }
 
     public void initialize(String[] args) {

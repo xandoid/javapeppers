@@ -128,7 +128,7 @@ public class ConnectorMultiplexer implements ConnectorListener {
         boolean retval = false;
         if (m >= RecordConnector.CONNECT_MODE_MIN && m <= RecordConnector.CONNECT_MODE_MAX) {
             mode = m;
-            logger.debug(this.toString() + AleppoMessages.getString("ConnectorMultiplexer.0") + mode); //$NON-NLS-1$
+            logger.debug(this.toString() + AleppoMessages.getString("ConnectorMultiplexer.0") + mode);
             retval = true;
         }
         return retval;
@@ -136,7 +136,7 @@ public class ConnectorMultiplexer implements ConnectorListener {
 
     public synchronized void connectorFinished(RecordConnector connector, long delivered, boolean succeeded) {
 
-        logger.debug(AleppoMessages.getString("ConnectorMultiplexer.1") + connector + AleppoMessages.getString("ConnectorMultiplexer.2") //$NON-NLS-1$ //$NON-NLS-2$
+        logger.debug(AleppoMessages.getString("ConnectorMultiplexer.1") + connector + AleppoMessages.getString("ConnectorMultiplexer.2")
                 + delivered);
         decrementActiveSrcCount();
         // While setup is still in progress, initialized() sends the

@@ -53,7 +53,6 @@ public class EncryptionTransform extends RecordTransform {
                 }
             } catch (Exception e) {
                 retval = false;
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }
@@ -76,7 +75,6 @@ public class EncryptionTransform extends RecordTransform {
             retval = kf.generatePublic(spec);
 
         } catch (IOException | InvalidKeySpecException | NoSuchAlgorithmException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 

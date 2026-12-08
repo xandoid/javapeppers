@@ -62,7 +62,6 @@ public class BaseApplication {
      * @param args
      */
     public static void main(String[] args) {
-        // TODO Auto-generated method stub
     }
 
     protected Properties properties = null;

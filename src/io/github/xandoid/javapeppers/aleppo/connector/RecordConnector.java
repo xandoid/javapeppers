@@ -67,7 +67,7 @@ public class RecordConnector extends FlowNode implements Runnable {
             dst.add(destination);
             retval = true;
         } else {
-            logger.debug(AleppoMessages.getString("RecordConnector.19")); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.19"));
         }
         return retval;
     }
@@ -81,13 +81,13 @@ public class RecordConnector extends FlowNode implements Runnable {
                 src.setProperties(props);
             }
             dst.add(destination);
-            logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.0") //$NON-NLS-1$
-                    + src.toString() + AleppoMessages.getString("RecordConnector.1") + destination.toString()); //$NON-NLS-1$
+            logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.0")
+                    + src.toString() + AleppoMessages.getString("RecordConnector.1") + destination.toString());
             retval = true;
         } else {
-            logger.debug(AleppoMessages.getString("RecordConnector.5"));                //$NON-NLS-1$
-            logger.debug(AleppoMessages.getString("RecordConnector.6") + source +       //$NON-NLS-1$
-                    AleppoMessages.getString("RecordConnector.7") + destination);  //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.5"));
+            logger.debug(AleppoMessages.getString("RecordConnector.6") + source +
+                    AleppoMessages.getString("RecordConnector.7") + destination);
 
         }
         return retval;
@@ -134,7 +134,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         if (procs != null && procs.length > 0) {
             for (RecordProcessor proc : procs) {
                 if (proc != null && proc instanceof RecordProcessor) {
-                    logger.debug(AleppoMessages.getString("RecordConnector.2") + proc.getClass()); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("RecordConnector.2") + proc.getClass());
                     processors.add(proc);
 
                 } else {
@@ -155,7 +155,7 @@ public class RecordConnector extends FlowNode implements Runnable {
     public boolean moveRecord() {
         boolean retval = false;
 
-        logger.debug(AleppoMessages.getString("RecordConnector.8") + src); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("RecordConnector.8") + src);
 
         if (src != null) {
 
@@ -167,7 +167,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                 fail("reading record " + (read + 1) + " failed: " + e);
                 return false;
             }
-            logger.debug(AleppoMessages.getString("RecordConnector.9") + recin); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.9") + recin);
 
             // If there is a record, then process it and push it to
             // the destination
@@ -180,7 +180,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                 retval = true;
                 if (processors != null && processors.size() > 0) {
                     for (int i = 0; i < processors.size(); i++) {
-                        logger.debug(AleppoMessages.getString("RecordConnector.10") + processors.elementAt(i)); //$NON-NLS-1$
+                        logger.debug(AleppoMessages.getString("RecordConnector.10") + processors.elementAt(i));
                         try {
                             recin = processors.elementAt(i).processRecord(recin);
                         } catch (Exception e) {
@@ -191,7 +191,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                             break;
                         }
                         if (recin == null) {
-                            logger.debug(AleppoMessages.getString("RecordConnector.20") + //$NON-NLS-1$
+                            logger.debug(AleppoMessages.getString("RecordConnector.20") +
                                     processors.elementAt(i).getClass().toString());
                             break;
                         }
@@ -237,7 +237,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                     }
 
 
-                    logger.debug(AleppoMessages.getString("RecordConnector.11") + recin); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("RecordConnector.11") + recin);
                 }
             }
             // GFA: Changed the concept of moved to mean move attempts, rather than data moving through the
@@ -252,7 +252,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         // Start with a negative return value in case the system fails to move anything.
         long retval = 0;
         failure = null;
-        logger.debug(AleppoMessages.getString("RecordConnector.12") + doHeader + AleppoMessages.getString("RecordConnector.13") + maxrows); //$NON-NLS-1$ //$NON-NLS-2$
+        logger.debug(AleppoMessages.getString("RecordConnector.12") + doHeader + AleppoMessages.getString("RecordConnector.13") + maxrows);
         if (dst != null || src != null) {
 
 //			if (doHeader && dst != null && src != null) {
@@ -260,7 +260,7 @@ public class RecordConnector extends FlowNode implements Runnable {
 //				for (int i = 0; i < dst.size(); i++) {
 //					if (processors != null && processors.size() > 0) {
 //						for (int j = 0; j < processors.size(); i++) {
-//							logger.debug(AleppoMessages.getString("RecordConnector.14") + processors.elementAt(j)); //$NON-NLS-1$
+//							logger.debug(AleppoMessages.getString("RecordConnector.14") + processors.elementAt(j));
 //							temp = processors.elementAt(j).processRecord(temp);
 //							if (temp == null) {
 //								break;
@@ -275,7 +275,7 @@ public class RecordConnector extends FlowNode implements Runnable {
 //			}
 
             while (moved < maxrows && moveRecord()) {
-                logger.debug(AleppoMessages.getString("RecordConnector.15") + moved); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("RecordConnector.15") + moved);
                 Thread.yield();
             }
             retval = moved;
@@ -314,7 +314,7 @@ public class RecordConnector extends FlowNode implements Runnable {
     }
 
     public boolean addProcess(RecordProcessor f) {
-        logger.debug(AleppoMessages.getString("RecordConnector.16") + f); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("RecordConnector.16") + f);
         processors.add(f);
         return true;
     }
@@ -323,7 +323,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         boolean retval = false;
         if (l >= 0) {
             minrows = l;
-            logger.debug(AleppoMessages.getString("RecordConnector.24") + l); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.24") + l);
             retval = true;
         }
         return retval;
@@ -333,7 +333,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         boolean retval = false;
         if (l > 0) {
             maxrows = l;
-            logger.debug(AleppoMessages.getString("RecordConnector.17") + l); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.17") + l);
             retval = true;
         }
         return retval;
@@ -343,7 +343,7 @@ public class RecordConnector extends FlowNode implements Runnable {
         boolean retval = false;
         if (m >= CONNECT_MODE_MIN && m <= CONNECT_MODE_MAX) {
             mode = m;
-            logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.3") + mode); //$NON-NLS-1$
+            logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.3") + mode);
             retval = true;
         }
         return retval;
@@ -362,9 +362,9 @@ public class RecordConnector extends FlowNode implements Runnable {
             props = MiscUtil.loadXMLPropertiesFile((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE));
 
             if (props == null) {
-                logger.error(AleppoMessages.getString("RecordConnector.21")); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("RecordConnector.21"));
             } else {
-                logger.debug(AleppoMessages.getString("RecordConnector.22")); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("RecordConnector.22"));
                 // Add all the current environment variables to the properties.
                 Map<String, String> sysenv = System.getenv();
                 for (String key : sysenv.keySet()) {
@@ -390,7 +390,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                 this.setMaxRows(Long.parseLong((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_MAXROWS)));
             }
         } catch (NumberFormatException e) {
-            logger.error(AleppoMessages.getString("RecordConnector.18") //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("RecordConnector.18")
                     + AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_MAXROWS);
         }
         try {
@@ -398,7 +398,7 @@ public class RecordConnector extends FlowNode implements Runnable {
                 this.setMinRows(Long.parseLong((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_MINROWS)));
             }
         } catch (NumberFormatException e) {
-            logger.error(AleppoMessages.getString("RecordConnector.18") //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("RecordConnector.18")
                     + AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_MAXROWS);
         }
 
@@ -417,14 +417,14 @@ public class RecordConnector extends FlowNode implements Runnable {
             }
         } else {
             recin.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_PROPERTIES_KEY, props.clone());
-            logger.debug(AleppoMessages.getString("RecordConnector.23"));                 //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("RecordConnector.23"));
         }
         return true;
     }
 
     public void run() {
 
-        logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.4")); //$NON-NLS-1$
+        logger.debug(this.toString() + AleppoMessages.getString("RecordConnector.4"));
         // moveAll() returns -1 when fewer than minrows records were read; a record
         // that couldn't be read, processed or written also fails the run.
         boolean minRowsMet = moveAll() >= 0L;

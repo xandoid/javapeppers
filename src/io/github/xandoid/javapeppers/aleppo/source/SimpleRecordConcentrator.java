@@ -38,7 +38,6 @@ public class SimpleRecordConcentrator extends SourceConcentrator {
 
     @Override
     public RecordCapsule buildHeaderObject(RecordCapsule headerRecord) {
-        // TODO Auto-generated method stub
         return headerRecord;
     }
 

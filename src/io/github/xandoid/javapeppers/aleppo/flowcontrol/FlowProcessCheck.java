@@ -66,9 +66,9 @@ public class FlowProcessCheck extends AleppoRunnable {
         int okcount = 0;
         int stepcount = 0;
         int oldstep = 0;
-        String db_schema = props.getProperty("db.etl.schema"); //$NON-NLS-1$
-        String step_table = props.getProperty("db.table.flow_status"); //$NON-NLS-1$
-        String trigger_table = props.getProperty("db.table.flow_trigger"); //$NON-NLS-1$
+        String db_schema = props.getProperty("db.etl.schema");
+        String step_table = props.getProperty("db.table.flow_status");
+        String trigger_table = props.getProperty("db.table.flow_trigger");
         addNewTrigger = Boolean.parseBoolean(props.getProperty("flow_add_trigger", "false"));
 
         String sqlString = "Select step_number,step_status from " + db_schema + "." + step_table + " where FLOW_ID = " + flow_id + " and CFG_ID =" + cfg_id + " order by step_number";
@@ -139,11 +139,11 @@ public class FlowProcessCheck extends AleppoRunnable {
     private Connection buildDBConnection() {
         Connection retval = null;
 
-        String dburl = props.getProperty("db.url"); //$NON-NLS-1$
-        String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
+        String dburl = props.getProperty("db.url");
+        String dbuser = props.getProperty("db.uid");
         String dbpwd = null;
         dbpwd = SecretResolver.password(props, "db.pwd", "true".equals(props.getProperty("db.encrypted.pwd")));
-        String driver = props.getProperty("db.driver"); //$NON-NLS-1$
+        String driver = props.getProperty("db.driver");
 
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
         dbmgr.registerDriver(driver);

@@ -32,7 +32,6 @@ public class ReadTableMetaData extends RecordProcessor {
             }
             rs = null;
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return true;
@@ -68,7 +67,6 @@ public class ReadTableMetaData extends RecordProcessor {
                 stmt = con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY, java.sql.ResultSet.CONCUR_READ_ONLY);
                 // System.out.println( stmt);
             } catch (SQLException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
 
@@ -130,7 +128,7 @@ public class ReadTableMetaData extends RecordProcessor {
             }
 
         } else {
-            logger.error("Insufficient parameters in DataCapsule."); //$NON-NLS-1$
+            logger.error("Insufficient parameters in DataCapsule.");
         }
 
         return retval;
@@ -150,12 +148,12 @@ public class ReadTableMetaData extends RecordProcessor {
         if (pmap.containsKey("keypfx")) {
             keypfx = (String) pmap.get("keypfx");
             if (props != null) {
-                String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
-                String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
+                String dburl = props.getProperty(keypfx + "db.url");
+                String dbuser = props.getProperty(keypfx + "db.uid");
                 // A value from a ${...} reference is the password itself; decryptPWD is for older stored forms.
             String dbpwd = SecretResolver.fromReference(props, keypfx + "db.pwd") ? props.getProperty(keypfx + "db.pwd")
-                    : decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
-                String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$
+                    : decryptPWD(props.getProperty(keypfx + "db.pwd"));
+                String driver = props.getProperty(keypfx + "db.driver");
 
                 // System.out.println(dburl+"\n"+driver+"\n"+
                 // dbuser+"\n"+dbpwd);
@@ -169,7 +167,7 @@ public class ReadTableMetaData extends RecordProcessor {
 				 * try { stmt =
 				 * con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
 				 * java.sql.ResultSet.CONCUR_READ_ONLY); // System.out.println(
-				 * stmt); } catch (SQLException e) { // TODO Auto-generated
+				 * stmt); } catch (SQLException e) {
 				 * catch block e.printStackTrace(); }
 				 */
             } else {
@@ -193,10 +191,10 @@ public class ReadTableMetaData extends RecordProcessor {
             if (getTypeTable().containsKey(field)) {
                 retval = getTypeTable().get(field);
             } else {
-                logger.error(AleppoMessages.getString("DBSourceReader.2")); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("DBSourceReader.2"));
             }
         } else {
-            logger.error(AleppoMessages.getString("DBSourceReader.3")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("DBSourceReader.3"));
         }
         return retval;
     }
@@ -206,7 +204,6 @@ public class ReadTableMetaData extends RecordProcessor {
             stmt.close();
             rs = null;
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return true;
@@ -268,7 +265,7 @@ public class ReadTableMetaData extends RecordProcessor {
         // System.out.println(name+":"+typeNameTable.get(name)+":"+typeSizeTable.get(name)+":"+typeScaleTable.get(name));
 
         DataCapsule d = new DataCapsule(name, value);
-        d.setMetaData("type", type); //$NON-NLS-1$
+        d.setMetaData("type", type);
         d.setMetaData("typeName", typeNameTable.get(name));
         d.setMetaData("length", typeSizeTable.get(name));
         d.setMetaData("scale", typeScaleTable.get(name));
@@ -310,7 +307,6 @@ public class ReadTableMetaData extends RecordProcessor {
 
     @Override
     public boolean doInitialization() {
-        // TODO Auto-generated method stub
         return false;
     }
 

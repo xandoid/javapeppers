@@ -117,7 +117,6 @@ public class KafkaWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

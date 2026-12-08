@@ -88,7 +88,6 @@ public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorList
             t.mqtt_sub.subscribe(topics);
             t.setLauncher(t);
         } catch (MqttException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }
@@ -112,13 +111,11 @@ public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorList
 
     @Override
     public void connectionLost(Throwable arg0) {
-        // TODO Auto-generated method stub
 
     }
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken arg0) {
-        // TODO Auto-generated method stub
 
     }
 

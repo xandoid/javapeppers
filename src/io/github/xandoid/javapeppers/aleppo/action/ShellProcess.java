@@ -141,7 +141,6 @@ public class ShellProcess extends RecordProcessor {
             }
 
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
             retval = null;
         } catch (InterruptedException e) {

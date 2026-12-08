@@ -22,7 +22,7 @@ public final class BlockingFilter extends RecordFilter {
     @Override
     protected final RecordCapsule filterRecord(RecordCapsule o) {
 
-        logger.debug(AleppoMessages.getString("BlockingFilter.1") + o); //$NON-NLS-1$
+        logger.debug(AleppoMessages.getString("BlockingFilter.1") + o);
 
         return null;
     }

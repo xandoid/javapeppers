@@ -21,7 +21,6 @@ public class DBCommitTimerTask extends TimerTask {
                 }
             }
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }

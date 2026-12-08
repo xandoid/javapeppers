@@ -28,7 +28,7 @@ public class TransformFilter extends RecordFilter {
 
             // We are building something from nothing, so start with a context document that
             // is basically empty
-            String doc = AleppoMessages.getString("TransformFilter.0"); //$NON NLS-1$ //$NON-NLS-1$
+            String doc = AleppoMessages.getString("TransformFilter.0");
             DocumentBuilder db = p.newDocumentBuilder();
 
             retval = true;

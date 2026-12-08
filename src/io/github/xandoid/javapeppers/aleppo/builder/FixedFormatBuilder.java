@@ -66,7 +66,7 @@ public class FixedFormatBuilder extends NullBuilder {
                 temp = temp.substring(0, fs.getLength());
             } else {
                 while (temp.length() < fs.getLength()) {
-                    temp = temp + " "; //$NON-NLS-1$
+                    temp = temp + " ";
                 }
             }
             sb.append(temp);

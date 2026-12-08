@@ -135,7 +135,7 @@ public class DbAccessManager {
                 for (int i = 0; i < connectionCount; i++) {
                     temp = open(url, user, password);
                     connectionQueue.add(temp);
-                    logger.debug(HabaneroMessages.getString("DbAccessManager.4") + temp.toString()); //$NON-NLS-1$
+                    logger.debug(HabaneroMessages.getString("DbAccessManager.4") + temp.toString());
                 }
                 ret = temp;
                 connectionTable.put(url, connectionQueue);
@@ -190,7 +190,7 @@ public class DbAccessManager {
             Class.forName(driver);
             Enumeration<Driver> bar = DriverManager.getDrivers();
             if (!bar.hasMoreElements()) {
-                logger.error(HabaneroMessages.getString("DbAccessManager.5")); //$NON-NLS-1$
+                logger.error(HabaneroMessages.getString("DbAccessManager.5"));
             } else {
                 while (bar.hasMoreElements()) {
                     Driver d = bar.nextElement();
@@ -210,8 +210,8 @@ public class DbAccessManager {
     // ***********************************************************************
     // Private data and methods
     // ***********************************************************************
-    private String dbUser = new String(""); //$NON-NLS-1$
-    private String dbPassword = new String(""); //$NON-NLS-1$
+    private String dbUser = new String("");
+    private String dbPassword = new String("");
 
     private int connectionCount = 5;
     private String urlString = null;

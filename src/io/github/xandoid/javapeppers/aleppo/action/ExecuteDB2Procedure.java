@@ -13,13 +13,11 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
 
     @Override
     protected boolean setParameters() {
-        // TODO Auto-generated method stub
         return false;
     }
 
     @Override
     protected boolean executeProcedure() {
-        // TODO Auto-generated method stub
         return false;
     }
 
@@ -34,14 +32,14 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
                 keypfx = (String) pmap.get("keypfx");
                 logger.debug("Using keypfx: " + keypfx + " for accessing properties db.url,db.uid,db.query, and db.driver");
             }
-            String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
-            String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
+            String dburl = props.getProperty(keypfx + "db.url");
+            String dbuser = props.getProperty(keypfx + "db.uid");
             // A value from a ${...} reference is the password itself; decryptPWD is for older stored forms.
             String dbpwd = SecretResolver.fromReference(props, keypfx + "db.pwd") ? props.getProperty(keypfx + "db.pwd")
-                    : decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
+                    : decryptPWD(props.getProperty(keypfx + "db.pwd"));
 
             proc = props.getProperty(keypfx + "db.proc");
-            String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$
+            String driver = props.getProperty(keypfx + "db.driver");
             DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
             dbmgr.registerDriver(driver);
 
@@ -58,7 +56,6 @@ public class ExecuteDB2Procedure extends ExecuteDBProcedure {
                     }
 
                 } catch (SQLException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             } else {

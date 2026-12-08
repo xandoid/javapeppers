@@ -51,7 +51,7 @@ public class DelimiterParser extends KeyedRecordParser {
                 tokens = ((String) input).split(delimiter, -1);
             }
 
-            logger.debug(AleppoMessages.getString("DelimiterParser.0") + tokens.length); //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("DelimiterParser.0") + tokens.length);
 
             if (tokens.length > 0) {
                 int idx = 0;
@@ -143,10 +143,10 @@ public class DelimiterParser extends KeyedRecordParser {
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("DelimiterParser");
 
-    public static final String DEFAULT_DELIMITER = ","; //$NON-NLS-1$
-    public static final String TAB_DELIMITER = "\\t"; //$NON-NLS-1$
-    public static final String PIPE_DELIMITER = "\\|"; //$NON-NLS-1$
-    public static final String COMMA_DELIMITER = ","; //$NON-NLS-1$
+    public static final String DEFAULT_DELIMITER = ",";
+    public static final String TAB_DELIMITER = "\\t";
+    public static final String PIPE_DELIMITER = "\\|";
+    public static final String COMMA_DELIMITER = ",";
 
     private String delimiter = DEFAULT_DELIMITER;
 

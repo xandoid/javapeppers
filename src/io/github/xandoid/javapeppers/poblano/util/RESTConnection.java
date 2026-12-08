@@ -22,7 +22,7 @@ public class RESTConnection {
     private boolean intializeURL(String urlstring) {
         boolean retval = false;
         if (urlstring != null) {
-            String temp = urlstring.replaceAll("\\s+", "+"); //$NON-NLS-1$ //$NON-NLS-2$
+            String temp = urlstring.replaceAll("\\s+", "+");
             try {
                 url = new URI(temp).toURL();
                 retval = true;

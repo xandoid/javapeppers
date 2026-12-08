@@ -21,7 +21,6 @@ public class DocumentBuilder extends NullBuilder {
 
     @Override
     public boolean doInitialization() {
-        // TODO Auto-generated method stub
         return false;
     }
 

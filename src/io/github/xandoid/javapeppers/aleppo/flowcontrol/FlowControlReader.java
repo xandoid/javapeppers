@@ -150,11 +150,11 @@ public class FlowControlReader extends SourceReader {
     private Connection buildDBConnection() {
         Connection retval = null;
 
-        String dburl = props.getProperty("db.url"); //$NON-NLS-1$
-        String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
+        String dburl = props.getProperty("db.url");
+        String dbuser = props.getProperty("db.uid");
         String dbpwd = null;
         dbpwd = SecretResolver.password(props, "db.pwd", "true".equals(props.getProperty("db.encrypted.pwd")));
-        String driver = props.getProperty("db.driver"); //$NON-NLS-1$
+        String driver = props.getProperty("db.driver");
 
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
         dbmgr.registerDriver(driver);

@@ -85,7 +85,7 @@ public class DelimiterBuilder extends NullBuilder {
 
     public Object buildHeader(RecordCapsule r) {
         StringBuilder sb = new StringBuilder();
-        String temp = ""; //$NON-NLS-1$
+        String temp = "";
         if (do_ts) {
             sb.append("timestamp" + delimiter);
         }

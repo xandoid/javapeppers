@@ -33,7 +33,6 @@ public class SendMail {
         try {
             messageBodyPart.setText(msg);
         } catch (MessagingException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return messageBodyPart;
@@ -75,7 +74,6 @@ public class SendMail {
                         }
                         brdr.close();
                     } catch (IOException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 }
@@ -96,7 +94,6 @@ public class SendMail {
                 msg.setContent(multipart);
 
             } catch (MessagingException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }

@@ -76,7 +76,6 @@ public class FlowCountMonitor extends MonitorProcess {
                 try {
                     hostname = InetAddress.getLocalHost().getHostName();
                 } catch (UnknownHostException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
 

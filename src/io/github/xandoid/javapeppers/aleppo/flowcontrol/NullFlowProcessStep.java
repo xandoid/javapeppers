@@ -17,10 +17,10 @@ public class NullFlowProcessStep extends FlowProcessStep {
 
     @Override
     protected void doRun() {
-        if (pmap.containsKey("stepname")) { //$NON-NLS-1$
-            logger.debug(AleppoMessages.getString("NullFlowProcessStep.1") + pmap.get("stepname")); //$NON-NLS-1$ //$NON-NLS-2$
+        if (pmap.containsKey("stepname")) {
+            logger.debug(AleppoMessages.getString("NullFlowProcessStep.1") + pmap.get("stepname"));
         } else {
-            logger.debug(AleppoMessages.getString("NullFlowProcessStep.3"));             //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("NullFlowProcessStep.3"));
         }
     }
 
@@ -36,8 +36,8 @@ public class NullFlowProcessStep extends FlowProcessStep {
      */
     protected boolean isSuccessfulRun() {
         boolean retval = true;
-        if (pmap.containsKey("step_result")) { //$NON-NLS-1$
-            retval = Boolean.parseBoolean((String) pmap.get("step_result")); //$NON-NLS-1$
+        if (pmap.containsKey("step_result")) {
+            retval = Boolean.parseBoolean((String) pmap.get("step_result"));
         }
         return retval;
     }

@@ -50,7 +50,6 @@ public class PDFWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

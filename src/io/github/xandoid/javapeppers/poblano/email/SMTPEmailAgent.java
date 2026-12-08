@@ -60,7 +60,6 @@ public class SMTPEmailAgent {
                     tr.connect(host, uid, pwd);
                     retval = true;
                 } catch (MessagingException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             }

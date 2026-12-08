@@ -48,7 +48,7 @@ public class FileRecordWriter extends DestinationWriter {
             }
         } else {
             if (currentFile != null && currentFile.trim().length() > 0) {
-                logger.error(currentFile + ":" + AleppoMessages.getString("FileRecordDestination.0")); //$NON-NLS-1$
+                logger.error(currentFile + ":" + AleppoMessages.getString("FileRecordDestination.0"));
             }
         }
         return retval;
@@ -225,8 +225,8 @@ public class FileRecordWriter extends DestinationWriter {
                         applyPermissions(file.toPath(), pmap.get("chmod").toString().trim());
                     }
 
-                    logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile //$NON-NLS-1$
-                            + AleppoMessages.getString("FileRecordDestination.6") + append); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile
+                            + AleppoMessages.getString("FileRecordDestination.6") + append);
                 }
                 written.add(file.getAbsoluteFile());
                 retval = true;
@@ -338,7 +338,7 @@ public class FileRecordWriter extends DestinationWriter {
 
         myfilename = MiscUtil.mapString(props, myfilename, "%");
         try {
-            if (myfilename.startsWith("file://")) { //$NON-NLS-1$
+            if (myfilename.startsWith("file://")) {
                 return new File(new URI(myfilename));
             }
             return new File(myfilename);
@@ -374,7 +374,6 @@ public class FileRecordWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

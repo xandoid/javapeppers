@@ -87,7 +87,6 @@ public class MqttPublisherThread extends MqttPublisher implements Runnable {
         try {
             mqtt.disconnect();
         } catch (MqttException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
     }

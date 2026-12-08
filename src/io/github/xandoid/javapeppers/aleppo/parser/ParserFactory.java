@@ -30,7 +30,7 @@ public class ParserFactory {
             case XMLNODE_PARSER:
                 break;
             default:
-                logger.error(AleppoMessages.getString("ParserFactory.0")); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("ParserFactory.0"));
         }
         return retval;
     }
@@ -38,7 +38,7 @@ public class ParserFactory {
 
     private static RecordParser createDelimiterParser(String delimiter, String formatfile) {
 
-        logger.debug(AleppoMessages.getString("ParserFactory.1") + delimiter + " " + formatfile); //$NON-NLS-1$ //$NON-NLS-2$
+        logger.debug(AleppoMessages.getString("ParserFactory.1") + delimiter + " " + formatfile);
         DelimiterParser retval = new DelimiterParser(delimiter);
 
         if (formatfile != null && !addFieldSpecifications(retval, formatfile)) {
@@ -65,7 +65,7 @@ public class ParserFactory {
 
             try {
 
-                logger.debug(AleppoMessages.getString("ParserFactory.3") + formatfile); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("ParserFactory.3") + formatfile);
 
                 brdr = new BufferedReader(new FileReader(new File(formatfile)));
 
@@ -78,14 +78,14 @@ public class ParserFactory {
                         // remove quotes that are coming from the format file
                         // if any are present.
                         line = line.replace('"', ' ').trim();
-                        String[] tokens = line.trim().split(",", -1); //$NON-NLS-1$
+                        String[] tokens = line.trim().split(",", -1);
                         if (tokens != null && tokens.length > 2) {
                             list.add(tokens);
                         }
                     }
                 }
-                logger.debug(AleppoMessages.getString("ParserFactory.5") + list.size() //$NON-NLS-1$
-                        + AleppoMessages.getString("ParserFactory.6")); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("ParserFactory.5") + list.size()
+                        + AleppoMessages.getString("ParserFactory.6"));
 
                 for (int item = 0; item < list.size(); item++) {
 
@@ -119,17 +119,17 @@ public class ParserFactory {
                     }
 
                     // Debug message
-                    logger.debug(name + ":" + type + ":" + isKey + ":" + start + ":" //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+                    logger.debug(name + ":" + type + ":" + isKey + ":" + start + ":"
                             + len);
                 }
 
             } catch (FileNotFoundException e) {
                 // Fail to create the parser. (This used to call System.exit(1),
                 // ending the whole JVM.)
-                logger.error(AleppoMessages.getString("ParserFactory.11") + " " + formatfile); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("ParserFactory.11") + " " + formatfile);
                 retval = false;
             } catch (IOException e) {
-                logger.error(AleppoMessages.getString("ParserFactory.12") //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("ParserFactory.12")
                         + e.toString());
                 retval = false;
             } finally {

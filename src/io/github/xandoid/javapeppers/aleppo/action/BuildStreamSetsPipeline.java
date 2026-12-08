@@ -44,7 +44,6 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
                     }
                     rdr.close();
                 } catch (IOException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             }

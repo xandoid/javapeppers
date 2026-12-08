@@ -38,7 +38,7 @@ public class SplitFileWriter extends DestinationWriter {
                 logger.error(e.toString());
             }
         } else {
-            logger.error(AleppoMessages.getString("FileRecordDestination.0")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("FileRecordDestination.0"));
         }
         return retval;
     }
@@ -126,8 +126,8 @@ public class SplitFileWriter extends DestinationWriter {
                 } else {
                     wrtr[split] = new BufferedWriter(new FileWriter(file, append));
                     currentFile[split] = file.getAbsolutePath();
-                    logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile[split] //$NON-NLS-1$
-                            + AleppoMessages.getString("FileRecordDestination.6") + append); //$NON-NLS-1$
+                    logger.debug(AleppoMessages.getString("FileRecordDestination.5") + currentFile[split]
+                            + AleppoMessages.getString("FileRecordDestination.6") + append);
                 }
                 retval = true;
             } catch (IOException ioe) {
@@ -196,7 +196,7 @@ public class SplitFileWriter extends DestinationWriter {
         try {
             for (int i = 0; i < splits; i++) {
                 String temp = myfilename + i + suffix;
-                if (myfilename.startsWith("file://")) { //$NON-NLS-1$
+                if (myfilename.startsWith("file://")) {
                     uri = new URI(temp);
                     f = new File(uri);
                 } else {
@@ -229,7 +229,6 @@ public class SplitFileWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

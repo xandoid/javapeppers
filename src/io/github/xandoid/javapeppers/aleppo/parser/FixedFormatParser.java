@@ -21,7 +21,7 @@ public class FixedFormatParser extends KeyedRecordParser {
     public RecordCapsule parseRecord(Object input) {
         RecordCapsule r = null;
         if (input instanceof String) {
-            r = new RecordCapsule("record", "record"); // NON-NLS-1
+            r = new RecordCapsule("record", "record");
             //int idx = 0;
             for (FieldSpecification fs : fields) {
                 String temp = null;

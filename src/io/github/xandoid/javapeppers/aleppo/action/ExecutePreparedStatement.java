@@ -37,13 +37,13 @@ public class ExecutePreparedStatement extends RecordProcessor {
             keypfx = (String) pmap.get("keypfx");
         }
 
-        String dburl = props.getProperty(keypfx + "db.url"); //$NON-NLS-1$
-        String dbuser = props.getProperty(keypfx + "db.uid"); //$NON-NLS-1$
+        String dburl = props.getProperty(keypfx + "db.url");
+        String dbuser = props.getProperty(keypfx + "db.uid");
         // A value from a ${...} reference is the password itself; decryptPWD is for older stored forms.
             String dbpwd = SecretResolver.fromReference(props, keypfx + "db.pwd") ? props.getProperty(keypfx + "db.pwd")
-                    : decryptPWD(props.getProperty(keypfx + "db.pwd")); //$NON-NLS-1$
+                    : decryptPWD(props.getProperty(keypfx + "db.pwd"));
 
-        String driver = props.getProperty(keypfx + "db.driver"); //$NON-NLS-1$
+        String driver = props.getProperty(keypfx + "db.driver");
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
         dbmgr.registerDriver(driver);
 
@@ -54,7 +54,6 @@ public class ExecutePreparedStatement extends RecordProcessor {
             try {
                 stmt = con.prepareStatement(query);
             } catch (SQLException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }
@@ -84,7 +83,6 @@ public class ExecutePreparedStatement extends RecordProcessor {
             }
             retval = true;
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;
@@ -112,7 +110,6 @@ public class ExecutePreparedStatement extends RecordProcessor {
                 input.getField(output.get(1)).setData("UNKNOWN");
             }
         } catch (SQLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;

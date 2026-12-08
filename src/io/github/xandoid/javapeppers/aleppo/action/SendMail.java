@@ -115,7 +115,6 @@ public class SendMail extends RecordProcessor {
 
             }
         } catch (MessagingException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return messageBodyPart;

@@ -12,12 +12,10 @@ import java.util.GregorianCalendar;
 public class MqttFileWriterTask extends MqttTaskNode {
 
     public MqttFileWriterTask() {
-        // TODO Auto-generated constructor stub
     }
 
     public MqttFileWriterTask(String name) {
         super(name);
-        // TODO Auto-generated constructor stub
     }
 
     public void initialize() {

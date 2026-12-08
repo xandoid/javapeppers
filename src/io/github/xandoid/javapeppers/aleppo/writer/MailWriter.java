@@ -22,12 +22,10 @@ import java.util.StringTokenizer;
 public class MailWriter extends DestinationWriter {
 
     public boolean close() {
-        // TODO Auto-generated method stub
         return false;
     }
 
     public boolean reset() {
-        // TODO Auto-generated method stub
         return false;
     }
 
@@ -103,7 +101,6 @@ public class MailWriter extends DestinationWriter {
                 messageBodyPart.setText("no message content found.");
             }
         } catch (MessagingException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return messageBodyPart;
@@ -135,7 +132,6 @@ public class MailWriter extends DestinationWriter {
 
     @Override
     public void activate() {
-        // TODO Auto-generated method stub
 
     }
 

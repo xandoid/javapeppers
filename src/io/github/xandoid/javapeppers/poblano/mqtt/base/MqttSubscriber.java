@@ -31,13 +31,11 @@ public class MqttSubscriber implements MqttCallback {
     //***********************************************************************
 
     public void connectionLost(Throwable arg0) {
-        // TODO Auto-generated method stub
 
     }
 
 
     public void deliveryComplete(IMqttDeliveryToken arg0) {
-        // TODO Auto-generated method stub
 
     }
 

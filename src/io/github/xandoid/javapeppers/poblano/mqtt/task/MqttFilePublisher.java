@@ -66,7 +66,6 @@ public class MqttFilePublisher extends MqttTaskNode {
 
     @Override
     public void messageArrived(String topic, MqttMessage msg) {
-        // TODO Auto-generated method stub
 
     }
 }

@@ -54,7 +54,7 @@ public class MiscUtil {
                 retval = name;
             }
         } else {
-            logger.error(HabaneroMessages.getString("MiscUtil.0")); //$NON-NLS-1$
+            logger.error(HabaneroMessages.getString("MiscUtil.0"));
         }
         return retval;
     }
@@ -72,7 +72,7 @@ public class MiscUtil {
      *               the console or null (in which case the console is assumed).
      */
     public static String getConsoleInput(InputStream in, String prompt) {
-        String ret = ""; //$NON-NLS-1$
+        String ret = "";
         InputStream in_local = in;
         try {
             // Output a prompt if we are using the default console input
@@ -104,7 +104,7 @@ public class MiscUtil {
      */
     public static String getConsoleInputMasked(InputStream in, String prompt) {
 
-        String ret = ""; //$NON-NLS-1$
+        String ret = "";
 
         // Request the user to supply a password string
         try {
@@ -129,7 +129,7 @@ public class MiscUtil {
 
         Properties ret = null;
         try {
-            String filename = new File("./", f).toString(); //$NON-NLS-1$
+            String filename = new File("./", f).toString();
 
             StreamSource source = new StreamSource(ClassLoader.getSystemResourceAsStream(filename));
             if (source != null && (source.getInputStream() != null)) {
@@ -143,7 +143,7 @@ public class MiscUtil {
                     return null;
                 }
             } else {
-                logger.error(HabaneroMessages.getString("MiscUtil.4") + //$NON-NLS-1$
+                logger.error(HabaneroMessages.getString("MiscUtil.4") +
                         filename);
             }
             return ret;
@@ -222,7 +222,7 @@ public class MiscUtil {
                         while (sqlrdr.ready()) {
                             String temp = sqlrdr.readLine();
                             if (temp != null) {
-                                querysb.append(temp.trim() + " "); //$NON-NLS-1$
+                                querysb.append(temp.trim() + " ");
                             }
                         }
                         ret = querysb.toString();
@@ -236,7 +236,7 @@ public class MiscUtil {
         } catch (IOException ioe) {
             logger.error(ioe.toString());
         } catch (NullPointerException npe) {
-            logger.error(HabaneroMessages.getString("MiscUtil.6") + filename); //$NON-NLS-1$
+            logger.error(HabaneroMessages.getString("MiscUtil.6") + filename);
         }
 
         return ret;
@@ -270,7 +270,7 @@ public class MiscUtil {
         } catch (IOException ioe) {
             logger.error(ioe.toString());
         } catch (NullPointerException npe) {
-            logger.error(HabaneroMessages.getString("MiscUtil.7") + filename); //$NON-NLS-1$
+            logger.error(HabaneroMessages.getString("MiscUtil.7") + filename);
         }
 
         return ret;
@@ -287,20 +287,20 @@ public class MiscUtil {
     public static int getSQLType(String s) {
         int retval = java.sql.Types.OTHER;
         if (s != null) {
-            if (s.equalsIgnoreCase("char") || s.equalsIgnoreCase("varchar") //$NON-NLS-1$ //$NON-NLS-2$
-                    || s.equalsIgnoreCase("character")) { //$NON-NLS-1$
+            if (s.equalsIgnoreCase("char") || s.equalsIgnoreCase("varchar")
+                    || s.equalsIgnoreCase("character")) {
                 retval = java.sql.Types.CHAR;
-            } else if (s.equalsIgnoreCase("int") //$NON-NLS-1$
-                    || s.equalsIgnoreCase("smallint") //$NON-NLS-1$
-                    || s.equalsIgnoreCase("integer")) { //$NON-NLS-1$
+            } else if (s.equalsIgnoreCase("int")
+                    || s.equalsIgnoreCase("smallint")
+                    || s.equalsIgnoreCase("integer")) {
                 retval = java.sql.Types.INTEGER;
-            } else if (s.equalsIgnoreCase("DATE")) { //$NON-NLS-1$
+            } else if (s.equalsIgnoreCase("DATE")) {
                 retval = java.sql.Types.DATE;
-            } else if (s.equalsIgnoreCase("timestamp")) { //$NON-NLS-1$
+            } else if (s.equalsIgnoreCase("timestamp")) {
                 retval = java.sql.Types.TIMESTAMP;
-            } else if (s.equalsIgnoreCase("decimal")) { //$NON-NLS-1$
+            } else if (s.equalsIgnoreCase("decimal")) {
                 retval = java.sql.Types.DECIMAL;
-            } else if (s.equalsIgnoreCase("double")) { //$NON-NLS-1$
+            } else if (s.equalsIgnoreCase("double")) {
                 retval = java.sql.Types.DOUBLE;
             }
         }
@@ -320,7 +320,7 @@ public class MiscUtil {
         String retval = null;
         try {
             retval = new String(secondCodec.decode(input.getBytes()));
-            retval = new String(urlSafeCodec.decode(retval.getBytes()), "UTF-8"); //$NON-NLS-1$
+            retval = new String(urlSafeCodec.decode(retval.getBytes()), "UTF-8");
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();
         }
@@ -333,7 +333,6 @@ public class MiscUtil {
             // Decode (this used to call encode).
             retval = new String(urlSafeCodec.decode(input.getBytes()), "UTF-8");
         } catch (UnsupportedEncodingException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;
@@ -350,7 +349,7 @@ public class MiscUtil {
     public static String encodeB64String(String input) {
         String retval = null;
         try {
-            retval = new String(urlSafeCodec.encode(input.getBytes()), "UTF-8"); //$NON-NLS-1$
+            retval = new String(urlSafeCodec.encode(input.getBytes()), "UTF-8");
             retval = new String(secondCodec.encode(retval.getBytes()));
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();
@@ -360,7 +359,7 @@ public class MiscUtil {
 
     public static byte[] encodeHexBytes(byte[] input) {
         byte[] retval = null;
-        retval = hexCodec.encode(input); // $NON-NLS-1$
+        retval = hexCodec.encode(input);
         return retval;
     }
 
@@ -369,9 +368,8 @@ public class MiscUtil {
         try {
             retval = hexCodec.decode(input);
         } catch (DecoderException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
-        } // $NON-NLS-1$
+        }
         return retval;
     }
 
@@ -537,7 +535,6 @@ public class MiscUtil {
                 retval = mMessageDigest;
             }
         } catch (NoSuchAlgorithmException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return retval;

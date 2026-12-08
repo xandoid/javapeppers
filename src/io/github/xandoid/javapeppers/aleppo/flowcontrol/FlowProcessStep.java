@@ -137,7 +137,7 @@ public abstract class FlowProcessStep extends AleppoRunnable {
         boolean retval = true;
 
         try {
-            String schema = props.getProperty("db.etl.schema"); //$NON-NLS-1$
+            String schema = props.getProperty("db.etl.schema");
             String stat_table = props.getProperty("db.table.flow_status");
             String step_table = props.getProperty("db.table.flow_cfg");
 
@@ -230,8 +230,8 @@ public abstract class FlowProcessStep extends AleppoRunnable {
     protected Connection buildDBConnection() {
         Connection retval = null;
 
-        String dburl = props.getProperty("db.url"); //$NON-NLS-1$
-        String dbuser = props.getProperty("db.uid"); //$NON-NLS-1$
+        String dburl = props.getProperty("db.url");
+        String dbuser = props.getProperty("db.uid");
         logger.debug("url: {}", dburl);
         logger.debug("uid: {}", dbuser);
         String dbpwd = null;
@@ -239,7 +239,7 @@ public abstract class FlowProcessStep extends AleppoRunnable {
         // DO NOT EXPOSE UNENCRYPTED PASSWORD TO THE LOG FILE.
         dbpwd = SecretResolver.password(props, "db.pwd", "true".equals(props.getProperty("db.encrypted.pwd")));
 
-        String driver = props.getProperty("db.driver"); //$NON-NLS-1$
+        String driver = props.getProperty("db.driver");
 
         DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
         dbmgr.registerDriver(driver);

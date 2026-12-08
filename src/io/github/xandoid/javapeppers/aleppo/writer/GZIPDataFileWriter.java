@@ -22,7 +22,7 @@ public class GZIPDataFileWriter extends SplitFileWriter {
             gzs = new GZIPOutputStream[splits];
         }
         if (file != null) {
-            logger.debug(AleppoMessages.getString("FileSourceReader.4") //$NON-NLS-1$
+            logger.debug(AleppoMessages.getString("FileSourceReader.4")
                     + file.getName());
 
             try {
@@ -35,7 +35,7 @@ public class GZIPDataFileWriter extends SplitFileWriter {
                 if (wrtr[split] != null) {
                     retval = true;
                 }
-                logger.debug(AleppoMessages.getString("FileSourceReader.5")); //$NON-NLS-1$
+                logger.debug(AleppoMessages.getString("FileSourceReader.5"));
 
             } catch (IOException ioe) {
                 openFailed(file, ioe);
@@ -62,7 +62,7 @@ public class GZIPDataFileWriter extends SplitFileWriter {
                 logger.error(e.toString());
             }
         } else {
-            logger.error(AleppoMessages.getString("FileRecordDestination.0")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("FileRecordDestination.0"));
         }
         return retval;
     }

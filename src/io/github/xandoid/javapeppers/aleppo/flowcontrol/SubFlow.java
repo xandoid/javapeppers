@@ -27,22 +27,22 @@ public class SubFlow extends FlowProcessStep {
             ConfigurationLoader cfl = new ConfigurationLoader();
             ArrayList<RecordConnector> temp = cfl.initialize((String) pmap.get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE));
             if (temp == null) {
-                logger.error(AleppoMessages.getString("SubFlow.0")); //$NON-NLS-1$
+                logger.error(AleppoMessages.getString("SubFlow.0"));
                 isSuccessfulRun = false;
             } else {
-                logger.debug(AleppoMessages.getString("SubFlow.1") + pmap.get("stepname")); //$NON-NLS-1$ //$NON-NLS-2$
+                logger.debug(AleppoMessages.getString("SubFlow.1") + pmap.get("stepname"));
                 try {
                     ProcessLauncher p = new ProcessLauncher();
-                    result.setResult_data(AleppoMessages.getString("SubFlow.3")); //$NON-NLS-1$
+                    result.setResult_data(AleppoMessages.getString("SubFlow.3"));
                     isSuccessfulRun = p.process(temp);
                 } catch (Exception e) {
                     logger.error(e.toString());
-                    result.setResult_data(AleppoMessages.getString("SubFlow.5")); //$NON-NLS-1$
+                    result.setResult_data(AleppoMessages.getString("SubFlow.5"));
                     isSuccessfulRun = false;
                 }
             }
         } else {
-            logger.error(AleppoMessages.getString("SubFlow.4")); //$NON-NLS-1$
+            logger.error(AleppoMessages.getString("SubFlow.4"));
         }
 //		notify( result);
 //		setChanged();

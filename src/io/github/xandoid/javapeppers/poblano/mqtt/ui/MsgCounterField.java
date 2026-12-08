@@ -21,7 +21,6 @@ public class MsgCounterField extends JPanel implements MqttCallback {
      * @param args
      */
     public static void main(String[] args) {
-        // TODO Auto-generated method stub
         MsgCounterField foo = new MsgCounterField();
         MqttBrokerInfo bi = new MqttBrokerInfo("test", "127.0.0.1", "1883");
 
@@ -124,13 +123,11 @@ public class MsgCounterField extends JPanel implements MqttCallback {
     long t1 = 0;
 
     public void connectionLost(Throwable arg0) {
-        // TODO Auto-generated method stub
 
     }
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken arg0) {
-        // TODO Auto-generated method stub
 
     }
 

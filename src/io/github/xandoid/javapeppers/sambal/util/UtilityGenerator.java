@@ -436,7 +436,6 @@ public class UtilityGenerator {
     }
 
     private static double getRandomElement(double[] myarray) {
-        // TODO Auto-generated method stub
         return myarray[rangen.nextInt(myarray.length)];
     }
 

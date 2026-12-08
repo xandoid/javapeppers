@@ -100,7 +100,7 @@ public class CaseTransform extends RecordTransform {
 
                 // If a valid conversion was not specified, return null
                 default:
-                    logger.debug("Invalid case conversion operation specified:" //$NON-NLS-1$
+                    logger.debug("Invalid case conversion operation specified:"
                             + operation);
                     retval = null;
             }

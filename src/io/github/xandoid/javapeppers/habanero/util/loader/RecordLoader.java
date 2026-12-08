@@ -25,7 +25,6 @@ public class RecordLoader extends Process {
     //***********************************************************************
 
     public void run() {
-        // TODO Auto-generated method stub
 
     }
 

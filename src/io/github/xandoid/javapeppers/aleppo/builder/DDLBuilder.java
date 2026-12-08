@@ -69,10 +69,10 @@ public class DDLBuilder extends NullBuilder {
                 DataCapsule dc = rc.getField(i);
                 if (dc != null) {
 
-                    boolean isNullable = !rc.isKey(dc.getName()); //$NON-NLS-1$
+                    boolean isNullable = !rc.isKey(dc.getName());
                     if (dc.getMetaData("typeName") != null && dc.getMetaData("length") != null) {
-                        sb.append(addColumn(dc.getName(), dc.getMetaData("typeName").toString(), //$NON-NLS-1$
-                                Integer.parseInt((dc.getMetaData("length").toString())), isNullable)); //$NON-NLS-1$
+                        sb.append(addColumn(dc.getName(), dc.getMetaData("typeName").toString(),
+                                Integer.parseInt((dc.getMetaData("length").toString())), isNullable));
                         // Count only columns actually written, so a skipped field
                         // can't leave a leading comma.
                         colnum++;
@@ -94,20 +94,20 @@ public class DDLBuilder extends NullBuilder {
     private String addColumn(String name, String type, int len, boolean nullable) {
         StringBuilder sb = new StringBuilder();
         if (colnum > 0) {
-            sb.append(","); //$NON-NLS-1$
+            sb.append(",");
         }
-        sb.append("\n\t" + name + "\t"); //$NON-NLS-1$ //$NON-NLS-2$
-        if (type.equalsIgnoreCase("CHAR")) { //$NON-NLS-1$
-            sb.append("CHAR(" + len + ")\t"); //$NON-NLS-1$ //$NON-NLS-2$
-        } else if (type.equalsIgnoreCase("VARCHAR")) { //$NON-NLS-1$
-            sb.append("VARCHAR(" + len + ")\t"); //$NON-NLS-1$ //$NON-NLS-2$
-        } else if (type.equalsIgnoreCase("DECIMAL")) { //$NON-NLS-1$
-            sb.append("DECIMAL(10,2)\t"); //$NON-NLS-1$
+        sb.append("\n\t" + name + "\t");
+        if (type.equalsIgnoreCase("CHAR")) {
+            sb.append("CHAR(" + len + ")\t");
+        } else if (type.equalsIgnoreCase("VARCHAR")) {
+            sb.append("VARCHAR(" + len + ")\t");
+        } else if (type.equalsIgnoreCase("DECIMAL")) {
+            sb.append("DECIMAL(10,2)\t");
         } else {
-            sb.append(type + "\t"); //$NON-NLS-1$
+            sb.append(type + "\t");
         }
         if (!nullable) {
-            sb.append(" NOT NULL"); //$NON-NLS-1$
+            sb.append(" NOT NULL");
         }
         return sb.toString();
     }
@@ -118,8 +118,8 @@ public class DDLBuilder extends NullBuilder {
 
     private String buildStart() {
 
-        return ("--DROP TABLE " + schema + "." + table + ";\n") + //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-                "CREATE TABLE " + schema + "." + table + "(" //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+        return ("--DROP TABLE " + schema + "." + table + ";\n") +
+                "CREATE TABLE " + schema + "." + table + "("
                 ;
 
     }

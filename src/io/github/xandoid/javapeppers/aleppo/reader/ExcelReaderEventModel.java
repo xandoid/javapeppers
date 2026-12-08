@@ -62,7 +62,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
             factory = new HSSFEventFactory();
 
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
 
@@ -96,7 +95,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                 fin.close();
             }
         } catch (IOException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         // and our document input stream (don't want to leak these!)

@@ -30,7 +30,6 @@ public class FieldFrequency extends MonitorProcess {
             try {
                 br = new BufferedWriter(new FileWriter(new File(outputfile)));
             } catch (IOException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         } else {
@@ -107,7 +106,6 @@ public class FieldFrequency extends MonitorProcess {
                 br.close();
 
             } catch (IOException e) {
-                // TODO Auto-generated catch block
                 e.printStackTrace();
             }
         }
