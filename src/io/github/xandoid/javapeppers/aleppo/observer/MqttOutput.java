@@ -12,7 +12,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 
 /**
- * This class writes to an MQTT compliant broker. The broker infomation needs to
+ * This class writes to an MQTT compliant broker. The broker information needs to
  * be set in the configuration file.
  *
  * @author gfa

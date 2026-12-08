@@ -1,14 +1,14 @@
 /**
- * The io.github.xandoid.javapeppers.aleppo.flowcontrol package is a process control package that is
- * introduced as a layer on top of the normal Aleppo data flow functionality to
- * orchestrate complex data flows consisting of independent subflows.
+ * The flowcontrol package is a process-control layer on top of the dataflow
+ * framework, for orchestrating complex work made of independent subflows.
  * <p>
- * Instead of 'data' flowing through the system, typically there will be a process
- * token flowing through the system (it could be a single token that is passed
- * through a series of subflows (also orchestrated by Aleppo)
+ * Instead of data, a process token flows through the system: typically a
+ * single token, passed through a series of steps that each run a subflow (a
+ * dataflow of its own).
  * <p>
- * This package uses a database to control and document the results of the process
- * as each of the subflow tasks are oriented.
+ * The package uses a database to control the process and record the outcome
+ * of each step, so a flow that fails can be run again from the step that
+ * failed.
  *
  * @author Gary Anderson
  */

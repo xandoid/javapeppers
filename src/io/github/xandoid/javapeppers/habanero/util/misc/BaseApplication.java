@@ -27,12 +27,10 @@ public class BaseApplication {
     }
 
     /**
-     * Provides a convenience method for accessing a property
-     * that has been loaded from the main properties file for
-     * the application.
+     * Returns the connection.count property from the application's properties
+     * file.
      *
-     * @return The value of the property if it exists, otherwise
-     * it returns the default value that was passed
+     * @return the property's value, or "1" if it isn't set.
      */
     protected String getProperty() {
         String ret = "1";
@@ -48,7 +46,7 @@ public class BaseApplication {
      * the application.
      *
      * @param key The name of the property.
-     * @return The value of the property if it exists, otherwise null;
+     * @return The value of the property if it exists, otherwise null.
      */
     protected String getProperty(String key) {
         String ret = null;
@@ -59,7 +57,9 @@ public class BaseApplication {
     }
 
     /**
-     * @param args
+     * Does nothing: BaseApplication is a base class for applications.
+     *
+     * @param args ignored
      */
     public static void main(String[] args) {
     }

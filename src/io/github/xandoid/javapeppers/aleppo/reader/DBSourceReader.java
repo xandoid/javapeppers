@@ -14,8 +14,9 @@ import java.sql.*;
 import java.util.TreeMap;
 
 /**
- * This class is an implementation of SourceReader in the context of a database
- * read.
+ * Reads the rows of a database query, one record per row. The connection and
+ * query come from the db.* properties (db.url, db.query and so on; the keypfx
+ * setting picks a prefix for several databases in one properties file).
  *
  * @author gfa
  */

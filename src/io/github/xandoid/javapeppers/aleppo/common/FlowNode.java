@@ -80,7 +80,7 @@ public abstract class FlowNode implements Configurable {
      *
      * @param name
      *            The name of the parameter to retrieve.
-     * @return The string value of the parameter if it exists, otherwise null;
+     * @return The string value of the parameter if it exists, otherwise null.
      */
     protected String getParameter(String name) {
         String retval = null;

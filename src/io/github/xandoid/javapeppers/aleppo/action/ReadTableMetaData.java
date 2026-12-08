@@ -17,8 +17,10 @@ import java.sql.*;
 import java.util.TreeMap;
 
 /**
- * This class is an implementation of SourceReader in the context of a database
- * read.
+ * For each record naming a table (in SCHEMA or TABLE_SCHEMA, TABLE_NAME and
+ * FIELDS fields), reads the metadata (type, size and scale) of the table's
+ * columns from the database given by the db.* properties (see the keypfx
+ * setting).
  *
  * @author gfa
  */

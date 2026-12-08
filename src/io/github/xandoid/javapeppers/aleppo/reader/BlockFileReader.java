@@ -61,11 +61,10 @@ public class BlockFileReader extends SourceReader {
     }
 
     /**
-     * Initializes this source reader with the specified file.
+     * Initializes this reader with the named file.
      *
-     * @param filename
-     * @return true If the file can be opened and initialized as a record
-     * source.
+     * @param filename The file to read.
+     * @return true if the file can be opened.
      */
     public boolean initialize(String filename) {
         boolean retval = false;

@@ -6,10 +6,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * This class allows place holder steps to be put into process flows.
- * The step it represents will always be successful unless the value of
- * the 'step_result' parameter in the configuration file for the node has a
- * value of 'false'.
+ * A placeholder step for process flows. It always succeeds, unless its
+ * step_result setting is false.
  *
  * @author gfa
  */
@@ -25,14 +23,7 @@ public class NullFlowProcessStep extends FlowProcessStep {
     }
 
     /**
-     * This value is controlled by the value of the 'result' parameter in
-     * the configuration block for the node that this step represents.  If
-     * there is no parameter value for 'result', then this method will
-     * return the default value of true.
-     *
-     * @return Returns true unless a parameter 'result' is specified in the
-     * configuration file for this step, then it will return the
-     * boolean value of that parameter.
+     * @return the step_result setting as a flag, or true if it isn't given.
      */
     protected boolean isSuccessfulRun() {
         boolean retval = true;

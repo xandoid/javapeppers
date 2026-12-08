@@ -7,9 +7,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * This class extends AleppoProcess and expects that the AleppoRunnable
- * class that it is monitoring is sending an update via a FlowResult
- * object.
+ * An AleppoProcess for flow-control steps: it expects its runnable (a
+ * FlowProcessStep or FlowProcessCheck) to report its outcome as a FlowResult,
+ * and ignores a plain success or failure.
  *
  * @author gfa
  */

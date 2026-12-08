@@ -12,14 +12,12 @@ import java.util.HashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * The DbAccessManager class is responsible for maintaining connections with
- * databases. It manages java.sql.Connection objects in a variable number of
- * queues gives them out upon request without any restrictions.  The pattern
- * is to give the connections out on a round-robin basis.
+ * The DbAccessManager class maintains connections to databases. It keeps
+ * java.sql.Connection objects in a number of queues and hands them out on
+ * request, round-robin, without any restrictions.
  *
  * @author gfa
  */
-
 public class DbAccessManager {
 
     // ***********************************************************************
@@ -28,7 +26,7 @@ public class DbAccessManager {
 
     /**
      * Instantiates a DbAccessManager which creates connections to a database
-     * specified by the url parameter and creates the specifiec number of
+     * specified by the url parameter and creates the specified number of
      * connections to the database.
      *
      * @param url   The String containing a URL which specifies the database for
@@ -149,14 +147,6 @@ public class DbAccessManager {
     }
 
     /**
-     * Returns an available Connection with the database, assuming the
-     * connection is made with using the privilege of the user who is running
-     * this application.
-     *
-     * @param url The String containing a URL which specifies the database for
-     *            which connection is desired.
-     */
-    /**
      * Opens a connection, without credentials when neither a user nor a
      * password is given. A missing (null) user or password counts as empty;
      * it used to throw a NullPointerException.
@@ -170,6 +160,13 @@ public class DbAccessManager {
         return DriverManager.getConnection(url, noUser ? "" : user, noPassword ? "" : password);
     }
 
+    /**
+     * Returns an available connection to a database, made with the privileges of
+     * the user running this application.
+     *
+     * @param url The URL of the database.
+     * @return the connection, or null if none could be made.
+     */
     public Connection getConnection(String url) {
 
         return getConnection(url, dbUser, dbPassword);
@@ -177,13 +174,10 @@ public class DbAccessManager {
     }
 
     /**
-     * This method attempts to load a Java class with the specified name. If
-     * successful, the driver will be available for use by the DriverManager
-     * class when needed. THIS METHOD MUST BE CALLED FOR EACH DRIVER which you
-     * expect to be needed prior to any calls to the getConnection() methods.
-     * <p>
-     * String driver The String representing the classname of the database
-     * driver you will be needing.
+     * Loads the named JDBC driver class, so the DriverManager can use it. Call it
+     * for each driver needed, before any call to getConnection.
+     *
+     * @param driver The class name of the database driver.
      */
     public void registerDriver(String driver) {
         try {

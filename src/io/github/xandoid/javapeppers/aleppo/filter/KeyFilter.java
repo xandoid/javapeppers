@@ -11,7 +11,7 @@ import java.util.TreeMap;
 /**
  * The KeyFilter class provides the ability to filter a processing stream by
  * comparing against a set of known keys that are provided either in the form of
- * a file with one line per key, or in the form of a TreeMap. Each Object
+ * a file with one line per key. Each Object
  * passing through the filter will have its key checked to see if it matches one
  * of the keys in the set of known keys. Obviously, this method has some
  * limitations for scaling, but should work well for filtering based on hundreds

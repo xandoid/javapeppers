@@ -6,8 +6,9 @@ import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
 /**
- * This class is an implementation of SourceReader in the context of a database
- * read.
+ * A DBSourceReader whose db.pwd property holds a password base64-encoded the
+ * old way, decoded before use. Prefer a ${env:...} or ${file:...} secret
+ * reference with DBSourceReader.
  *
  * @author gfa
  */

@@ -16,20 +16,19 @@ public abstract class MonitorProcess extends RecordProcessor {
     public abstract boolean initialize(RecordCapsule rc);
 
     /**
-     * The implementing class should implement the doMonitor process
-     * in a Thread safe way (of course no code you be non-thread safe)
+     * Takes what the monitor needs from a record. Implementations must be
+     * thread-safe.
      *
      * @param input The incoming record.
-     * @return true if the record was processed (almost never false) since
-     * this is really a black hole.
+     * @return true if the record was counted (almost always).
      */
     protected abstract boolean doMonitor(RecordCapsule input);
 
     /**
-     * Default behavior of the base class is to just increment the record count.
+     * Passes the record to doMonitor, counts it, and returns it unchanged.
      *
-     * @param input This input is ignored in the base class.
-     * @return true always.
+     * @param input The incoming record.
+     * @return the same record.
      */
     public RecordCapsule processRecord(RecordCapsule input) {
         if (doMonitor(input)) {

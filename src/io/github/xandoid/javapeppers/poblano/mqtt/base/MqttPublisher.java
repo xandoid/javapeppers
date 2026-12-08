@@ -39,14 +39,14 @@ public class MqttPublisher {
     // ***********************************************************************
 
     /**
-     * A simple wrapper for the WMQTT publish method. If a problem is detected
-     * then an exception is thrown and an error
+     * Publishes a message to each topic.
      *
-     * @param topics   The topic on which the data will be published.
+     * @param topics   The topics to publish on.
      * @param message  The data to be published
-     * @param qos      The Quality of Service at which the publication should be
+     * @param qos      The quality of service at which the publication should be
      *                 delivered.
-     * @param retained Is this a retained publication or not?
+     * @param retained Whether the publication is retained.
+     * @throws Exception if it couldn't be published.
      */
     public void publish(String[] topics, String message, byte qos, boolean retained) throws Exception {
         try {

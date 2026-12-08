@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 
 /**
- * This class writes to an MQTT compliant broker. The broker infomation needs to
+ * This class writes to an MQTT compliant broker. The broker information needs to
  * be set in the configuration file.
  *
  * @author gfa

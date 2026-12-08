@@ -12,7 +12,9 @@ import java.util.Properties;
 public class MqttMessageCounterPanel {
 
     /**
-     * @param args
+     * Shows the component in a window, for trying it out.
+     *
+     * @param args ignored
      */
     public static void main(String[] args) {
         MqttMessageCounterPanel foo = new MqttMessageCounterPanel();

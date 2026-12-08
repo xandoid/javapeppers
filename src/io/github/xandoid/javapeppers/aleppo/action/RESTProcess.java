@@ -19,22 +19,16 @@ import java.net.URL;
 import java.net.URLConnection;
 
 /**
- * The RESTProcess component invokes a URL with the expectation that the
- * endpoint of that URL is a REST type of service that returns some type of
- * information. The result returned form the service will be placed in a
- * DataCapsule with the name REST_RESPONSE. When initializing this component,
- * the TreeMap passed should have a element keyed with RESTProcess.URL_STRING
- * which specifies the string.
+ * The RESTProcess component calls a URL whose endpoint is expected to be a REST
+ * service that returns some information. The response is placed in a
+ * DataCapsule named REST_RESPONSE. The url setting gives the URL.
  * <p>
- * It is expected that if dynamic tokens are required in the string specifying
- * the url (including the payload) the tokens will consist of the name of the
- * DataCapsule in the data stream, enclosed with the '%' character. For
- * instance, if there is a token that needs to be replaced with the value of a
- * DataCapsule named 'CITY', the url string will contain %CITY% so it can be
- * substituted with the value carried in that data capsule.
+ * If parts of the URL (including the payload) must come from the record, write
+ * them as the name of a field enclosed in '%' characters. For instance, %CITY%
+ * is replaced with the value of the field named CITY.
  * <p>
- * Note: If the values in the DataCapsule causes the url string to contain
- * spaces, they will be replaced by a '+' character before the url is invoked.
+ * Note: spaces that values put into the URL are replaced by '+' characters
+ * before the URL is called.
  *
  * @author gfa
  */

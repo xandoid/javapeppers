@@ -15,29 +15,24 @@ import java.util.ArrayList;
 import java.util.StringTokenizer;
 
 /**
- * The XSLTTransform class is designed to apply an XSL Transform to the
- * document contained in one or more RecordCapsule fields (DataCapsules)
- * that are specified in the configuration file using the xformnames parameter.
- * Typically there will be only one block of data to transform, but it does
- * not need to be limited to one.  The XSLT that is applied needs to be
- * specified in the configuration file using the "file" parameter.  An example
- * of this class using an XSLT transform file (must be in classpath) and
- * requesting two named fields to be transformed would look like this:
- * <p>
+ * The XSLTTransform class applies an XSL transform to the document held by one
+ * or more fields of a record, named by the xformnames setting (separated by
+ * ':'). Typically there is only one field to transform, but there can be more.
+ * The stylesheet is named by the file setting and must be on the classpath. For
+ * example, to transform two fields:
  * <pre>
- *  &lt;dataflow&gt;
- *  ... (source of data flow)
- *  &lt;process&gt;
- *      &lt;transform class="io.github.xandoid.javapeppers.aleppo.transform.XSLTTransform"
- *                    file="somefile.xsl" xformnames="field1:file3" /&gt;
- *  &lt;process/&gt;
- *   ... (destination of data flow)
- *   &lt;dataflow/&gt;
- *  </pre>
+ * &lt;dataflow&gt;
+ *     ... (source of data flow)
+ *     &lt;process&gt;
+ *         &lt;transform class="io.github.xandoid.javapeppers.aleppo.transform.XSLTTransform"
+ *                    file="somefile.xsl" xformnames="field1:field2"/&gt;
+ *     &lt;/process&gt;
+ *     ... (destination of data flow)
+ * &lt;/dataflow&gt;
+ * </pre>
  *
  * @author Gary Anderson
  */
-
 public class XSLTTransform extends RecordTransform {
 
     public boolean doInitialization() {

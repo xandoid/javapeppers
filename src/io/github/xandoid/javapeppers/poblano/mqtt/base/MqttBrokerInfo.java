@@ -5,7 +5,7 @@
 package io.github.xandoid.javapeppers.poblano.mqtt.base;
 
 /**
- * A simple class that contains the name, ip, and port for a MQTT based
+ * A simple class that contains the name, ip, and port for an MQTT
  * broker so that it can be identified by an application.
  *
  * @author gfa

@@ -2,9 +2,9 @@ package io.github.xandoid.javapeppers.habanero.util.misc;
 
 
 /**
- * The LoginApplication is base class for console based applications and which
- * provides only one bit of functionality, namely requesting the user to supply
- * a userid and password for use in logging in to some system.
+ * The LoginApplication is a base class for console applications that provides
+ * one thing: asking the user for a user id and password for logging in to some
+ * system.
  */
 public class LoginApplication extends BaseApplication {
 
@@ -13,9 +13,8 @@ public class LoginApplication extends BaseApplication {
     }
 
     /**
-     * Prompts the user via the console for a user id and password.  Note
-     * that the password string will be masked as it is entered. This will
-     * default to using
+     * If the do.login property is true, asks the user on the console for a user
+     * id and password. The password is masked as it is typed.
      */
     public void initialize() {
 
@@ -67,7 +66,7 @@ public class LoginApplication extends BaseApplication {
 
 
     /**
-     * Simple test function that request the userid and password once with the
+     * Simple test function that requests the userid and password once with the
      * default prompts, and once with prompts specified programmatically.
      * <p>
      * No arguments are expected.

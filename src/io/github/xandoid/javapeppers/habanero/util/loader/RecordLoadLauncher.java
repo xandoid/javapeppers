@@ -83,10 +83,8 @@ public class RecordLoadLauncher extends UtlRunnable implements ProcessListener {
     // ***********************************************************************
 
     /**
-     * Called when the monitored process finishes. In
-     * this case, we are monitoring one or more EventLoader object. This method
-     * is called with an argument indicating the number of events that were
-     * processed by the EventLoader.
+     * Called when a monitored process finishes, with the number of records it
+     * processed.
      */
     public synchronized void processFinished(Process process, Object result) {
         total_count = ((Long) result).intValue();

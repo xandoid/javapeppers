@@ -32,16 +32,12 @@ import java.util.*;
 public class BuildGroupingTable {
 
     /**
-     * This method adds the individual takes two ids and adds them to the
-     * respective association lists for each of the ids.  The intent is that
-     * this function will be called repeatedly to build up a table of all of
-     * the associations.  The HashMap storing the association information
-     * needs to be
+     * Records that two ids are related, adding each to the other's association
+     * list. Call it once for each relationship, to build up the table of all
+     * associations.
      *
-     * @param id1 One of the ids to add to the association list. It will be
-     *            added to the association list for id2.
-     * @param id2 One of the ids to add to the association list. It will be
-     *            added to the association list for id1.
+     * @param id1 One of the ids. It is added to the association list of id2.
+     * @param id2 The other id. It is added to the association list of id1.
      */
     public void addAssociations(String id1, String id2) {
 
@@ -71,8 +67,7 @@ public class BuildGroupingTable {
     }
 
     /**
-     * This function clears the accumulated association and group tables.
-     * created up to this point.
+     * Clears the associations and groups built up to this point.
      */
     public void reset() {
         associationTbl.clear();

@@ -39,8 +39,9 @@ public class MiscUtil {
     private static MessageDigest mMessageDigest = null;
 
     /**
-     * Returns the base name of a class stripping out the package name.
+     * Returns the name of an object's class without its package.
      *
+     * @param c The object.
      * @return The name of the class without the package name.
      */
     public static String getBaseClassName(Object c) {
@@ -119,11 +120,11 @@ public class MiscUtil {
     }
 
     /**
-     * This method loaded a standard XML formatted properties file and returns a
-     * Properties object for use by an application.
+     * Loads an XML properties file from the classpath. ${provider:...} secret
+     * references in its values are filled in.
      *
-     * @param f Specify the filename of the property file
-     * @return A Properties object created from the specified file
+     * @param f The name of the properties file, on the classpath.
+     * @return the properties, or null if the file can't be loaded.
      */
     public static Properties loadXMLPropertiesFile(String f) {
 
@@ -164,7 +165,7 @@ public class MiscUtil {
      * @param prompt The string to use for prompting the user. You can set this to
      *               null if you are reading from a stream that does not need a
      *               prompt.
-     * @return Returns the string representation of the password.
+     * @return the user id that was entered.
      */
     public static String getUID(InputStream in, String prompt) {
         String retval = null;
@@ -243,14 +244,11 @@ public class MiscUtil {
     }
 
     /**
-     * Reads a file into a string. As each line is read, it is trimmed and then
-     * a single blank space is added to the end of the line. The file will be
-     * searched for in the classpath so you need only provide a name relative to
-     * some directory that has been specified in the classpath.
+     * Reads a file from the classpath into a list of its lines, each trimmed.
      *
      * @param filename The file to read.
-     * @return A single string with the concatenated contents of the specified
-     * file.
+     * @param size     The list's initial capacity.
+     * @return the lines, or null if the file can't be read.
      */
     public static ArrayList<String> fileToArrayList(String filename, int size) {
 
@@ -309,9 +307,8 @@ public class MiscUtil {
     }
 
     /**
-     * This method does a simple Base64 decoding (actually it does it in two
-     * passes. The first is using a normal one and the second is a URL safe
-     * pass.
+     * Decodes a string encoded by encodeB64String: base64, twice (the first pass
+     * standard, the second URL-safe). Used for 1.x "encrypted" passwords.
      *
      * @param input The input string.
      * @return The decoded string.
@@ -339,9 +336,9 @@ public class MiscUtil {
     }
 
     /**
-     * This method does a simple Base64 encoding (actually it does it in two
-     * passes. The first is using a URL save pass and the second is a normal
-     * pass.
+     * Encodes a string with base64 twice (the first pass URL-safe, the second
+     * standard), as 1.x "encrypted" passwords were. This is encoding, not
+     * encryption.
      *
      * @param input The input string.
      * @return The encoded string.
@@ -374,12 +371,11 @@ public class MiscUtil {
     }
 
     /**
-     * Does a string substitution that really is just a convenience method to do
-     * check for null pointers and do a global string replacement.
+     * Replaces every occurrence of a token in a string, allowing for nulls.
      *
-     * @param input The sting to change.
-     * @param token The substring to look for
-     * @param value The replacement value
+     * @param input The string to change.
+     * @param token The substring to look for.
+     * @param value The replacement value.
      * @return The converted String.
      */
     public static String replaceToken(String input, String token, String value) {
@@ -403,15 +399,14 @@ public class MiscUtil {
     }
 
     /**
-     * This method looks at a string that my have embedded tokens that are
-     * marked on both ends by some delimiter and attempts to replace those
-     * tokens with the values of the tokens from a Properties object.
+     * Replaces the tokens in a string, marked at both ends by a delimiter (such as
+     * %name%), with the values of the properties of those names. A token that
+     * isn't a property, and a stray delimiter, are kept as they are.
      *
-     * @param p     A Properties object that may contain the tokens that are
-     *              embedded in the string as keys.
+     * @param p     The properties whose names may appear as tokens.
      * @param in    The input string.
-     * @param delim The token delimiter that is potentially in the string.
-     * @return Returns a String that has had the tokens substituted.
+     * @param delim The delimiter that marks a token.
+     * @return the string, with the tokens replaced.
      */
     public static String mapString(Properties p, String in, String delim) {
         // special case for db select statements
@@ -576,14 +571,14 @@ public class MiscUtil {
      * This method calculates the proper check digit for an IMEI number
      * expressed as a 14 digit numeric string (not HEX).
      * <p>
-     * The Luhn algorithm is used to calculated the check digit as follows:
+     * The Luhn algorithm is used to calculate the check digit as follows:
      * <p>
      * 1) Starting at the rightmost digit, double that digit and if it is 10 or
      * greater, then add the individual digits to our checksum. (for example 7*2
      * =14 then you would add 1+4 to the running total. 2) For the next digit,
      * just add to the checksum. 3) Alternate between doubling the digit and not
      * doubling the digit before adding to the running total. 4) When you have
-     * processed all digits, then multiple by 9 and take the modulus 10 of that
+     * processed all digits, then multiply by 9 and take the modulus 10 of that
      * number ( for example: if checksum was 62 then 62*9= 558 so the check
      * digit would be 558 modulo 10 which would be 8.
      *

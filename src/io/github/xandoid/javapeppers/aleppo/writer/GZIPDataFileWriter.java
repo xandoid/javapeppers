@@ -8,12 +8,12 @@ import java.util.zip.GZIPOutputStream;
 
 public class GZIPDataFileWriter extends SplitFileWriter {
     /**
-     * Allows initialization with a previously opened File.
+     * Starts writing one split's gzipped file.
      *
-     * @param file   An open file which allows reading.
-     * @param append - Ignored in this type of case
-     * @param split  The index to use for the split
-     * @return true if the file could be initialized.
+     * @param file   The file to write.
+     * @param append Ignored: a gzip file is always written new.
+     * @param split  Which split the file is for.
+     * @return true if the file could be opened.
      */
     public boolean initialize(File file, boolean append, int split) {
         boolean retval = false;

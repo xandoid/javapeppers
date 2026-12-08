@@ -13,13 +13,10 @@ import java.sql.*;
 import java.util.Properties;
 
 /**
- * The FlowProcessCheck provides the functionality to determine if all of the
- * steps for the particular process flows were successfully handled. It does
- * that by checking the flow status table (typically this is named FLOW_STATUS)
- * for any steps that are either missing or ended with an error. By counting the
- * number of steps in the 'status' table that have the specified FLOW_ID/CFG_ID
- * combination and determining if there are the same number of steps that have a
- * status of 'S' for success.
+ * Checks whether every step of a flow succeeded, from the flow status table
+ * (typically FLOW_STATUS): the flow succeeded if, for its FLOW_ID and CFG_ID,
+ * the number of distinct steps recorded equals the number of steps with status
+ * 'S'.
  *
  * @author gfa
  */

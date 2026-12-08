@@ -10,15 +10,16 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import java.util.StringTokenizer;
 
 /**
- * This class reads from an MQTT type broker and passes the message in a
- * DataCapsule named 'data' (this should be parameterized).
+ * An MqttReader that can subscribe to several topics (mqtt.topic lists them,
+ * separated by '|') and adds each message's topic to its record, unless
+ * omit_topic is true.
  *
  * @author gfa
  */
 public class MqttTopicMonitor extends MqttReader implements MqttCallback {
 
     /**
-     * Requests a subscription to the message broker . You must have passed a
+     * Requests a subscription to the message broker. You must have passed a
      * MqttClient object in one of the constructors for this to work.
      *
      * @param topic The topic that should be subscribed.

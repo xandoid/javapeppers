@@ -22,7 +22,7 @@ public class MqttSimplePublisherThread extends MqttPublisher implements Runnable
     // ***********************************************************************
 
     /**
-     * Basic constructor for MqttFilePublisher
+     * Creates a publisher with no client, topic or message yet.
      */
     public MqttSimplePublisherThread() {
     }

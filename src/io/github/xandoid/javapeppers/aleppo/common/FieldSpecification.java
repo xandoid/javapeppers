@@ -1,7 +1,10 @@
 package io.github.xandoid.javapeppers.aleppo.common;
 
 /**
- * This whole class needs to be revisited and probably dumped.
+ * Where a field is in a record and what type it holds: by name and position
+ * (for delimited records) or by start and length (for fixed-format records).
+ * ParserFactory builds them from a format file, and the parsers and
+ * FixedFormatBuilder use them.
  *
  * @author gfa
  */
@@ -22,10 +25,10 @@ public class FieldSpecification {
     }
 
     /**
-     * Creates an unamed FieldSpecification object.
+     * Creates an unnamed FieldSpecification object.
      *
      * @param start    Indicates the starting position of the field in the record.
-     * @param length   Indicates the ending position of the field in the record.
+     * @param length   The length of the field.
      * @param type     Indicates the type (java.sql.Types) of the field
      * @param isBinary Indicates if this field contains binary data.
      */

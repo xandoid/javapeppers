@@ -124,7 +124,7 @@ public class MqttReader extends SourceReader implements MqttCallback {
     // ***********************************************************************
 
     /**
-     * Requests a subscription to the message broker . You must have passed a
+     * Requests a subscription to the message broker. You must have passed a
      * MqttClient object in one of the constructors for this to work.
      *
      * @param topic The topic that should be subscribed.

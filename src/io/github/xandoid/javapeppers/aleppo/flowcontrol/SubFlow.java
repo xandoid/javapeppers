@@ -11,11 +11,10 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 
 /**
- * The concept of a SubFlow allows us to launch a completely independent dataflow at any step in
- * the existing dataflow.  It is similar to a subprocess launched from a script, but of course it
- * lives within the existing JVM context.
- * <p>
- * This
+ * A flow-control step that runs another, independent dataflow: the config
+ * named by its file setting. It is like a subprocess launched from a script,
+ * but it runs in the same JVM. The step succeeds if the subflow loads and runs
+ * successfully.
  *
  * @author gfa
  */

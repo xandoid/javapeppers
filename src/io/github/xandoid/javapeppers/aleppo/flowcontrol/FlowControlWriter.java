@@ -12,7 +12,10 @@ import java.io.PrintStream;
 import java.util.Properties;
 
 /**
- * The FlowControlWriter
+ * Reports the outcome of a flow-control process: for each FlowResult in the
+ * process token, its step's result, time, message and (on failure) error code
+ * and reason, to standard output and/or the log, as the flowcontrol.* properties
+ * say.
  *
  * @author gfa
  */

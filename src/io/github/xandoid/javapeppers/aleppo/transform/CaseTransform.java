@@ -10,13 +10,10 @@ import org.apache.logging.log4j.LogManager;
 import java.util.ArrayList;
 
 /**
- * A convenience class for doing case conversions of records being processed.
- * This component allows objects to be converted to upper or lower case. You may
- * also specify no conversion. If this class is not initialized properly it will
- * return null strings for the converted objects.
- * <p>
- * This class current supports conversions of records that are either single
- * Strings or String arrays.
+ * Converts the case of a record's text fields: to upper case, to lower case, or
+ * not at all, as the conversion setting says (1, 2 or 0). The xformnames
+ * setting lists the fields to convert, separated by ':'; without it every field
+ * is converted. A field whose value isn't a String is left alone, and logged.
  *
  * @author gfa
  */
@@ -46,18 +43,15 @@ public class CaseTransform extends RecordTransform {
         return retval;
     }
 
+    /**
+     * Converts the case of the record's text fields, as set up when the
+     * component was initialized.
+     *
+     * @param record The incoming record.
+     * @return the same record, converted.
+     */
     @Override
-    /*
-	 * This method will do case conversions on String objects and String[]
-	 * objects. The type of case conversion should have been specified during
-	 * the initialization step of this component.
-	 * 
-	 * @param record The incoming object to convert.
-	 * 
-	 * @return A converted object or a null. If the incoming object is a
-	 * String[] then it may return a null for all elements if an invalid
-	 * operation was specified.
-	 */ public RecordCapsule doTransform(RecordCapsule record) {
+    public RecordCapsule doTransform(RecordCapsule record) {
         if (!initialized) {
             initialized = doInitialization();
         }
@@ -74,14 +68,13 @@ public class CaseTransform extends RecordTransform {
         return record;
     }
 
-    /*
-     * Converts a String to a String using the specified operation.
+    /**
+     * Converts a String using the specified operation.
      *
-     * @param input The String to convert;
-     *
+     * @param input     The String to convert.
      * @param operation The type of case conversion to perform.
-     *
-     * @return Returns a converted string (may be a no-op) or a null;
+     * @return the converted string (which may be unchanged), or null for an
+     *         unknown operation.
      */
     private static String changeCase(String input, int operation) {
         String retval = null;

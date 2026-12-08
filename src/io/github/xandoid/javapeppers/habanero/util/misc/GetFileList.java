@@ -11,7 +11,7 @@ import java.util.Iterator;
 /**
  * The GetFileList is just a convenience class to allow a simple collection of
  * files and/or directories to be returned in an iterator. Note that this class
- * does not have a provision for returning the undelying structure of the file
+ * does not have a provision for returning the underlying structure of the file
  * collection. The iterator will return a list sorted with the default order.
  * <p>
  * If you do not specify a file pattern you will receive a list of unfiltered
@@ -39,7 +39,7 @@ public class GetFileList implements FilenameFilter {
      * @param dir     The directory location you want search. If this is null, then
      *                it will default to your current directory.
      * @param pattern The pattern (only supports 'starts with' pattern currently,
-     *                not wildcards and/or 'contains'.
+     *                not wildcards and/or 'contains').
      */
     public GetFileList(String dir, String pattern) {
         // Store the pattern (this used to test the still-null field, so the

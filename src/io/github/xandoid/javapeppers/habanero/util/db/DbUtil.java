@@ -19,7 +19,7 @@ public class DbUtil {
 
     /**
      * Creates a TreeMap object that contains the column names for a result set
-     * along with a integer identifier of the type. The type should correspond
+     * along with an integer identifier of the type. The type should correspond
      * to the constants defined in java.sql.Types class.
      *
      * @param rsmd The ResultSetMetaData instance that we want to build into map
@@ -93,7 +93,7 @@ public class DbUtil {
 
     /**
      * Creates a TreeMap object that contains the column names for a result set
-     * along with a String name for the type. T
+     * along with a String name for the type.
      *
      * @param rsmd The ResultSetMetaData instance that we want to build into map
      *             of column name -> type
@@ -159,14 +159,14 @@ public class DbUtil {
     /**
      * Creates a java.sql.Timestamp object for the current time.
      *
-     * @return A java.sql.Timestamp object for NOW!
+     * @return A java.sql.Timestamp for now.
      */
     public static Timestamp currentTimestamp() {
         return new Timestamp(new GregorianCalendar().getTimeInMillis());
     }
 
     /**
-     * Creates a java.sql.Timestamp object given a time in milliseconds)
+     * Creates a java.sql.Timestamp object given a time in milliseconds.
      *
      * @param millis The number of milliseconds from 1/1/1970 to the time
      *               for which you need the Timestamp object.
@@ -178,11 +178,11 @@ public class DbUtil {
 
     /**
      * Convenience method to build a java.sql.Timestamp object given a set of
-     * paraemters that specify the year, month, and day
+     * parameters that specify the year, month, and day
      *
      * @param year  An int specifying the year to use.
-     * @param month An int specifying the month to use. (0-12)
-     * @param day   An int specifying the day of month  (0-31)
+     * @param month An int specifying the month to use (0-11, January is 0).
+     * @param day   An int specifying the day of month (1-31).
      * @return A java.sql.Timestamp object.
      */
     public static Timestamp createTimestampYMD(int year, int month, int day) {
@@ -191,11 +191,11 @@ public class DbUtil {
 
     /**
      * Convenience method to build a java.sql.Timestamp object given a set of
-     * paraemters that specify the year, month, day, hour,minute and second.
+     * parameters that specify the year, month, day, hour,minute and second.
      *
      * @param year   An int specifying the year to use.
-     * @param month  An int specifying the month to use. (0-12)
-     * @param day    An int specifying the day of month  (0-31)
+     * @param month  An int specifying the month to use (0-11, January is 0).
+     * @param day    An int specifying the day of month (1-31).
      * @param hour   An int specifying the hour of day. (0-23)
      * @param minute An int specifying the minute of the hour (0-59)
      * @param second An int specifying the second of the minute (0-59)
@@ -206,16 +206,15 @@ public class DbUtil {
     }
 
     /**
-     * Convenience method to build a java.sql.Timestamp object given a set of
-     * paraemters that specify the year, month, day, hour,minute and second.
+     * Builds a java.sql.Time from a year, month, day, hour, minute and second.
      *
      * @param year   An int specifying the year to use.
-     * @param month  An int specifying the month to use. (0-12)
-     * @param day    An int specifying the day of month  (0-31)
-     * @param hour   An int specifying the hour of day. (0-23)
-     * @param minute An int specifying the minute of the hour (0-59)
-     * @param second An int specifying the second of the minute (0-59)
-     * @return A java.sql.Timestamp object.
+     * @param month  An int specifying the month to use (0-11, January is 0).
+     * @param day    An int specifying the day of month (1-31).
+     * @param hour   An int specifying the hour of day (0-23).
+     * @param minute An int specifying the minute of the hour (0-59).
+     * @param second An int specifying the second of the minute (0-59).
+     * @return A java.sql.Time object.
      */
     public static Time createTimeYMDHMS(int year, int month, int day, int hour, int minute, int second) {
         return new Time(new GregorianCalendar(year, month, day, hour, minute, second).getTimeInMillis());

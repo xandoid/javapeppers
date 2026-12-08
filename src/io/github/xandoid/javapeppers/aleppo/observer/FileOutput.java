@@ -107,10 +107,11 @@ public class FileOutput extends NullObserver {
     }
 
     /**
-     * Allows initialization with a previously opened File.
+     * Starts writing events to a file.
      *
-     * @param file An open file which allows reading.
-     * @return true if initialized successfully.
+     * @param file   The file to write.
+     * @param append true to add to it instead of replacing it.
+     * @return true if the file could be opened.
      */
     public boolean initialize(File file, boolean append) {
         boolean retval = false;
@@ -135,24 +136,16 @@ public class FileOutput extends NullObserver {
     }
 
     /**
-     * Initializes this record destination with the specified file.
-     * <p>
-     * <br>
-     * <br>
-     * Note: if the filename contains the following tokens they will be
-     * substituted with values:
+     * Starts writing events to the named file. These tokens in the name are filled
+     * in:
      * <ul>
-     * <li>%TS% - The token will be replaced by a timestamp of the form
-     * yyyy-MM-dd-HH-mmss</li>
-     * <li>%DT% - The token will be replaced with a date yyyy-mm-dd</li>
+     * <li>%TS%: a timestamp of the form yyyy-MM-dd-HH-mmss</li>
+     * <li>%DT%: the date, yyyy-mm-dd</li>
      * </ul>
      *
      * @param filename The name of the file to write.
-     * @param append   If true, then then if there is an existing file, the new
-     *                 contents will be appended to it, otherwise the file will be
-     *                 overwritten.
-     * @return true If the file can be opened and initialized as a record
-     * source.
+     * @param append   true to add to an existing file instead of replacing it.
+     * @return true if the file could be opened.
      */
     public boolean initialize(String filename, boolean append) {
         if (pmap != null && pmap.containsKey("max_rows")) {

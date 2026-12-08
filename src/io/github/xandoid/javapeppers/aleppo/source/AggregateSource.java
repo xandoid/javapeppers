@@ -7,11 +7,10 @@ import org.apache.logging.log4j.LogManager;
 import java.util.Vector;
 
 /**
- * The AggregateSource class provides the functionality to concatenate a number
- * sources into a single source.  This implementation of the class does not
- * consider the record keys, so it just is a simple concatenator for as many
- * sources as it finds.  When one source is exhausted, then the class will
- * return a null for the next record request.
+ * Combines several sources record by record: each record it returns joins the
+ * next record of every source (the fields of each, in turn). It doesn't
+ * compare keys, so the sources must line up, and it stops when any source runs
+ * out.
  *
  * @author gfa
  */

@@ -15,9 +15,10 @@ import java.util.GregorianCalendar;
 import java.util.StringTokenizer;
 
 /**
- * The FileRecordWriter outputs the objects that are presented to it to a
- * specified file, either appending to the existing file, or creating a new
- * file.
+ * Spreads records across several files: the splits setting says how many, and
+ * each record goes to the file of its split number. The files are named file,
+ * then the split number, then suffix (out0.txt, out1.txt and so on), and each
+ * is appended to or replaced, as the append setting says.
  *
  * @author Gary Anderson
  */
@@ -105,10 +106,12 @@ public class SplitFileWriter extends DestinationWriter {
     }
 
     /**
-     * Allows initialization with a previously opened File.
+     * Starts writing one split's file.
      *
-     * @param file An open file which allows reading.
-     * @return true if initialized successfully.
+     * @param file   The file to write.
+     * @param append true to add to it instead of replacing it.
+     * @param split  Which split the file is for.
+     * @return true if the file could be opened.
      */
     public boolean initialize(File file, boolean append, int split) {
         boolean retval = false;
@@ -139,24 +142,16 @@ public class SplitFileWriter extends DestinationWriter {
     }
 
     /**
-     * Initializes this record destination with the specified file.
-     * <p>
-     * <br>
-     * <br>
-     * Note: if the filename contains the following tokens they will be
-     * substituted with values:
+     * Starts writing the split files, named from filename. These tokens in it are
+     * filled in:
      * <ul>
-     * <li>%TS% - The token will be replaced by a timestamp of the form
-     * yyyy-MM-dd-HH-mmss</li>
-     * <li>%DT% - The token will be replaced with a date yyyy-mm-dd</li>
+     * <li>%TS%: a timestamp of the form yyyy-MM-dd-HH-mmss</li>
+     * <li>%DT%: the date, yyyy-mm-dd</li>
      * </ul>
      *
-     * @param filename The name of the file to write.
-     * @param append   If true, then then if there is an existing file, the new
-     *                 contents will be appended to it, otherwise the file will be
-     *                 overwritten.
-     * @return true If the file can be opened and initialized as a record
-     * source.
+     * @param filename The start of each file's name.
+     * @param append   true to add to existing files instead of replacing them.
+     * @return true if every file can be opened.
      */
     public boolean initialize(String filename, boolean append) {
         boolean retval = true;

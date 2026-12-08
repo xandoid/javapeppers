@@ -14,24 +14,23 @@ import java.util.StringTokenizer;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * This component launches a process and captures the output of standard out and
- * standard error to be passed along in the processing flow. The data flowing to
- * standard error will be combined with the data flowing to standard out in the
- * captured output unless otherwise specified. Note: You can suppress the
- * capturing of the standard outputs using configuration parameters below.
+ * This component runs a program and captures what it writes to standard output
+ * and standard error, to be passed along in the processing flow. Standard error
+ * is combined with standard output unless combine_stderr is false, and either
+ * can be left uncaptured.
  * <p>
- * The expectation is that the process that is launched should return a zero
- * exit code if it was successful, or a parameter called "exit.code.none" should
- * be specified in the nodes configuration file to suppress the exit code check.
+ * The program is expected to exit with code zero if it succeeds; give the
+ * exit_code.none setting to skip that check.
  * <p>
- * Parameters that are expected to be found in the configuration file for this
- * action element are (in addition to class)
- * <p>
- * command - specifies the command to be executed. args - A list of arguments to
- * be passed to the command. Separate multiple arguments with a '|' symbol.
- * capture_stdout = true or false (defaults to true) capture_stderr = true or
- * false (defaults to true) combine_stderr = true or false (defaults to true)
- * exit_code.none = if present, the flow will not test the exit code.
+ * Settings, as attributes of the action element:
+ * <ul>
+ * <li>command: the program to run.</li>
+ * <li>args: its arguments, separated by '|'.</li>
+ * <li>outputField: the field to put its output in.</li>
+ * <li>capture_stdout, capture_stderr and combine_stderr: true or false (all
+ * true by default).</li>
+ * <li>exit_code.none: if present, the exit code isn't checked.</li>
+ * </ul>
  *
  * @author gfa
  */

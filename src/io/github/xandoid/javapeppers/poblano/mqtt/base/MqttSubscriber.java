@@ -9,8 +9,8 @@ import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.*;
 
 /**
- * This is an abstract class that provides basic subscription service to
- * the MQTT broker.
+ * Provides basic subscription to an MQTT broker. As it is, it prints each
+ * message it receives; extend it to do more.
  *
  * @author gfa
  */
@@ -46,7 +46,7 @@ public class MqttSubscriber implements MqttCallback {
     }
 
     /**
-     * Requests a subscription to the message broker .  You must have
+     * Requests a subscription to the message broker. You must have
      * passed a MqttClient object in one of the constructors for this
      * to work.
      *

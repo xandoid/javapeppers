@@ -8,7 +8,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.Properties;
 
 /**
- * This class provides a place holder that can be used as a null
+ * This class provides a placeholder that can be used as a null
  * processing step in a dataflow.  It always sends a notification
  * of success -- reportOutcome(true) -- before it exits the
  * run method.

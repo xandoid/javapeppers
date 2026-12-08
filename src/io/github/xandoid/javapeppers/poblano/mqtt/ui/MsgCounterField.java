@@ -12,13 +12,12 @@ import java.util.GregorianCalendar;
 
 public class MsgCounterField extends JPanel implements MqttCallback {
 
-    /**
-     *
-     */
     private static final long serialVersionUID = 1L;
 
     /**
-     * @param args
+     * Shows the component in a window, for trying it out.
+     *
+     * @param args ignored
      */
     public static void main(String[] args) {
         MsgCounterField foo = new MsgCounterField();

@@ -12,19 +12,23 @@ import java.util.StringTokenizer;
 
 public class CallDetailRecordReader extends SourceReader {
 
-    @Override
     /**
-     * This is a NO OP method for this class that just returns
-     * true;
-     */ public boolean close() {
+     * Does nothing.
+     *
+     * @return true
+     */
+    @Override
+    public boolean close() {
         return true;
     }
 
-    @Override
     /**
-     * This is a NO OP method for this class that just returns
-     * true;
-     */ public boolean reset() {
+     * Does nothing.
+     *
+     * @return true
+     */
+    @Override
+    public boolean reset() {
         return true;
     }
 

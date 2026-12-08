@@ -18,23 +18,21 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * The FlowControlReader provides the processing token (a RecordCapsule) that
- * is used as the data context for a flow process.  It depends on the existence
- * of three database control and metadata tables.  These names of these tables
- * can be specified in the configuration file, however the definitions of the
- * table is must be in accordance with the standard aleppo.dataflow package
- * approach.
- * <p>
- * The logic used by this reader is as follows:
- * <p>
- * 1) It reads the 'trigger' table (usually called FLOW_TRIGGER to determine
- * if there are any unprocessed flows.  This will be indicated by the
- * value of 'N' or 'E' in the STATUS column of the 'trigger' table.
- * 2) Each unprocessed flow is handled sequentially, although typically there
- * will be just one unprocessed flows.
- * 3) For each flow, two DataCapsules are added to the processing token.  They
- * have names 'FLOW_ID' and 'CFG_ID' and these will be passed along to the
- * processing steps for checking to see if each step needs to be processed.
+ * Reads the flow-control database and produces a process token (a
+ * RecordCapsule) for each flow waiting to run, as the data context of a flow
+ * process. The control tables are named by the db.table.flow_trigger,
+ * db.table.flow_cfg and db.table.flow_status properties, in the schema named
+ * by db.etl.schema.
+ * <ol>
+ * <li>It reads the trigger table (usually FLOW_TRIGGER) for flows that haven't
+ * finished: STATUS 'N' (new), 'E' (ended with an error) or 'I' (in
+ * progress).</li>
+ * <li>Each of them is handled in turn, although typically there is just
+ * one.</li>
+ * <li>Each flow's token has two fields, FLOW_ID and CFG_ID, which the process
+ * steps use to decide whether they still need to run. Reading a flow marks it
+ * 'I' (in progress) with its start time.</li>
+ * </ol>
  *
  * @author gfa
  */

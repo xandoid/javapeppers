@@ -20,9 +20,7 @@ import java.util.Random;
 public class RandomPercentageFilter extends RecordFilter {
 
     /**
-     * Initializes the percentage of records that will be passed through the
-     * filter. The value should have been included in the parameter map passed
-     * to the initialization method.
+     * Reads the percentage of records to pass, from the pct setting (0 to 100).
      */
     public boolean doInitialization() {
         boolean retval = false;
@@ -42,16 +40,10 @@ public class RandomPercentageFilter extends RecordFilter {
     }
 
     /**
-     * Tries to maintain a 'passing' rate of the percentage specified during
-     * initialization. Since there is randomness in the determination of
-     * filtering each record, it will only approximate the filter percentage for
-     * small numbers of records. Note: Successive runs of records through this
-     * filtration node will not result in the same records passing the filter
-     * since the contents of the record have nothing to do with whether or not
-     * it is filtered.
-     * <p>
-     * Perhaps a TO-DO would be to modify the algorithm to run a hash on the
-     * RecordCapsule and do a modulo 100 to compare against the 0-100 pct value.
+     * Passes each record with the probability given by the pct setting, so the
+     * share of records passed approaches that percentage as the number of
+     * records grows. Which records pass is random: running the same records
+     * through again passes a different selection.
      */
     @Override
     protected synchronized RecordCapsule filterRecord(RecordCapsule input) {

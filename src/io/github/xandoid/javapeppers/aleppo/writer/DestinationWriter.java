@@ -5,14 +5,12 @@ import java.util.Properties;
 import java.util.TreeMap;
 
 /**
- * This interface provides just simple functionality for outputting the value of
- * some Object to some destination target, which might be a queue, file,
- * database, bit bucket, etc.
+ * A DestinationWriter writes each formatted record to some target: a file, a
+ * queue, a database, a service, the bit bucket.
  * <p>
- * The implementing class should maintain the state of the target. There is not
- * requirement that the target remain open between successive calls to the write
- * method, but if not, it will need to reopen the target each time a write is
- * requested.
+ * The implementing class maintains the state of the target. There is no
+ * requirement that the target stay open between successive calls to write, but
+ * if it doesn't, it must reopen the target for each write.
  *
  * @author gfa
  */

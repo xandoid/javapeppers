@@ -11,15 +11,13 @@ import java.util.ArrayList;
 import java.util.Properties;
 
 /**
- * ProcessLauncher is the the process control hub for Aleppo dataflow processes,
- * although it really just invokes an instance of ConfigurationLoader and then
- * runs each of the RecordConnectors in as separate thread in parallel. Since
- * each of these threads is running under the same JVM, you need to be aware of
- * memory issues.
+ * Runs dataflows sent to it over MQTT: it subscribes to a topic, and loads and
+ * runs each message it receives as a dataflow config. The broker and topic come
+ * from the properties file named by its argument (mqtt.host, mqtt.port,
+ * mqtt.topic, mqtt.client, mqtt.qos, mqtt.uid and mqtt.pwd).
  * <p>
- * Note: Since each of the connector blocks parsed by the ConfigurationLoader is
- * run in parallel, you need to be aware of any processing dependencies between
- * them. Typically you will only run totally independent processes in parallel.
+ * Each config's connectors run in parallel on their own threads, in this JVM,
+ * so be aware of memory use and of any dependencies between them.
  *
  * @author gfa
  */
@@ -59,7 +57,7 @@ public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorList
     }
 
     /**
-     * @param args
+     * @param args the properties file with the broker's settings
      */
     public static void main(String[] args) {
 

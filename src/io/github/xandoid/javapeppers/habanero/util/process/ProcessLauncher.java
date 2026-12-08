@@ -8,12 +8,11 @@ import java.util.Properties;
 public abstract class ProcessLauncher implements ProcessListener {
 
     /**
-     * This method should initializes the process launcher by locating and
-     * parsing the XML property file as well as doing a few other steps:
-     * 1) Calls the createProcess method to get the underlying process.
+     * Initializes the process launcher: loads its XML properties file and calls
+     * createProcess to create the process.
      *
-     * @param propFile The name of the property file used for initializing the
-     *                 process launcher.
+     * @param propFile The name of the properties file.
+     * @return true if initialized.
      */
     protected boolean initialize(String propFile) {
         boolean retval = false;
@@ -92,9 +91,10 @@ public abstract class ProcessLauncher implements ProcessListener {
     }
 
     /**
-     * This should only be accessed from the startProcess method.
+     * Adds this launcher as a listener of the process. Only startProcess calls
+     * it.
      *
-     * @param process The Process to observe.
+     * @param process The process to listen to.
      */
     private void setObserver(Process process) {
         if (process != null) {
@@ -116,7 +116,7 @@ public abstract class ProcessLauncher implements ProcessListener {
     /**
      * This is a convenience method for getting a userid and password from a
      * user as the process starts. You can avoid this method by setting the
-     * protected uid and pwd variables from a any class that extends the
+     * protected uid and pwd variables from any class that extends the
      * ProcessLauncher class.
      */
     protected void getUIDandPWD() {

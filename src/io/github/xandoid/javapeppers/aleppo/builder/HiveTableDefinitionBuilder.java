@@ -9,12 +9,14 @@ import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
 /**
- * The DDLBuilder class converts the information contained in the meta-data of
- * the DataCapsules into a specification that can be used to create a table for
- * loading the output data stream. The DDL specification will need to be edited
- * or converted in some other fashion to provide the desired name for the schema
- * and table to be used. This can be also done at the time of instantiating this
- * builder.
+ * Builds a Hive table definition (a CREATE TABLE statement for an .hql file)
+ * from the metadata of a record's fields: each field becomes a column. The
+ * table's schema and name come from the record's SCHEMA and TABLE_NAME fields,
+ * or from the constructor, and the record's ddl_output_file_name field is set
+ * to the name of the file to write it to.
+ * <p>
+ * Settings: dbname and dbout (%property% in them is filled in from the
+ * properties), delim (PIPE, COMMA or TAB), format and partition.
  *
  * @author gfa
  */
@@ -32,8 +34,7 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
     }
 
     /**
-     * Instantiates a DDLBuilder providing the names of the SCHEMA and TABLE to
-     * be output in the DDL file.
+     * Creates a builder for the given schema and table.
      *
      * @param schema The name of the target schema.
      * @param table  The name of the target table.
@@ -44,8 +45,8 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
     }
 
     /**
-     * This method expects the parameter map to have values for the constants
-     * with names specified by
+     * Reads the dbname and dbout settings; %property% in them is filled in from
+     * the properties.
      */
     public boolean doInitialization(RecordCapsule rc) {
         boolean retval = true;
@@ -66,7 +67,7 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
      * and its DataCapsule children.
      *
      * @param rc The RecordCapsule containing the data structure information.
-     * @return Returns a the DDL document as a single String object.
+     * @return the DDL document as one String.
      */
     public Object buildRecord(RecordCapsule rc) {
         if (!initialized) {

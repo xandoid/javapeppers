@@ -12,11 +12,12 @@ import java.awt.event.ActionListener;
 
 public class UIDisplay extends UIRecordWriter implements ActionListener {
 
-    @Override
     /**
-     * The initialize method will create a simple GUI screen that will
-     * display the values of the records coming through.
-     */ public boolean initialize(RecordCapsule format) {
+     * Creates a simple window that displays the values of the records coming
+     * through, with a field for each field of the format record.
+     */
+    @Override
+    public boolean initialize(RecordCapsule format) {
         rc = format;
         frame = new JFrame(rc.getName());
         Container p = frame.getContentPane();

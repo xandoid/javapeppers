@@ -14,7 +14,7 @@ public interface MQListener {
     //***********************************************************************
 
     /**
-     * Returns the text payload from an MQ message
+     * Called with the text payload of each message received.
      *
      * @param message The text payload of an MQ message.
      */

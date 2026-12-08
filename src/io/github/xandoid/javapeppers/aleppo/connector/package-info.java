@@ -1,10 +1,9 @@
 /**
- * The io.github.xandoid.javapeppers.aleppo.connector package provides the core classes that move the data
- * through the the data/process flow.
+ * The connector package provides the core classes that move data through a
+ * dataflow.
  * <p>
- * The RecordConnector class basically just has a simple function.  It requests a
- * payload record from a source, passes the payload to each of the processing nodes
- * and then passes the payload to one or more destinations.
+ * A RecordConnector requests a record from its source, passes it through each
+ * of its process steps, and then hands it to one or more destinations.
  * <p>
  * The ConnectorMultiplexer runs several RecordConnectors together (pairing
  * sources with destinations, or fanning sources in or destinations out) and

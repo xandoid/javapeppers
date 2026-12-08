@@ -9,7 +9,7 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 
 /**
- * The XMLBuilder class converts a RecordCapsule into a XML document. Both data
+ * The XMLBuilder class converts a RecordCapsule into an XML document. Both data
  * and meta-data are preserved in the resulting document. This is intended to be
  * a fairly lightweight operation in that a Document object is not created and
  * built using any DOM protocols, rather a simple string buffer is accumulated
@@ -28,7 +28,7 @@ public class XMLBuilder extends NullBuilder {
 
     /**
      * Creates an instance of XMLBuilder that inserts a root document tag as
-     * well as optionaly a standard XML preamble.
+     * well as optionally a standard XML preamble.
      *
      * @param root     A String to use for the root tag of the document
      * @param preamble If true, inserts a standard XML preamble.
@@ -39,14 +39,12 @@ public class XMLBuilder extends NullBuilder {
     }
 
     /**
-     * This implementation of buildRecord creates a XML document (or fragment
-     * depending on the value of the doPreamble and rootName
+     * Builds the record as XML: a whole document or a fragment, depending on the
+     * root name and preamble settings.
      *
      * @param rc A RecordCapsule object.
-     * @return A String object containing the XML representation of a
-     * RecordCapsule.
+     * @return the record as XML.
      */
-
     public Object buildRecord(RecordCapsule rc) {
         String retval = null;
 

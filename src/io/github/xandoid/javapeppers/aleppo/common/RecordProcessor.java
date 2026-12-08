@@ -7,7 +7,7 @@ package io.github.xandoid.javapeppers.aleppo.common;
  * filters, or some other pattern. The only suggested restriction is
  * that there be a one-to-one correspondence between an input object
  * and an output object (the output object is sometimes null in the
- * case of a RecordFilter.  Processing that involves a one to many or many
+ * case of a RecordFilter).  Processing that involves a one to many or many
  * to one relationships between input and output should be handled
  * using the functionality in the connector.
  *
@@ -37,7 +37,7 @@ public abstract class RecordProcessor extends FlowNode {
      * be null.
      *
      * @param input The input object for processing
-     * @return An updated version of the input object, possibly null;
+     * @return An updated version of the input object, possibly null.
      */
     public abstract RecordCapsule processRecord(RecordCapsule input);
 

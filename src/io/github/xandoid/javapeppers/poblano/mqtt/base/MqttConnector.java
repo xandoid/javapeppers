@@ -23,7 +23,7 @@ public class MqttConnector {
     // ***********************************************************************
 
     /**
-     * Constructor for MqttConnection
+     * Creates a connector with no connections.
      */
     public MqttConnector() {
     }
@@ -44,7 +44,7 @@ public class MqttConnector {
     }
 
     /**
-     * Connects to the MQTT based using a TCP type of connection.
+     * Connects to the MQTT broker over TCP.
      *
      * @param name   The name for the connection.
      * @param client A unique string to use when connection to the broker.
@@ -93,12 +93,6 @@ public class MqttConnector {
     }
 
     /**
-     * Retrieves the MqttClient associated with a specified named connection
-     *
-     * @param name The name of the connection that should be retrieved.
-     * @return Returns null if there is no such named connnection
-     */
-    /**
      * The connection added under {@code name} (the most recent one if it was
      * added for several brokers). Connections are stored under name and broker,
      * which this used to ignore, so it never found one.
@@ -116,7 +110,7 @@ public class MqttConnector {
     }
 
     /**
-     * A wrapper for the WMQTT disconnect method
+     * Disconnects and forgets the connection added under {@code name}.
      */
     public void deleteConnection(String name) {
 

@@ -15,10 +15,9 @@ public class RecordFile {
     }
 
     /**
-     * Opens the specified file and reads the first event record to be ready for
-     * processing.
+     * Opens the specified file and reads its first record, ready for processing.
      *
-     * @param filename
+     * @param filename The file to read.
      */
     protected void initialize(String filename) {
         this.filename = filename;
@@ -56,9 +55,9 @@ public class RecordFile {
     }
 
     /**
-     * Returns the currently read event string;
+     * Returns the record most recently read.
      *
-     * @return The next event unprocessed event from the file.
+     * @return The next record not yet processed.
      */
     public String getCurrentRecord() {
         String ret = null;
@@ -70,9 +69,10 @@ public class RecordFile {
     }
 
     /**
-     * This function needs to be implemented by a subclass to return whaterver
-     * portion of the record represents the key. The default behavior if not
-     * superceded is to return the whole record.
+     * Returns the part of the record that is its key. Subclasses override it; by
+     * default the whole record is the key.
+     *
+     * @return the key.
      */
     public String getRecordKey() {
         return current;

@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 /**
- * This example shows how to use the event API for reading a file.
+ * Reads an .xls workbook with POI's event API (HSSFListener), collecting each
+ * row's cells and handing each complete row to its listeners. ExcelEventReader
+ * uses it.
  */
 public class ExcelReaderEventModel implements HSSFListener, Runnable {
 
@@ -106,7 +108,7 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
     }
 
     /**
-     * This method istens for incoming records and handles them as required.
+     * This method listens for incoming records and handles them as required.
      *
      * @param record The record that was found while reading.
      */

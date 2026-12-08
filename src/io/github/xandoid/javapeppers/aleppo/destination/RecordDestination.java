@@ -10,17 +10,14 @@ import java.util.Properties;
 public class RecordDestination {
 
     /**
-     * Initialize the writer and builder components of a Destination.
+     * Sets the writer and builder of the destination.
      *
-     * @param w Specifies the DestinationWriter component for this object. If
-     *          you pass a 'null' for the parameter, then a
-     *          io.github.xandoid.javapeppers.aleppo.writer.NullWriter object will be instantiated
-     *          and used for the writer.
-     * @param b Specifies the DestinationWriter component for this object. If
-     *          you pass a 'null' for the parameter, then a
-     *          io.github.xandoid.javapeppers.aleppo.builder.NullBuilder object will be instantiated
-     *          and used for the writer.
-     * @return true if there were no errors encountered.
+     * @param w The DestinationWriter that writes the records. If null, a
+     *          io.github.xandoid.javapeppers.aleppo.writer.NullWriter is used.
+     * @param b The RecordBuilder that formats each record for the writer. If
+     *          null, a io.github.xandoid.javapeppers.aleppo.builder.NullBuilder
+     *          is used.
+     * @return true if there were no errors.
      */
     public boolean initialize(DestinationWriter w, RecordBuilder b) {
 
@@ -78,8 +75,11 @@ public class RecordDestination {
     }
 
     /**
-     * @param record The incoming payload
-     * @return true if the header is processed
+     * Builds a header from the record (with the builder's buildHeader) and
+     * writes it, before any records.
+     *
+     * @param record A record whose fields name the columns.
+     * @return true if the header is processed.
      */
     public boolean setHeaderRecord(RecordCapsule record) {
         boolean retval = false;
@@ -101,7 +101,7 @@ public class RecordDestination {
     }
 
     /**
-     * Requests the the incoming RecordCapsule be converted to an output format
+     * Requests that the incoming RecordCapsule be converted to an output format
      * and written to the destination target.
      *
      * @param record The incoming RecordCapsule object.
@@ -133,7 +133,7 @@ public class RecordDestination {
 
     /**
      * Sets the maximum number of records that may be output to the destination
-     * target. This defaults to Long.MAXVALUE if this method is not called.
+     * target. This defaults to Long.MAX_VALUE if this method is not called.
      *
      * @param max The number of records you can send.
      */

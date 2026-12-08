@@ -7,12 +7,10 @@ import io.github.xandoid.javapeppers.habanero.util.event.ListenerList;
 import java.util.TreeMap;
 
 /**
- * An AleppoRunnable is just a normal runnable that has in addition some
- * context information.  The pmap variable will contain the parameters
- * from the section of the XML configuration files where this class was
- * reference and instantiated from, and the processData will be the
- * Properties that provide the larger context of they Aleppo process
- * being run.
+ * An AleppoRunnable is a Runnable with some context: pmap holds the settings
+ * from the element of the dataflow config that named it, and processData is
+ * the RecordCapsule passing through the flow, which carries the connector's
+ * Properties as metadata (the larger context of the process being run).
  *
  * @author Gary Anderson
  */
@@ -27,10 +25,10 @@ public abstract class AleppoRunnable implements Runnable {
     public abstract void run();
 
     /**
-     * Sets the process data in the form of a RecordCapsule (this should
-     * contain a Properties object as metadata.
+     * Sets the process data: a RecordCapsule, which should carry a Properties
+     * object as metadata.
      *
-     * @param data A RecordCapsule containing some properties data.
+     * @param data A RecordCapsule with the properties as metadata.
      */
     public void setProcessData(RecordCapsule data) {
         processData = data;

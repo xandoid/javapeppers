@@ -6,14 +6,12 @@ import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 
 /**
- * The NullSourceReader provides simple functionality if you have a generic data
- * that does not depend on a source.  If you provide parameters in the configuration
- * file for 'fieldvalue' and 'fieldname', each RecordCapsule generated will contain
- * a DataCapsule with the value of 'fieldname' containing data specified by
- * 'fieldvalue'.  This information can then be used by downstream RecordProcessors.
+ * The NullSourceReader produces records that don't come from any source. If
+ * the fieldname and fieldvalue settings are given, each record has a field of
+ * that name holding that value, for the process steps downstream to use.
  * <p>
- * Each RecordCapsule emitted by this reader will be named record_x where 'x' starts
- * at zero and increments by one for each record emitted.
+ * Each record is named record_x, where x starts at zero and goes up by one for
+ * each record.
  *
  * @author gfa
  */

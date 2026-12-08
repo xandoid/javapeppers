@@ -1,14 +1,11 @@
-/**
- *
- */
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.source;
 
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 
 /**
+ * What a concentrator does: collect the records of a source that share a key
+ * into one, and say when the key changes. SourceConcentrator implements it.
+ *
  * @author gfa
  */
 public interface AbstractConcentrator {
@@ -36,7 +33,7 @@ public interface AbstractConcentrator {
     /**
      * Compares two record keys to determine if they are the same. This may just
      * be a very simple string compare, but it is left as an abstract method
-     * because it is critical to the concentrators operation.
+     * because it is critical to the concentrator's operation.
      *
      * @return true if the keys are the same, otherwise false
      */

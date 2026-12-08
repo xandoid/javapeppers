@@ -16,9 +16,6 @@ import java.util.ArrayList;
  */
 public class RecordCapsule extends DataCapsule {
 
-    /**
-     *
-     */
     private static final long serialVersionUID = 1L;
 
     public RecordCapsule(String name, Object data) {
@@ -48,7 +45,7 @@ public class RecordCapsule extends DataCapsule {
     }
 
     /**
-     * THis is used to determine if two RecordCapsules contain information
+     * This is used to determine if two RecordCapsules contain information
      * related to the same 'thing' as determined by the contents of the 'key'
      * for each of the RecordCapsules. This is useful when there are
      * 'aggregation' or 'concentration' nodes in a data flow, so the two
@@ -154,11 +151,11 @@ public class RecordCapsule extends DataCapsule {
     }
 
     /**
-     * Checks to see if a field exists and contains a non-null data object.
-     * (note the data contained in the object might be empty)
+     * Checks whether a field exists and holds a non-null value (the value
+     * itself may be empty).
      *
-     * @return Returns true if the named field exists and has a non-null
-     * DataCapsule attached.
+     * @param name The name of the field.
+     * @return true if the field exists and its value isn't null.
      */
     public boolean checkField(String name) {
         boolean retval = true;
@@ -242,9 +239,12 @@ public class RecordCapsule extends DataCapsule {
         return retval;
     }
 
-    /*
-     * @SuppressWarnings("unused") private void
-     * setKey(ArrayList<KeySpecification> key) { this.keys = key; }
+    /**
+     * Checks whether this record's key is made up the same way as another:
+     * the same number of key fields, with equal specifications in the same order.
+     *
+     * @param newkey The key specifications to compare with.
+     * @return true if they match.
      */
     public boolean keyEquals(ArrayList<KeySpecification> newkey) {
         boolean retval = true;

@@ -3,38 +3,24 @@ package io.github.xandoid.javapeppers.habanero.util.db;
 import java.sql.Connection;
 
 /**
- * This is a wrapper class which allows a Connection object to be used a
- * a number of times.  This is an experiment in dealing with a memory leak
- * problem with the JDBC driver.  It may be used for other things such
- * as maintaining a count of the number of objects which are currently
- * using the connection.
+ * Wraps a Connection so it can be shared, counting how many users it currently
+ * has.
  *
  * @author gfa
- * @version $Id: $
  */
-
 public class DbConnection {
 
-    //***********************************************************************
-    // Constructors
-    //***********************************************************************
-
     /**
-     * @param c The java.sql.Connection object to use for request.
+     * @param c The java.sql.Connection to wrap.
      */
     public DbConnection(Connection c) {
         connection = c;
     }
 
-    //***********************************************************************
-    // Public methods and data
-    //***********************************************************************
-
     /**
-     * Decrements the use count for the Connection object and returns the new
-     * count.
+     * Decrements the use count and returns the new count.
      *
-     * @return The decremented used count.
+     * @return The decremented use count.
      */
     public int decrementUseCount() {
         useCount -= 1;

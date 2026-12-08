@@ -12,9 +12,8 @@ import java.util.Properties;
 
 public class SMTPEmailAgent {
 
-    /*
-     * This will terminate the current connection to the SMTP server
-     *
+    /**
+     * Closes the current connection to the SMTP server.
      */
     public void finished() {
         if (tr != null && tr.isConnected()) {
@@ -26,8 +25,11 @@ public class SMTPEmailAgent {
         }
     }
 
-    /*
-     * Now actually send the message.
+    /**
+     * Sends a message.
+     *
+     * @param msg The message to send.
+     * @return true if it was sent.
      */
     public boolean sendMail(Message msg) {
         boolean retval = false;

@@ -1,14 +1,11 @@
 /**
- * The io.github.xandoid.javapeppers.aleppo.monitor package provides classes that accumulate and/or
- * monitor information as if flows through the processing stream.
- * <p>
- * The standard classes that are provided by this package provide the following
- * functionality:
- * <p>
- * <p>
+ * The monitor package provides process steps that gather information about
+ * the records as they flow through a dataflow, passing each record on
+ * unchanged:
  * <ul>
- * <li>Gathers statistics for numeric type data flowing through the system.
- * <li>Gathers value frequency distributions on the information flowing through the system.
+ * <li>counts and rates (FlowCountMonitor)</li>
+ * <li>statistics of numeric fields (FieldStatistics)</li>
+ * <li>how often each value occurs (FieldFrequency)</li>
  * </ul>
  *
  * @author Gary Anderson

@@ -12,14 +12,15 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * An AleppoProcess extends the functionality of a RecordProcessor to allow the
- * processing to be done on separate thread. This allows you to create a
- * processing class by extending the AleppoRunnable class.
+ * An AleppoProcess is a process step that runs an AleppoRunnable on a separate
+ * thread, so a processing class can be written by extending AleppoRunnable. The
+ * runnable is named by the step's runnable setting, and the step's other
+ * settings are passed on to it.
  * <p>
- * Typically, the approach of AleppoProcess/AleppoRunnable is used when you are
- * passing just a single token through a process flow and doing some complex
- * processing at each step, although it is also a convenient way to wrap
- * existing classes for use by the Aleppo framework.
+ * Typically, AleppoProcess and AleppoRunnable are used to pass a single token
+ * through a process flow and do some complex processing at each step (see the
+ * flowcontrol package), although they are also a convenient way to wrap
+ * existing classes for use in a dataflow.
  *
  * @author gfa
  */
@@ -78,12 +79,9 @@ public class AleppoProcess extends RecordProcessor implements RunnableListener {
     }
 
     /**
-     * The doInitialization method involves the instantiation of the underlying
-     * AleppoRunnable class specified in the configuration file using a
-     * 'runnable' parameter in the action element.
-     * <p>
-     * Note: The doInitialization method does not start the process, only
-     * instantiates the class and adds itself as an observer.
+     * Creates the AleppoRunnable named by the step's runnable setting. It doesn't
+     * start the runnable: it only creates it and adds itself as a listener for its
+     * outcome.
      */
     public boolean doInitialization() {
         boolean retval = false;

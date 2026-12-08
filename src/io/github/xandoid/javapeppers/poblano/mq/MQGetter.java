@@ -18,14 +18,13 @@ public class MQGetter {
     //***********************************************************************
     // Public methods and data
     //***********************************************************************
-    /*
-    *  Connects to a Queue manager and queue for input and inquiry
-    *
-    *  @param qm    The Queue Manager to connect.
-    *  @param queue The named queue to connect
-    *
-    *  @return true if successful otherwise false
-    */
+    /**
+     * Connects to a queue manager and queue, for input and inquiry.
+     *
+     * @param qm    The queue manager to connect to.
+     * @param queue The queue to open.
+     * @return true if successful, otherwise false.
+     */
     public boolean connect(String qm, String queue) {
         boolean success = false;
         try {

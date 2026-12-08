@@ -6,7 +6,7 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 /**
  * This class represents the ability to filter a record set between the source
  * and destination. Classes that implement the functionality should understand
- * the Objects that are being passed through the filter, but should change the
+ * the Objects that are being passed through the filter, but should not change the
  * object in any manner (use a RecordTransform component for that purpose).
  *
  * @author gfa
@@ -52,10 +52,9 @@ public abstract class RecordFilter extends RecordProcessor {
     }
 
     /**
-     * Returns the number of objects that were not passed through the filter.
+     * Returns the number of records the filter dropped.
      *
-     * @return The number of objects that not passed through (were thrown in the
-     * bit bucket) the filter.
+     * @return The number of records that didn't pass.
      */
     public long getObjectsNotPassed() {
         return objectsNotPassed;

@@ -1,5 +1,6 @@
 /**
- * Provides some general XML utility functions
+ * XML utilities: parsers hardened against XXE attacks (SafeXmlParsers) and
+ * XSLT transformer creation (XMLTransformerFactory).
  *
  * @author Gary Anderson
  */

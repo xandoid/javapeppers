@@ -13,7 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import java.util.Properties;
 
 /**
- * The KafkaWriter class basically wraps a KafkaProducer class as a aleppo
+ * The KafkaWriter class basically wraps a KafkaProducer class as an Aleppo
  * writer component.
  *
  * @author gfa

@@ -1,16 +1,16 @@
 package io.github.xandoid.javapeppers.habanero.util.misc;
 
 /**
- * A simple application that will provide a fairly simple encryption
- * of a string (typically a password string) that will be suitable for
- * use by other components in the javapeppers libraries.
+ * Encodes passwords the old way javapeppers 1.x "encrypted" them (base64,
+ * applied twice) and prints the result. This is encoding, not encryption:
+ * anyone can decode it. Prefer a ${env:...} or ${file:...} secret reference.
  *
  * @author Gary Anderson
  */
 public class EncryptPWDString {
 
     /**
-     * @param args
+     * @param args the strings to be encoded
      */
     public static void main(String[] args) {
         for (String arg : args) {

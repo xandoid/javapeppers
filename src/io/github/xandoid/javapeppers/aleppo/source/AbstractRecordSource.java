@@ -32,20 +32,17 @@ public interface AbstractRecordSource {
     RecordCapsule getCurrentRecord();
 
     /**
-     * A generic method that must be implemented by a subclass to return application
-     * specific key(s) for the record.
+     * Returns an application-specific key for the current record.
      *
-     * @return An array of objects that are application specific keys.
+     * @return the key, as a hash.
      */
     int getRecordKey();
 
 
     /**
-     * A generic interface for getting the next record, since different implementations
-     * will end up returning different types of information constituting a record.
+     * Reads the next record.
      *
-     * @return An Object representing the current record.  Should return null if the record
-     * source has not yet read a record.
+     * @return the next record, or null when there are no more.
      */
     RecordCapsule getNextRecord();
 
@@ -61,7 +58,7 @@ public interface AbstractRecordSource {
      * A generic method for allowing the record source to be reset so it can be
      * reused.
      *
-     * @return true if successful;
+     * @return true if successful.
      */
     boolean reset();
 

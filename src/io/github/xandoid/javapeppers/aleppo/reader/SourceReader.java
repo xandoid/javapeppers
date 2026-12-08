@@ -11,10 +11,10 @@ import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 public abstract class SourceReader extends FlowNode {
 
     /**
-     * Closes the source reader.  This should leave it in a state does not allow
-     * successful reading of additional records.
+     * Closes the source reader, leaving it in a state that doesn't allow reading
+     * any more records.
      *
-     * @return true if the reader was successfully closed, otherwise false;
+     * @return true if the reader was closed, otherwise false.
      */
     public abstract boolean close();
 
@@ -26,10 +26,9 @@ public abstract class SourceReader extends FlowNode {
     public abstract boolean reset();
 
     /**
-     * Pulls in an object that the reader considers a record.  Note, some readers
-     * will pull in a header record when the first call is made.  This is
-     * information that should be known to the application developer you provides
-     * the source being read from.
+     * Reads the next object that the reader considers a record. Note that some
+     * readers read a header record on the first call; whoever provides the source
+     * should know whether it has one.
      *
      * @return An Object that represents a logical record.
      */

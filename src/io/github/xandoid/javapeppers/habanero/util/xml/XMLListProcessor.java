@@ -6,12 +6,10 @@ import javax.xml.transform.Transformer;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * The XMLListProcessor is a class that needs to be extended to provide
- * anything more than an echo of the list items to standard output. It is
- * expected to take an incoming String and process it with an XSL
- * transform.  This class should really not be used, but this type
- * of processing should be done using the Aleppo dataflow framework which
- * contains functionality for processing streams of data using an XML
+ * The XMLListProcessor takes an incoming String and processes it with an XSL
+ * transform; as it is, it only echoes the list items to standard output, and
+ * must be extended to do more. Use the Aleppo dataflow framework instead, which
+ * processes streams of data, including with XSLT.
  *
  * @deprecated Use the io.github.xandoid.javapeppers.aleppo framework
  */

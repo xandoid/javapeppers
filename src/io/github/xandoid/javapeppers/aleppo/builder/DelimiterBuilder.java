@@ -32,9 +32,8 @@ public class DelimiterBuilder extends NullBuilder {
     }
 
     /**
-     * Expects the parameter map to contain a parameter with a name specified by
-     * the constant ALEPPO_DELIMITER_NAME specified in the AleppoConstants
-     * class. If it does not, then the value will remain the default value.
+     * Reads the delimiter and timestamp settings. Returns false if there is no
+     * delimiter setting; the delimiter then stays as it was.
      */
     public boolean doInitialization() {
         boolean retval = false;

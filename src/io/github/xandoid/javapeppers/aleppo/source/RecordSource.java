@@ -55,7 +55,7 @@ public class RecordSource implements AbstractRecordSource, Configurable {
 
     /**
      * A generic initialization method for all types of data sources, since they
-     * will each have there own special initialization requirements.
+     * will each have their own special initialization requirements.
      *
      * @param r The SourceReader instance to use.
      * @param p The Parser instance to use
@@ -76,12 +76,9 @@ public class RecordSource implements AbstractRecordSource, Configurable {
     }
 
     /**
-     * A generic interface for getting the next record, since different
-     * implementations will end up returning different types of information
-     * constituting a record.
+     * Reads the next record from the reader and parses it.
      *
-     * @return An Object representing the current record. Should return null if
-     * the record source has not yet read a record.
+     * @return the next record, or null when there are no more.
      */
     public RecordCapsule getNextRecord() {
         RecordCapsule retval = null;
@@ -125,7 +122,7 @@ public class RecordSource implements AbstractRecordSource, Configurable {
      * A generic method for allowing the record source to be reset so it can be
      * reused.
      *
-     * @return true if successful;
+     * @return true if successful.
      */
     public boolean reset() {
         reccount = 0L;

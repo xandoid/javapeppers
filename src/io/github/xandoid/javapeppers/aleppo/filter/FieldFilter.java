@@ -8,15 +8,12 @@ import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import java.util.ArrayList;
 
 /**
- * This filter allows either passing or blocking of a record
- * based on whether the value of one of the DataCapsules contains
- * any one of a specified set of strings.
+ * Passes a record if the value of one of its fields is one of a list of
+ * values, and drops it otherwise.
  * <p>
- * The name of the DataCapsule to be checked is specified in the
- * pmap string 'field' and the filter values are specified in the
- * pmap string 'values' (pipe delimited).  If the DataCapsule
- * contains a valid value, then the record is passed on to the
- * next processing step.
+ * The field setting names the field, and values lists the values that pass,
+ * separated by the delim setting ('|' by default). A record without the field,
+ * or with a null value, is dropped.
  *
  * @author gfa
  */

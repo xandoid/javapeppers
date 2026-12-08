@@ -38,8 +38,9 @@ public class DDLBuilder extends NullBuilder {
     }
 
     /**
-     * This method expects the parameter map to have values for the constants
-     * with names specified by
+     * Reads the schema and table settings: the names the DDL gives the table.
+     * Without them, the names stay as they are (as given to the constructor, if
+     * any).
      */
     public boolean doInitialization() {
         boolean retval = true;
@@ -57,7 +58,7 @@ public class DDLBuilder extends NullBuilder {
      * and its DataCapsule children.
      *
      * @param rc The RecordCapsule containing the data structure information.
-     * @return Returns a the DDL document as a single String object.
+     * @return the DDL document as one String.
      */
     public Object buildRecord(RecordCapsule rc) {
         String retval = null;

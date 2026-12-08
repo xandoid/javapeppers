@@ -1,9 +1,9 @@
 /**
- * The io.github.xandoid.javapeppers.aleppo.filter package provides the functionality for controlling the
- * flow of payloads through the data flow using various types of filter criteria.
+ * The filter package provides process steps that decide which records continue
+ * through a dataflow, by various criteria.
  * <p>
- * Unlike other processing nodes, a filter does not return the payload object to
- * the processing framework.
+ * A filter returns each record unchanged, or drops it by returning null; to
+ * change records, use a transform.
  *
  * @author Gary Anderson
  */

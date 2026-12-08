@@ -8,12 +8,13 @@ import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
 /**
- * The DDLBuilder class converts the information contained in the meta-data of
- * the DataCapsules into a specification that can be used to create a table for
- * loading the output data stream. The DDL specification will need to be edited
- * or converted in some other fashion to provide the desired name for the schema
- * and table to be used. This can be also done at the time of instantiating this
- * builder.
+ * Builds shell scripts that manage a StreamSets pipeline for a table through
+ * the streamsets command-line tool: import, delete, reset the origin, start,
+ * stop and get its status. The pipeline is named from the dbout setting and the
+ * record's SCHEMA and TABLE_NAME fields. The scripts are added to the record as
+ * import_command, delete_command and so on, and the *_output_file_name fields
+ * are set to the names of the files to write them to. The scripts read the
+ * user, password and server from uid.txt, pwd.txt and ss_server.txt.
  *
  * @author gfa
  */
@@ -24,8 +25,7 @@ public class SSCommandBuilder extends NullBuilder {
     }
 
     /**
-     * This method expects the parameter map to have values for the constants
-     * with names specified by
+     * Reads the dbout setting; %property% in it is filled in from the properties.
      */
     public boolean doInitialization(RecordCapsule rc) {
         boolean retval = true;
@@ -45,11 +45,10 @@ public class SSCommandBuilder extends NullBuilder {
     }
 
     /**
-     * This builds the entire DDL document using the data in the RecordCapsule
-     * and its DataCapsule children.
+     * Adds the scripts for the table the record describes to the record.
      *
-     * @param rc The RecordCapsule containing the data structure information.
-     * @return Returns a the DDL document as a single String object.
+     * @param rc The record, with SCHEMA, TABLE_NAME and SOURCE fields.
+     * @return the same record, with the scripts and file names added.
      */
     public Object buildRecord(RecordCapsule rc) {
 

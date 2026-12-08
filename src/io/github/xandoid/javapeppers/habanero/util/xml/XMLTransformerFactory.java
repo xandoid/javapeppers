@@ -16,9 +16,8 @@ import java.io.File;
 import java.io.ObjectInputStream;
 
 /**
- * The XMLTransformerFactory converts XSLT files (either compiled
- * if a Transformer is desired, or plain text if a s9api.XsltExecutable
- * is desired.
+ * Creates XSLT transformers from stylesheet files: a compiled Transformer, or a
+ * Saxon s9api XsltExecutable.
  *
  * @author Gary Anderson
  * @version 1.0
@@ -30,7 +29,7 @@ public class XMLTransformerFactory {
     }
 
     /**
-     * This method creates an instance of a com.sf.saxon.s9api.XsltExecutable
+     * This method creates an instance of a net.sf.saxon.s9api.XsltExecutable
      * from a file containing an XSLT stylesheet.
      *
      * @param p       A Processor object

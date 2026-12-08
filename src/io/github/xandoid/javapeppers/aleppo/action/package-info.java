@@ -1,11 +1,12 @@
 /**
- * The io.github.xandoid.javapeppers.aleppo.action package contains classes that tend to encapsulate behavior that
- * interact with external systems during the processing of a dataflow.
+ * The action package holds process steps that do something for each record,
+ * typically by interacting with external systems: running a command, calling a
+ * service, sending mail, executing database statements.
  * <p>
- * Most classes in this package extend the io.github.xandoid.javapeppers.aleppo.common.RecordProcessor class.
- * There is also a generalized extension to allow for arbitrary Runnable classes to
- * be handled by the framework.  They need only implement a couple of functions that allow
- * the data context to be passed from the framework.
+ * Most classes in this package extend
+ * io.github.xandoid.javapeppers.aleppo.common.RecordProcessor. AleppoProcess
+ * also lets an arbitrary AleppoRunnable be run as a step; it need only
+ * implement a few methods through which the framework passes it its context.
  *
  * @author Gary Anderson
  */

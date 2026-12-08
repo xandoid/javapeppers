@@ -16,8 +16,8 @@ import java.util.StringTokenizer;
 import java.util.TreeMap;
 
 /**
- * This class writes to an MQTT compliant broker. The broker information needs
- * to be set in the configuration file.
+ * Publishes each record to several MQTT brokers. host.count says how many, and
+ * mqtt.spec.0, mqtt.spec.1 and so on describe each one.
  *
  * @author gfa
  */

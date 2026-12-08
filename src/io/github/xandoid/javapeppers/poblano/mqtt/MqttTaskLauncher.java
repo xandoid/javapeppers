@@ -15,9 +15,9 @@ import java.util.Hashtable;
 public class MqttTaskLauncher {
 
     /**
-     * Startup all the demo components after parsing the common control file.
+     * Starts every task in the configuration file.
      *
-     * @param configFile -  Specifies the name of the configuration resource file.
+     * @param configFile The name of the configuration resource file.
      */
     public void initialize(String configFile) {
         try {
@@ -56,11 +56,10 @@ public class MqttTaskLauncher {
     }
 
     /**
-     * This takes a portion of the configuration document in the form of a
-     * XDMNode that represents the tasks that need to be launched.  The
-     * attributes of the task are parsed and the task is launched.
+     * Reads the task elements of the configuration document and launches each
+     * task, with its attributes.
      *
-     * @param tasks
+     * @param tasks The task elements.
      */
     private void buildTaskTable(XdmValue tasks) {
         int foo = tasks.size();
@@ -200,12 +199,9 @@ public class MqttTaskLauncher {
     }
 
     /**
-     * This method attempts to instantiate a class. Note that the class a
-     * extension of the MqttTask class or it will not be instantiated.
-     * <p>
-     * If the class is an instance of MqttTask then it is instantiated and
-     * initialized with the information read from the configuration file
-     * (such as the broker to use, topics, qos, etc)
+     * Creates and starts a task. The class must extend MqttTask, or it isn't
+     * created. It is initialized with the information from the configuration file
+     * (the broker to use, topics, qos and so on).
      *
      * @param info A MqttTaskInfo object with the information for
      *             launching the task.

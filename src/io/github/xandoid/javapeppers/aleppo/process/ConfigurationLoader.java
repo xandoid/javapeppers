@@ -248,7 +248,7 @@ public class ConfigurationLoader {
      *
      * @param n An Element object that contains the document section that
      *          defines the connector hierarchy
-     * @return A RecordConeector object.
+     * @return A RecordConnector object.
      */
     private RecordConnector createConnector(Element n) {
         RecordConnector retval = null;
@@ -427,8 +427,8 @@ public class ConfigurationLoader {
     }
 
     /**
-     * A parser is a class that takes in an object is some unspecified format
-     * and generates an output object is some other format. It is basically just
+     * A parser is a class that takes in an object in some unspecified format
+     * and generates an output object in some other format. It is basically just
      * a transformer in the context of an Aleppo dataflow, but it is a special
      * case in that it is a component of a RecordSource.
      *
@@ -695,13 +695,6 @@ public class ConfigurationLoader {
     }
 
     /**
-     * Creates a record builder object. This is basically a formatting operation
-     * that creates the output object that the writer processes.
-     *
-     * @param nl The document section that specifies the builder
-     * @return A RecordBuilder instance or null.
-     */
-    /**
      * Stops the load if a file writer couldn't open its file. It used to be
      * run anyway, and failed on its first record with a NullPointerException.
      */
@@ -713,6 +706,13 @@ public class ConfigurationLoader {
         }
     }
 
+    /**
+     * Creates the record builder: the formatting step that makes what the writer
+     * writes.
+     *
+     * @param nl The document section that specifies the builder
+     * @return A RecordBuilder instance or null.
+     */
     private RecordBuilder createBuilder(NodeList nl) {
         RecordBuilder retval = null;
         if (nl.getLength() == 0) {

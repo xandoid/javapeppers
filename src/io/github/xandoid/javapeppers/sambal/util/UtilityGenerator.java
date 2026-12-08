@@ -29,7 +29,7 @@ public class UtilityGenerator {
      *               decimal separator.
      * @param right  The number of significant digits (without trailing zeroes) on
      *               the right side of the separator.
-     * @param decsep The String that should be uses for the decimal separator.
+     * @param decsep The String that should be used for the decimal separator.
      * @return A String representation of a number.
      */
     public static String generateFloatingPointNumber(int left, int right, String decsep) {
@@ -62,10 +62,13 @@ public class UtilityGenerator {
     }
 
     /**
-     * Generates a IPv4 compliant string representing an internet address. This
-     * is a string of the form ddd.ddd.ddd.ddd where ddd < 256 and the first
-     * token does not have leading zeroes
+     * Generates an IPv4 address string, ddd.ddd.ddd.ddd, with each part below 256
+     * and no leading zeroes in the first. A part that is given is used as is.
      *
+     * @param a The first part, or null for a random one.
+     * @param b The second part, or null for a random one.
+     * @param c The third part, or null for a random one.
+     * @param d The fourth part, or null for a random one.
      * @return An IPv4 internet address.
      */
     public static String generateIP(String a, String b, String c, String d) {
@@ -100,7 +103,7 @@ public class UtilityGenerator {
     }
 
     /**
-     * Generates a IPv4 compliant string representing an internet address. This
+     * Generates an IPv4 compliant string representing an internet address. This
      * is a string of the form ddd.ddd.ddd.ddd where ddd < 256 and the first
      * token does not have leading zeroes
      *
@@ -128,14 +131,11 @@ public class UtilityGenerator {
     }
 
     /**
-     * Generates a DB2 compatible representation for a date using the specified
-     * value.
+     * Generates a DB2 compatible timestamp at a random time between min and max.
      *
-     * @param min The milliseconds that represent the minimum time for the new
-     *            time.
-     * @param max The milliseconds that represent the maximum time for the new
-     *            time.
-     * @return A DB2 compatible string representation of a date
+     * @param min The milliseconds that represent the minimum time.
+     * @param max The milliseconds that represent the maximum time.
+     * @return A DB2 compatible string representation of a timestamp.
      */
     public static Object generateTimeStamp(long min, long max) {
         GregorianCalendar gc = new GregorianCalendar();
@@ -163,13 +163,10 @@ public class UtilityGenerator {
     }
 
     /**
-     * Generates a DB2 compatible representation for a date using the specified
-     * value.
+     * Generates a DB2 compatible date at a random time between min and max.
      *
-     * @param min The milliseconds that represent the minimum time for the new
-     *            date.
-     * @param max The milliseconds that represent the maximum time for the new
-     *            date.
+     * @param min The milliseconds that represent the minimum time.
+     * @param max The milliseconds that represent the maximum time.
      * @return A DB2 compatible string representation of a date
      */
     public static Object generateDate(long min, long max) {
@@ -206,7 +203,7 @@ public class UtilityGenerator {
 
     /**
      * This is a partially implemented method that will return an INVALID Social
-     * Security Number is the specified country is "us" and a UK health card
+     * Security Number if the specified country is "us" and a UK health card
      * number that complies with that general format. For all other countries it
      * returns a 10 character random string.
      *
@@ -266,7 +263,7 @@ public class UtilityGenerator {
      * @param length The total length of the string
      * @param prec   The number of digits to the right of the decimal separator
      * @param delim  The string to be used to separate the thousands, etc.
-     * @param decsep The String that should be uses for the decimal separator.
+     * @param decsep The String that should be used for the decimal separator.
      * @return A String representation of a number formatted as requested.
      */
     public static String generateRandomNumericString(int length, int prec, String delim, String decsep) {
@@ -335,8 +332,11 @@ public class UtilityGenerator {
         return Double.valueOf(generateRandomGaussian(mean, stdev, invert, add_noise, min, max)).intValue();
     }
 
+    /** How many times generateRandomGaussian redraws before clamping into [min, max]. */
+    private static final int MAX_DRAWS = 10_000;
+
     /**
-     * Samples an double from a gaussian distribution. If this method is called
+     * Samples a double from a gaussian distribution. If this method is called
      * repeatedly, the resultant values should exhibit the statistical
      * characteristics specified in the parameters.
      *
@@ -350,9 +350,6 @@ public class UtilityGenerator {
      * @return A sampled double.
      * @see #generateRandomGaussianInteger
      */
-    /** How many times generateRandomGaussian redraws before clamping into [min, max]. */
-    private static final int MAX_DRAWS = 10_000;
-
     public static double generateRandomGaussian(double mean, double stdev, boolean invert, int add_noise, double min, double max) {
         if (rangen == null) {
             rangen = new Random();
@@ -456,9 +453,4 @@ public class UtilityGenerator {
     public static final String PARAM_MAX = "max";
     public static final String PARAM_STDDEV = "stddev";
     public static final String PARAM_COUNTRY = "country";
-    /**
-     * @param timeInMillis
-     * @param timeInMillis2
-     * @return
-     */
 }

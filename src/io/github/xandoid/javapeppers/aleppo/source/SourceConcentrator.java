@@ -38,21 +38,21 @@ public abstract class SourceConcentrator implements AbstractRecordSource, Abstra
     }
 
     /**
-     * The concentrator is likely to have a very different header output than
-     * the source input. The implementing class must create a string appropriate
-     * to the record it will be creating.
+     * The concentrator's header is likely to differ from its source's, so the
+     * implementing class builds it (see buildHeaderObject).
      *
-     * @return An Object representing the
+     * @return the header record.
      */
     public RecordCapsule getHeaderRecord() {
         return buildHeaderObject(src.getHeaderRecord());
     }
 
     /**
-     * This is the record accumulator logic and should not be overridden by the
-     * implementing class. (I guess it won't be given its final nature).
+     * Collects the source's records with the same key into one, and returns it
+     * when the key changes. Implementing classes customize it through
+     * buildRecord, checkKeys and accumulateRecord rather than overriding it.
      *
-     * @return An Object that represents the next record.
+     * @return the next combined record, or null when the source runs out.
      */
     public RecordCapsule getNextRecord() {
         RecordCapsule retval = null;
@@ -132,9 +132,9 @@ public abstract class SourceConcentrator implements AbstractRecordSource, Abstra
     public abstract RecordCapsule buildHeaderObject(RecordCapsule headerRecord);
 
     /**
-     * Compares two record keys to determine if they are the same. This may just
-     * be a very simple string compare, but it is left as an abstract method
-     * because it is critical to the concentrators operation.
+     * Compares two record keys to determine if they are the same. By default it
+     * compares the records' key strings; an implementing class can override it,
+     * since the concentrator's operation depends on it.
      *
      * @return true if the keys are the same, otherwise false
      */

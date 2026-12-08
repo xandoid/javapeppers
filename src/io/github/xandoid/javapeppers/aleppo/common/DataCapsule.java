@@ -9,13 +9,13 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 
 /**
- * A DataCapsule is a basic unit data storage encapsulation. It is intended to
+ * A DataCapsule is a basic unit of data storage encapsulation. It is intended to
  * store named Objects. You should be able to implement any type of data
  * structure with this class since the data can be any type of object, including
  * another DataCapsule.
  * <p>
  * The basic concept of a DataCapsule is a named storage token. Every
- * DataCapsule has a Name and and it also has a Value stored by an Object. In
+ * DataCapsule has a Name and it also has a Value stored by an Object. In
  * addition to the name and value, the DataCapsule contains MetaData such as
  * type and length, although obviously not all Objects stored by the DataCapsule
  * have the concept of length. There are a number of metadata keys (the strings
@@ -28,8 +28,8 @@ import java.util.Map.Entry;
  * ALEPPO_DC_MDATA_PRECISION_KEY ALEPPO_DC_MDATA_PROPERTIES_KEY
  * <p>
  * Objects stored by the DataCapsule can be any type of Object, even other
- * DataCapsules (although in that case, a RecordCapsule should be chosen. The
- * metadata that is stored by the DataCapsule are also arbitrary objects. *
+ * DataCapsules (although in that case, a RecordCapsule should be chosen). The
+ * metadata that is stored by the DataCapsule are also arbitrary objects.
  *
  * @author gfa
  */

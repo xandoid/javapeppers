@@ -19,7 +19,7 @@ import java.util.*;
 
 /**
  * The RecordConnector class provides the functionality to move data from a
- * RecordSource to a Record Destination with optional calls through a series of
+ * RecordSource to a RecordDestination with optional calls through a series of
  * processing nodes which may provide filtering and/or transformations services.
  * A RecordConnector implements the Runnable interface so that it can be
  * instantiated on an independent Thread for its processing activity.
@@ -29,7 +29,7 @@ import java.util.*;
 public class RecordConnector extends FlowNode implements Runnable {
 
     /**
-     * This method will call the call the close method for both the source and
+     * This method calls the close method for both the source and
      * destination components. Since processing nodes such as filters and
      * transforms are intended to be independent, they need not be closed.
      *
@@ -55,11 +55,11 @@ public class RecordConnector extends FlowNode implements Runnable {
     }
 
     /**
-     * Adds a destination to the connector.  Note that a processor can
+     * Adds a destination to the connector.  Note that a connector can
      * have multiple destinations for the records.
      *
      * @param destination A RecordDestination to handle processed records.
-     * @return true if a RecordDestination is successfully addded.
+     * @return true if a RecordDestination is successfully added.
      */
     public boolean addDestination(RecordDestination destination) {
         boolean retval = false;

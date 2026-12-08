@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 /**
  * This class prompts the user for a password and attempts to mask input with
- * "*" This code was copied code found at the following URL:
+ * "*" This code was copied from code found at the following URL:
  * <p>
  * http://java.sun.com/developer/technicalArticles/Security/pwordmask/
  */

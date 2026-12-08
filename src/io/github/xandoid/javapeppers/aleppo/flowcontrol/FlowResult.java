@@ -1,7 +1,7 @@
 package io.github.xandoid.javapeppers.aleppo.flowcontrol;
 
 /**
- * The FlowResult class provides a simple encapsulation of the results of single
+ * The FlowResult class provides a simple encapsulation of the results of a single
  * step in a process flow.  It is intended to be maintained by FlowProcessStep
  * objects as a means to capture the results from each step and pass the information
  * along with the RecordCapsule that is acting as the process flow token.
@@ -16,7 +16,7 @@ public class FlowResult {
      *
      * @return true if the process step was successful, otherwise false.  The
      * default value will be false if there was never a call to
-     * the setProcess_result step.
+     * the setProcess_result method.
      */
     public Boolean getProcess_result() {
         return process_result;
@@ -44,7 +44,7 @@ public class FlowResult {
     /**
      * Sets the error code string.
      *
-     * @param error_code
+     * @param error_code The error code.
      */
     public void setError_code(String error_code) {
         this.error_code = error_code;
@@ -99,8 +99,10 @@ public class FlowResult {
     }
 
     /**
-     * Allows setting some text as result data.  Presumably that should be meaningful
-     * to the application using the flow control classes
+     * Sets some text as the result data, which should be meaningful to the
+     * application using the flow control classes.
+     *
+     * @param result_data The result text.
      */
     public void setResult_data(String result_data) {
         this.result_data = result_data;

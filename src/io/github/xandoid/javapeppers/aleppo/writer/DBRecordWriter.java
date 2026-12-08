@@ -13,25 +13,22 @@ import java.sql.*;
 import java.util.TreeMap;
 
 /**
- * Is used to write incoming data that is in a RecordCapsule object into a
- * database table. It expects that their will be some properties specified that
- * specify connection and database driver information, etc. The properties will
- * be set using normal Aleppo techniques (which includes making available all
- * the System properties to the components, as well as any properties loaded by
- * the flow system. The properties that need to be specified are optionally
- * prefixed by a string that is given by the keypfx parameter that will be in
- * the configuration block for the DBRecordWriter component.
+ * Writes each record into a database table, one row per record. The connection
+ * and table come from properties: the connector's properties file and the
+ * system properties. Their names can start with a prefix, given by the keypfx
+ * setting, so one properties file can describe several databases.
  * <p>
- * The expected properties are (if keypfx is test.):
- * <p>
+ * The properties used are (if keypfx is "test."):
  * <ul>
- * <li>test.db.url = The jdbc connection url for the database
- * <li>test.db.uid = The user id for making the connection.
- * <li>test.db.pwd = The password (usually encrypted) for making the connection
- * <li>test.db.encrypted.pwd = true or false indicating test.db.pwd is encrypted
- * <li>test.db.schema = The schema to use for the connection and statements
- * <li>test.db.table = The target table for the data.
- * <li>test.db.driver = the jdbc driver class to register.
+ * <li>test.db.url: the JDBC URL of the database</li>
+ * <li>test.db.uid: the user to connect as</li>
+ * <li>test.db.pwd: the password; best a ${env:...} or ${file:...} secret
+ * reference</li>
+ * <li>test.db.encrypted.pwd: true if test.db.pwd is base64-encoded the old
+ * way</li>
+ * <li>test.db.schema: the schema of the table</li>
+ * <li>test.db.table: the table to write to</li>
+ * <li>test.db.driver: the JDBC driver class to register</li>
  * </ul>
  *
  * @author gfa
@@ -124,11 +121,11 @@ public class DBRecordWriter extends DestinationWriter {
         return retval;
     }
 
-    /*
-     * This dynamically builds a prepared statement such that it can be used as
-     * an insert statement for the table.
+    /**
+     * Builds the prepared statement that inserts a record into the table.
      *
-     * @param data This really needs to be a RecordCapsule object.
+     * @param data The record (a RecordCapsule).
+     * @return true if the statement was built.
      */
     protected boolean buildInsertSQL(Object data) {
         boolean retval = false;
@@ -189,13 +186,6 @@ public class DBRecordWriter extends DestinationWriter {
     }
 
     /**
-     * Opens the target table to determine the type of each of the columns in
-     * the target table. This also creates a connection to the database which is
-     * left open for use by the insert transactions.
-     *
-     * @return true if successfully initialized
-     */
-    /**
      * The table's column for a record field: an exact match if there is one,
      * otherwise the single column whose name differs only in case, or null if
      * there's none (or more than one, which only quoted identifiers allow).
@@ -218,6 +208,12 @@ public class DBRecordWriter extends DestinationWriter {
         return match;
     }
 
+    /**
+     * Connects to the database and reads the type of each of the target table's
+     * columns. The connection is left open for the inserts.
+     *
+     * @return true if successfully initialized
+     */
     public boolean doInitialization() {
         boolean retval = false;
 

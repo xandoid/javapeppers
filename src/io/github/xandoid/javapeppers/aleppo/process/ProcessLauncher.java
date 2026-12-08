@@ -8,15 +8,14 @@ import java.util.ArrayList;
 import java.util.GregorianCalendar;
 
 /**
- * ProcessLauncher is the the process control hub for Aleppo dataflow processes,
- * although it really just invokes an instance of ConfigurationLoader and then
- * runs each of the RecordConnectors in as separate thread in parallel. Since
- * each of these threads is running under the same JVM, you need to be aware of
- * memory issues.
+ * ProcessLauncher runs a dataflow config: it loads the config with
+ * ConfigurationLoader and then runs each of its RecordConnectors on its own
+ * thread, in parallel. Since the threads all run in the same JVM, be aware of
+ * memory use.
  * <p>
- * Note: Since each of the connector blocks parsed by the ConfigurationLoader is
- * run in parallel, you need to be aware of any processing dependencies between
- * them. Typically you will only run totally independent processes in parallel.
+ * Note: since the connectors run in parallel, be aware of any processing
+ * dependencies between them. Typically only independent connectors are run
+ * together.
  *
  * @author gfa
  */
@@ -63,7 +62,7 @@ public class ProcessLauncher implements ConnectorListener {
     }
 
     /**
-     * @param args
+     * @param args the config to run: a path on disk, or a name on the classpath
      */
     public static void main(String[] args) {
 
