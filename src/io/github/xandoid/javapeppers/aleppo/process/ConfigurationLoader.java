@@ -212,8 +212,8 @@ public class ConfigurationLoader {
      * Convenience method to load a file into a string and pass it on to the
      * configuration loader method that takes a string as input.
      *
-     * @param configfile The name of the configuration file. This will be loaded if it
-     *                   can be located in the CLASSPATH.
+     * @param configfile The configuration file: a path on disk, or failing that,
+     *                   a name on the classpath.
      * @return A configured and populated list of RecordConnector objects.
      */
     public ArrayList<RecordConnector> initialize(String configfile) {
@@ -223,7 +223,20 @@ public class ConfigurationLoader {
             retval = null;
             logger.error(AleppoMessages.getString("ConfigurationLoader.0") + configfile); //$NON-NLS-1$
         } else {
-            String config_data = MiscUtil.fileToString(configfile);
+            // A file on disk if there is one by that name; otherwise one on the
+            // classpath (the only place it used to look).
+            String config_data;
+            java.nio.file.Path onDisk = java.nio.file.Path.of(configfile);
+            if (java.nio.file.Files.isRegularFile(onDisk)) {
+                try {
+                    config_data = java.nio.file.Files.readString(onDisk, java.nio.charset.StandardCharsets.UTF_8);
+                } catch (IOException e) {
+                    logger.error("Can't read " + configfile + ": " + e);
+                    return null;
+                }
+            } else {
+                config_data = MiscUtil.fileToString(configfile);
+            }
             retval = initializeWithString(config_data);
 
         }

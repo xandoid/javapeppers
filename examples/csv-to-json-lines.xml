@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reads a CSV file of orders and writes each order as a line of JSON.
+
+  Run from the repository root:
+    mvn -q compile exec:java -Dexec.mainClass=io.github.xandoid.javapeppers.aleppo.process.ProcessLauncher \
+        -Dexec.args="examples/csv-to-json-lines.xml"
+  Writes target/orders.jsonl.
+-->
+<dataflow xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/xandoid/javapeppers/master/src/io/github/xandoid/javapeppers/aleppo/process/dataflow.xsd">
+    <connector class="io.github.xandoid.javapeppers.aleppo.connector.RecordConnector">
+        <source class="io.github.xandoid.javapeppers.aleppo.source.RecordSource">
+            <reader class="io.github.xandoid.javapeppers.aleppo.reader.FileSourceReader" file="examples/data/orders.csv"/>
+            <parser class="io.github.xandoid.javapeppers.aleppo.parser.DelimiterParser" delimiter=","/>
+        </source>
+        <destination>
+            <builder class="io.github.xandoid.javapeppers.aleppo.builder.JsonLinesBuilder"/>
+            <writer class="io.github.xandoid.javapeppers.aleppo.writer.FileRecordWriter" file="target/orders.jsonl"/>
+        </destination>
+    </connector>
+</dataflow>

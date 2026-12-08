@@ -79,6 +79,11 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **`ConfigurationLoader.initialize(name)` found configs only on the
+  classpath,** so `ProcessLauncher examples/flow.xml` failed with "Unable to
+  load file". It now reads a file on disk by that path if there is one, and
+  otherwise looks on the classpath as before.
+
 - **`cloneDC()` on a `RecordCapsule` dropped every field.** The copy had the
   record's name, value and metadata but no fields or keys. It now copies
   each field with its own `cloneDC()`, including nested records, and the key

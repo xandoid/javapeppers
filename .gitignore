@@ -23,3 +23,6 @@ hs_err_pid*
 
 # OS files
 .DS_Store
+
+# Old configs dropped in for review: never committed (they may hold secrets)
+examples/incoming/
