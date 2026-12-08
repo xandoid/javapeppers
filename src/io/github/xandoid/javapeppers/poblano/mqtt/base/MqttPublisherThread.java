@@ -56,7 +56,6 @@ public class MqttPublisherThread extends MqttPublisher implements Runnable {
      *
      * @param message The message to be published.
      */
-    // public synchronized void setMsg(String message){
     public void setMsg(String message) {
         queue.add(message);
     }
@@ -98,7 +97,6 @@ public class MqttPublisherThread extends MqttPublisher implements Runnable {
 
             if (message != null) {
                 Thread.sleep(sleep_interval);
-                //this.wait(sleep_interval);
                 mqtt.publish(topic, message.getBytes(), qos, false);
             }
         } catch (Exception e) {
@@ -108,7 +106,6 @@ public class MqttPublisherThread extends MqttPublisher implements Runnable {
     // ***********************************************************************
     // Private data and methods
     // ***********************************************************************
-    // private String  message = null;
 
     private String topic = null;
     private byte qos = 0;

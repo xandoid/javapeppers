@@ -53,7 +53,6 @@ public class MqttPublisher {
             if (message != null) {
                 byte[] payload = message.toString().getBytes();
                 mqtt.publish(topics[0], payload, qos, retained);
-                //System.err.println( message);
             }
         } catch (MqttException ex) {
             logger.error(ex.toString());

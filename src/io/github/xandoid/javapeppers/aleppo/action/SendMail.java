@@ -42,7 +42,6 @@ public class SendMail extends RecordProcessor {
                         msg.setSubject("NO SUBJECT SUPPLIED TO SendMail");
                     }
                     String addrs = (String) pmap.get("mail.addresses.sendto");
-                    // System.out.println("MAIL TO:"+addrs);
                     StringTokenizer strtoks = new StringTokenizer(addrs, "|");
 
                     while (strtoks.hasMoreTokens()) {
@@ -66,7 +65,6 @@ public class SendMail extends RecordProcessor {
                         String temp = (String) pmap.get("mail.attachment");
                         temp = temp.substring(temp.lastIndexOf(File.separator) + 1);
                         messageBodyPart.setFileName(temp);
-                        // System.out.println("ATTACHTMENT:"+pmap.get("mail.attachment"));
                         multipart.addBodyPart(messageBodyPart);
                     } else if (pmap.containsKey("mail.attachment.pattern") && pmap.containsKey("mail.attachment.dir")) {
                         GetFileList t = new GetFileList((String) pmap.get("mail.attachment.dir"), (String) pmap.get("mail.attachment.pattern"));

@@ -70,7 +70,6 @@ public class ParserFactory {
                 brdr = new BufferedReader(new FileReader(new File(formatfile)));
 
                 // read all of the lines in the file and process
-                //int order = 0;
                 while (brdr.ready()) {
                     String line = brdr.readLine();
                     if (line != null && line.trim().length() > 0) {

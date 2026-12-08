@@ -19,8 +19,6 @@ public class PDFWriter extends DestinationWriter {
         if (data instanceof Document) {
             try {
                 Document doc = (Document) data;
-                //PdfWriter wr = PdfWriter.getInstance((Document) data, new FileOutputStream(
-                //		"example.pdf"));
                 doc.open();
                 Paragraph p = new Paragraph("Partner Performance Report:" + "\t\tExample, A\n\n", new Font(Font.getFamily("HELVETICA"), 18, Font.BOLDITALIC, new BaseColor(0, 0, 255)));
                 doc.add(p);

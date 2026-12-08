@@ -23,10 +23,8 @@ public class GridGeocodeGenerator extends RecordProcessor {
             if (map.containsKey("min_lat") && map.containsKey("max_lat") && map.containsKey("min_long") && map.containsKey("max_long") && map.containsKey("lat_incr") && map.containsKey("long_incr") && map.containsKey("lat_tag") && map.containsKey("long_tag")) {
                 min_lat = Double.valueOf(map.get("min_lat"));
                 max_lat = Double.valueOf(map.get("max_lat"));
-                //lat_incr = Double.valueOf(map.get("lat_incr")).doubleValue();
                 min_long = Double.valueOf(map.get("min_long"));
                 max_long = Double.valueOf(map.get("max_long"));
-                //long_incr = Double.valueOf(map.get("long_incr")).doubleValue();
                 lat_tag = map.get("lat_tag");
                 long_tag = map.get("long_tag");
                 lat_range = (int) (100000 * (max_lat - min_lat));

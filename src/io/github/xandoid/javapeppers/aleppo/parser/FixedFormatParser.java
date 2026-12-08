@@ -22,7 +22,6 @@ public class FixedFormatParser extends KeyedRecordParser {
         RecordCapsule r = null;
         if (input instanceof String) {
             r = new RecordCapsule("record", "record");
-            //int idx = 0;
             for (FieldSpecification fs : fields) {
                 String temp = null;
                 logger.debug(fs.getStart_pos() + ":" + fs.getLength() + ":" + fs.getType());

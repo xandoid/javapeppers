@@ -229,12 +229,6 @@ public class ExcelReader extends SourceReader implements FilenameFilter {
             logger.error("No properties provided to ExcelReader");
         }
 
-        // if (pmap.containsKey(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE)) {
-        // Properties p = MiscUtil.loadXMLPropertiesFile((String) pmap
-        // .get(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_FILE));
-        // if (p != null && p.getProperty("workbook") != null) {
-        // workbook = p.getProperty("workbook");
-        // }
         return retval;
     }
 

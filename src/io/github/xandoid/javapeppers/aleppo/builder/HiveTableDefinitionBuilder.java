@@ -161,9 +161,6 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
             retval = retval + "PARTITIONED BY (" + partition + ")\n";
         }
         retval = retval + " ROW FORMAT " + format + " FIELDS TERMINATED BY '" + delim + "\' STORED AS TEXTFILE;\n";
-        // retval = retval + " LOCATION
-        // \'/data/warehouse/example.db/"+source+"_"+schema + "_" +
-        // table+"\';\n";
         return retval;
     }
 

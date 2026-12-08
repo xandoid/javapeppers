@@ -56,7 +56,6 @@ public class DelimiterBuilder extends NullBuilder {
         String prefix = "";
         if (do_ts) {
             prefix = MiscUtil.getCurrentTimeString();
-            //prefix = DbUtil.currentTimestamp().toGMTString()+delimiter;
         }
         // Don't bother with anything special if there is only
         // a single field in the RecordCapsule

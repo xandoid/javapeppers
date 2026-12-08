@@ -50,15 +50,12 @@ public class MqttOutput extends NullObserver {
             initialized = doInitialization();
         }
 
-        // System.out.println(data.getClass().getCanonicalName());
         if (data instanceof String && data.toString().trim().length() > 0) {
             byte[] payload = null;
             try {
                 payload = data.toString().getBytes();
-                // System.out.println(new String(">>>> " + data.toString()));
                 mqtt_pub.publish(topics[0], payload, bqos[0], false);
             } catch (MqttException ex) {
-                // ex.printStackTrace();
                 // Client may have become disconnected.
                 logger.error("Trying to reconnect client");
                 if (!mqtt_pub.isConnected()) {
@@ -118,7 +115,6 @@ public class MqttOutput extends NullObserver {
         }
         String cstring = "tcp://" + mqtt_host + ":" + mqtt_port;
 
-        // System.out.println(client);
         try {
             mqtt_pub = new org.eclipse.paho.client.mqttv3.MqttClient(cstring, client);
 

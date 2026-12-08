@@ -41,7 +41,6 @@ public class MqttFileWriterTask extends MqttTaskNode {
                 disconnect();
             }
             out.write(foo.getTimeInMillis() + ":" + msg + "\n");
-            //out.flush();
         } catch (IOException ioe) {
             logger.error(ioe.toString());
         }

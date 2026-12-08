@@ -177,7 +177,6 @@ public class FlowControlReader extends SourceReader {
     Statement pstmt = null;
 
     private static final Logger logger = LogManager.getLogger(FlowControlReader.class);
-    // Properties props = null;
 
     @Override
     public Settings settings() {

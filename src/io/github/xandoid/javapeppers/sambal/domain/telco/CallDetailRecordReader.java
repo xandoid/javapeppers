@@ -104,7 +104,6 @@ public class CallDetailRecordReader extends SourceReader {
     private int number_length = 10;
     private Random rangen = new Random();
     private String delimiter = "|";
-    //private long time_seed = Long.MAX_VALUE;
 
     /** The settings this reader reads from its element in a dataflow config. */
     @Override

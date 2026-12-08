@@ -194,7 +194,6 @@ public class DbAccessManager {
             } else {
                 while (bar.hasMoreElements()) {
                     Driver d = bar.nextElement();
-                    //System.out.println( d.getClass().toString());
                     logger.debug(d.getClass().toString());
                 }
             }

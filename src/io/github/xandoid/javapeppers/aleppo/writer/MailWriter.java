@@ -127,7 +127,6 @@ public class MailWriter extends DestinationWriter {
     private Session session = null;
     private RecordCapsule rec = null;
     private boolean initialized = false;
-    //Properties props = null;
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("MailWriter");
 
     @Override

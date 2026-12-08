@@ -38,7 +38,6 @@ public class DbApplication extends LoginApplication {
         foo.initialize();
     }
 
-    //protected Properties properties = null;
     private int conn_count = 1;
     protected DbAccessManager db_mgr = null;
     protected String dburl = null;

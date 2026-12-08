@@ -133,14 +133,12 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                 pendingRow = row;
             }
 
-            // System.out.println( "sid: "+ record.getSid());
             switch (record.getSid()) {
                 // the BOFRecord can represent either the beginning of a sheet or
                 // the workbook
                 case BOFRecord.sid:
                     BOFRecord bof = (BOFRecord) record;
                     if (bof.getType() == BOFRecord.TYPE_WORKBOOK) {
-                        // System.out.println("Encountered workbook");
                         // assigned to the class level member
                     } else if (bof.getType() == BOFRecord.TYPE_WORKSHEET) {
                         System.out.println("Encountered sheet reference");
@@ -148,7 +146,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                     break;
                 case BoundSheetRecord.sid:
                     BoundSheetRecord bsr = (BoundSheetRecord) record;
-                    // System.out.println("New sheet named: " + bsr.getSheetname());
                     logger.debug("New sheet named: " + bsr.getSheetname());
                     break;
 
@@ -181,7 +178,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                     NumberRecord numrec = (NumberRecord) record;
                     if (numrec.getColumn() < currentRow.length) {
                         currentRow[numrec.getColumn()] = Double.valueOf(numrec.getValue()).toString();
-                        //System.out.println("adding " + numrec.getValue());
                         data_record = true;
                         currentColumn = numrec.getColumn();
                     }
@@ -189,10 +185,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                 // SSTRecords store a array of unique strings used in Excel.
                 case SSTRecord.sid:
                     sstrec = (SSTRecord) record;
-                    // for (int k = 0; k < sstrec.getNumUniqueStrings(); k++) {
-                    // System.out.println("String table value " + k + " = "
-                    // + sstrec.getString(k));
-                    // }
                     break;
                 case LabelSSTRecord.sid:
                     LabelSSTRecord lrec = (LabelSSTRecord) record;
@@ -200,8 +192,6 @@ public class ExcelReaderEventModel implements HSSFListener, Runnable {
                     if (currentColumn <= currentRow.length - 1) {
                         currentRow[lrec.getColumn()] = sstrec.getString(lrec.getSSTIndex());
                         data_record = true;
-                        //System.out.println("adding "
-                        //+ sstrec.getString(lrec.getSSTIndex()));
                     }
                     break;
             }

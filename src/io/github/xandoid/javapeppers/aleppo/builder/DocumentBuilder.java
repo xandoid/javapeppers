@@ -16,8 +16,6 @@ public class DocumentBuilder extends NullBuilder {
         doc.addSubject("test subject");
         return doc;
     }
-//	private static org.apache.commons.logging.Log logger = LogFactory
-//	.getLog(DocumentBuilder.class);
 
     @Override
     public boolean doInitialization() {

@@ -65,7 +65,6 @@ public class MsgCounterField extends JPanel implements MqttCallback {
 
     public void initialize(int init_value, MqttClient mqtt, String topic) {
 
-        //GridLayout lo = new GridLayout(1,4);
         counterField.setColumns(10);
         counterField.setEditable(false);
         startTimeField.setColumns(10);

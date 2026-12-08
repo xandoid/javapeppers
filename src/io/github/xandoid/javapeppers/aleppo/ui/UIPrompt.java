@@ -55,7 +55,6 @@ public class UIPrompt extends UISourceReader implements ActionListener {
     private RecordCapsule buildData() {
         RecordCapsule retval = null;
         if (!finished) {
-            //retval = new RecordCapsule(rc.getName(), null);
             retval = new RecordCapsule(rc.getName(), null);
             for (int i = 0; i < rc.getFieldCount(); i++) {
                 DataCapsule dc = new DataCapsule(rc.getField(i).getName(), null);
@@ -140,7 +139,6 @@ public class UIPrompt extends UISourceReader implements ActionListener {
         return retval.toArray();
     }
 
-    //private JTextField data = new JTextField(50);
     private JButton okbtn = new JButton("OK");
     private JButton exitbtn = new JButton("EXIT");
     private JFrame frame = null;

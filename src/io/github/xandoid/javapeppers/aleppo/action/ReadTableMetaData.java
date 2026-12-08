@@ -61,11 +61,9 @@ public class ReadTableMetaData extends RecordProcessor {
             String squery = "alter session set current_schema =" + schema;
             query = "Select " + fields + " from " + table;
             query2 = "Select " + fields + " from " + schema + "." + table;
-            //System.out.println(query);
 
             try {
                 stmt = con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY, java.sql.ResultSet.CONCUR_READ_ONLY);
-                // System.out.println( stmt);
             } catch (SQLException e) {
                 e.printStackTrace();
             }
@@ -107,8 +105,6 @@ public class ReadTableMetaData extends RecordProcessor {
                             int type = rsmd.getColumnType(i);
                             addField(foo, name, type, null);
                             System.out.println(name + ":" + type);
-                            // foo.addDataCapsule(new
-                            // DataCapsule(rsmd.getColumnName(i), null), false);
                         }
 
                         input.addDataCapsule(foo, false);
@@ -134,14 +130,6 @@ public class ReadTableMetaData extends RecordProcessor {
         return retval;
     }
 
-    // private static String mapFieldName( String name){
-    // String foo = name;
-    // foo = foo.replace("$", "_dlr_");
-    // foo = foo.replace("*", "_astk_");
-    // foo = foo.replace("(", "_op_");
-    // foo = foo.replace(")", "_cp_");
-    // return foo;
-    // }
 
     public boolean doInitialization(RecordCapsule input) {
         boolean retval = true;
@@ -155,14 +143,10 @@ public class ReadTableMetaData extends RecordProcessor {
                     : decryptPWD(props.getProperty(keypfx + "db.pwd"));
                 String driver = props.getProperty(keypfx + "db.driver");
 
-                // System.out.println(dburl+"\n"+driver+"\n"+
-                // dbuser+"\n"+dbpwd);
                 DbAccessManager dbmgr = new DbAccessManager(dburl, 1, dbuser, dbpwd);
 
                 dbmgr.registerDriver(driver);
-                // System.out.println( dbmgr.toString());
                 con = dbmgr.getConnection();
-                // System.out.println( con);
                 /*
 				 * try { stmt =
 				 * con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY,
@@ -262,7 +246,6 @@ public class ReadTableMetaData extends RecordProcessor {
 
     protected void addField(RecordCapsule rc, String name, int type, Object value) {
 
-        // System.out.println(name+":"+typeNameTable.get(name)+":"+typeSizeTable.get(name)+":"+typeScaleTable.get(name));
 
         DataCapsule d = new DataCapsule(name, value);
         d.setMetaData("type", type);

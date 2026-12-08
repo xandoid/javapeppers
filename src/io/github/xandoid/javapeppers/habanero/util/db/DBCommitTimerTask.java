@@ -16,7 +16,6 @@ public class DBCommitTimerTask extends TimerTask {
             if (myCon != null && !myCon.isClosed()) {
                 synchronized (myCon) {
                     myCon.commit();
-                    // System.out.println( "Timer committed");
                     done = true;
                 }
             }

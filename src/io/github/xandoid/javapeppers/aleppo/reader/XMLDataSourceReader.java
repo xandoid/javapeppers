@@ -15,8 +15,6 @@ import java.util.StringTokenizer;
 
 public class XMLDataSourceReader extends DBSourceReader {
 
-    //	private XdmNode docnode = null;
-//	private Processor p = null;
     private String dataname = "data";
     private StringBuffer buffer = null;
     private HashSet<String> keys = null;
@@ -37,7 +35,6 @@ public class XMLDataSourceReader extends DBSourceReader {
         if (pmap.containsKey("data_name")) {
             dataname = (String) pmap.get("data_name");
         }
-//		p = new Processor(false);
         return value;
     }
 
@@ -85,14 +82,6 @@ public class XMLDataSourceReader extends DBSourceReader {
         buffer.append("</" + rowtag + ">");
         DataCapsule dc = new DataCapsule(dataname, buffer.toString());
         rc.addDataCapsule(dc, false);
-//		try {
-//			DocumentBuilder db = p.newDocumentBuilder();
-//			docnode = db.build(new StreamSource(new StringReader(buffer
-//					.toString())));
-//          DataCapsule dc = new DataCapsule(dataname, docnode);
-//		} catch (SaxonApiException e) {
-//			logger.error(e.getLocalizedMessage());
-//		}
 
 
     }

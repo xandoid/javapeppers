@@ -29,7 +29,6 @@ public class GZipDataFileReader extends FileSourceReader {
                     currentFile = file.getAbsolutePath();
                     if (rdr.ready()) {
                         endOfRecords = false;
-                        //read();
                         retval = true;
                     }
                     logger.debug(AleppoMessages.getString("FileSourceReader.5"));

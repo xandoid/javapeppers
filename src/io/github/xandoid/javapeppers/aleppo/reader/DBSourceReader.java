@@ -113,7 +113,6 @@ public class DBSourceReader extends SourceReader {
         if (con != null && dbquery != null) {
             try {
                 stmt = con.createStatement(java.sql.ResultSet.TYPE_FORWARD_ONLY, java.sql.ResultSet.CONCUR_READ_ONLY);
-                //stmt.setFetchSize(Integer.MIN_VALUE);
                 if (stmt != null) {
                     logger.debug(dbquery);
                     retval = stmt.execute(dbquery);

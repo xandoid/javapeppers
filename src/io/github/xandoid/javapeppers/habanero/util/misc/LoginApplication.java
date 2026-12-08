@@ -1,6 +1,5 @@
 package io.github.xandoid.javapeppers.habanero.util.misc;
 
-//import org.apache.commons.logging.LogFactory;
 
 /**
  * The LoginApplication is base class for console based applications and which
@@ -66,8 +65,6 @@ public class LoginApplication extends BaseApplication {
     protected String uid = null;
     protected String pwd = null;
 
-    //private static org.apache.commons.logging.Log logger = LogFactory
-    //		.getLog(LoginApplication.class);
 
     /**
      * Simple test function that request the userid and password once with the

@@ -59,8 +59,6 @@ public class SOAPHTTPProcess extends RecordProcessor {
             System.setProperty("javax.net.ssl.trustStore", trustStore);
         }
 
-        // SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory
-        // .getDefault();
 
         return retval;
     }

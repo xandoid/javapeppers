@@ -36,14 +36,12 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
     @Override
     public Object read() {
-        //myThread = Thread.currentThread();
         while (input.isEmpty()) {
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
-            //Thread.yield();
         }
         return input.poll();
     }
@@ -109,7 +107,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
 
             mqtt_sub.setCallback(this);
             mqtt_sub.connect(opts);
-            //mqtt_sub.subscribe(topics);
             subscribe(topics[0], bqos[0]);
 
             retval = true;
@@ -178,7 +175,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
      */
     protected MqttClient mqtt_sub = null;
     protected Object message = null;
-    //protected Thread myThread = null;
     protected boolean suspended = false;
     protected int maxQueueBuffer = 10000;
     protected int minQueueBuffer = 500;
@@ -205,9 +201,6 @@ public class MqttReader extends SourceReader implements MqttCallback {
                 input.add(new String(m.getPayload()));
             }
         } else {
-            //while( input.size() > minQueueBuffer){
-            //	Thread.yield();
-            //}
             System.err.println("Max queue exceeded.");
         }
     }

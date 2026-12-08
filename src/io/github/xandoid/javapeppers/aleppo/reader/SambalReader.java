@@ -51,7 +51,6 @@ public class SambalReader extends SourceReader {
 
     private ArrayList<DataField> fieldSpecs = null;
     private boolean firstread = true;
-    //private RecordCapsule currentRecord = null;
 
     /** Takes no settings in a dataflow config (a UI reader takes a record layout instead). */
     @Override

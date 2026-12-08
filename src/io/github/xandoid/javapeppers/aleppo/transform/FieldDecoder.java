@@ -37,9 +37,6 @@ public class FieldDecoder extends RecordTransform {
         } else {
             retval = false;
         }
-//		if (pmap.containsKey("codec")) {
-//			codec = (String) pmap.get("codec");
-//		}
         return retval;
     }
 
@@ -49,7 +46,6 @@ public class FieldDecoder extends RecordTransform {
     }
 
     private String field = null;
-//	private String codec = null;
 
     /** The settings this step reads from its element in a dataflow config. */
     @Override

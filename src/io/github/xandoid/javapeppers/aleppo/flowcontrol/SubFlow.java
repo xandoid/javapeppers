@@ -44,9 +44,6 @@ public class SubFlow extends FlowProcessStep {
         } else {
             logger.error(AleppoMessages.getString("SubFlow.4"));
         }
-//		notify( result);
-//		setChanged();
-//		notifyObservers(isSuccessfulRun);
     }
 
     @Override

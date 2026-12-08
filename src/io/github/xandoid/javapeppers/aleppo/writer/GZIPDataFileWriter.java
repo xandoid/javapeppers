@@ -31,7 +31,6 @@ public class GZIPDataFileWriter extends SplitFileWriter {
 
                 wrtr[split] = new BufferedWriter(new OutputStreamWriter(gzs[split]));
                 currentFile[split] = file.getAbsolutePath();
-                //System.out.println( wrtr[split]);
                 if (wrtr[split] != null) {
                     retval = true;
                 }

@@ -33,7 +33,6 @@ public class DelimiterParser extends KeyedRecordParser {
         RecordCapsule retval = null;
 
         logger.debug("Input record:" + input);
-        // System.out.println( input);
 
         if (input instanceof String && ((String) input).length() > 0) {
 

@@ -245,12 +245,10 @@ public class DBRecordWriter extends DestinationWriter {
             if (con != null) {
 
                 try (Statement stmt = con.createStatement()) {
-                    // System.out.println( "stmt->"+stmt.toString());
                     if (stmt != null) {
                         if (props.containsKey(keypfx + "db.query")) {
                             insertsql = props.getProperty(keypfx + "db.query");
                             logger.debug(insertsql);
-                            //System.out.println(insertsql);
                             retval = true;
                             try {
                                 pstmt = con.prepareStatement(insertsql);

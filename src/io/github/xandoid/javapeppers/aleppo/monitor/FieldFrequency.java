@@ -67,13 +67,6 @@ public class FieldFrequency extends MonitorProcess {
                     }
                     br.write(max);
                     br.write("|");
-                    // if (posmap.get(names.get(i)) != null
-                    // && negmap.get(names.get(i)) != null) {
-                    // br.write(posmap.get(names.get(i)).toString());
-                    // br.write("|");
-                    // br.write(negmap.get(names.get(i)).toString());
-                    // }
-                    // br.write("|");
                     if (uniqmap.containsKey(names.get(i))) {
                         TreeMap<String, Long> temp = uniqmap.get(names.get(i));
                         if (temp.size() == uniqlimit) {
@@ -182,11 +175,9 @@ public class FieldFrequency extends MonitorProcess {
             float temp = Float.parseFloat(dc.getData().toString());
             if (temp < 0.0) {
                 long foo = negmap.get(name);
-                // System.out.println("neg count:"+foo);
                 negmap.put(name, foo + 1);
             } else if (temp > 0.0) {
                 long foo = posmap.get(name);
-                // System.out.println("pos count:"+foo);
                 posmap.put(name, foo + 1);
             }
         }

@@ -48,10 +48,8 @@ public class MqttMuxWriter extends DestinationWriter {
             initialized = doInitialization();
         }
 
-        //System.out.println( data.toString());
 
         boolean retval = false;
-        // Class c = data.getClass();
         if (data instanceof String && data.toString().trim().length() == 0) {
             retval = true;
         } else {
@@ -95,7 +93,6 @@ public class MqttMuxWriter extends DestinationWriter {
                     }
                     payload = foo.toString();
                 } else {
-                    // System.out.println( data);
                     payload = data.toString();
                 }
             }

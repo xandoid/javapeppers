@@ -52,7 +52,6 @@ public class MqttWriter extends DestinationWriter {
                 e.printStackTrace();
             }
 
-            // System.out.println((String)pmap.get("initmsg"));
         }
     }
 
@@ -62,7 +61,6 @@ public class MqttWriter extends DestinationWriter {
             initialized = doInitialization();
         }
         boolean retval = false;
-        //System.out.println(data.getClass().getCanonicalName());
         if (data instanceof String && data.toString().trim().length() == 0) {
             retval = true;
         } else {
@@ -73,7 +71,6 @@ public class MqttWriter extends DestinationWriter {
                     split = ((RecordCapsule) data).getField("split").getData().toString();
                     ((RecordCapsule) data).removeField("split");
 
-                    // System.err.println(split);
                 }
                 if (pmap.containsKey("topic.field")) {
                     if (!((RecordCapsule) data).getField((String) pmap.get("topic.field")).isNull()) {
@@ -92,7 +89,6 @@ public class MqttWriter extends DestinationWriter {
                             foo.append(temp + "|");
                         }
                         payload = foo.toString().getBytes();
-                        // System.out.println(foo.toString());
                     } else {
                         RecordCapsule temp = (RecordCapsule) data;
                         if (temp.checkField((String) pmap.get("field"))) {
@@ -122,15 +118,12 @@ public class MqttWriter extends DestinationWriter {
                         }
                         payload = foo.toString().getBytes();
                     } else {
-                        // System.out.println( data);
                         if (data != null) {
                             payload = data.toString().getBytes();
                         }
                     }
                 }
 
-                //
-//				System.out.println( new String(payload));
                 mqtt_pub.publish(topics[0] + split, payload, bqos[0], false);
                 retval = true;
             } catch (Exception ex) {
@@ -186,7 +179,6 @@ public class MqttWriter extends DestinationWriter {
         }
         String cstring = "tcp://" + mqtt_host + ":" + mqtt_port;
 
-        //System.out.println(client);
         try {
             mqtt_pub = new org.eclipse.paho.client.mqttv3.MqttClient(cstring, client);
 

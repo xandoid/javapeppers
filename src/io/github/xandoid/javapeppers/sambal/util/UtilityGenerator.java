@@ -411,8 +411,6 @@ public class UtilityGenerator {
             double x1 = 0.0;
             double x2 = 0.0;
             double w = 0.0;
-            // double y1 = 0.0;
-            // double y2 = 0.0;
 
             do {
                 x1 = 2.0 * rangen.nextDouble() - 1.0;

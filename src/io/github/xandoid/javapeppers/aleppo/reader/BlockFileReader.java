@@ -137,7 +137,6 @@ public class BlockFileReader extends SourceReader {
                         currentFile = file.getAbsolutePath();
                         if (rdr.ready()) {
                             endOfRecords = false;
-                            // read();
                             retval = true;
                         }
                         logger.debug(AleppoMessages.getString("FileSourceReader.5"));
@@ -184,7 +183,6 @@ public class BlockFileReader extends SourceReader {
                             } else {
                                 retval = buff;
                             }
-                            //System.err.println(buff.length);
                         }
 
 

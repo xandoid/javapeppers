@@ -103,7 +103,6 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ex
                 if (props.containsKey(pfx + "workbook.pattern") && props.containsKey(pfx + "workbook.dir")) {
                     wbpattern = props.getProperty(pfx + "workbook.pattern");
                     String temp = props.getProperty(pfx + "workbook.dir");
-                    //temp = MiscUtil.mapString(props, temp, "%");
                     findFile(temp);
                 }
             }
@@ -180,7 +179,6 @@ public class ExcelEventReader extends SourceReader implements FilenameFilter, Ex
 
     private ExcelReaderEventModel rdr = null;
     FormulaEvaluator evaluator = null;
-    //private FileInputStream wbfile = null;
 
     @SuppressWarnings("unused")
     private HSSFWorkbook wb = null;

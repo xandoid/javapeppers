@@ -451,9 +451,6 @@ public class MiscUtil {
         // Length of characters to process
         int l = 5;
 
-        // Base64 b64 = new Base64(true);
-        // String filename = b64.encodeToString(hash.substring(0,10).getBytes()
-        // );
         if (map.isEmpty()) {
             map.put('A', 'A');
             map.put('B', 'B');
@@ -547,7 +544,6 @@ public class MiscUtil {
         md.update(imei.getBytes());
         byte[] digest = md.digest();
 
-        // Base64 b = new Base64(false);
         Hex h = new Hex();
         retval = new String(h.encode(digest));
         return retval;

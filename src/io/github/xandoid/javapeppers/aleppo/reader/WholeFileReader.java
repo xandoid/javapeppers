@@ -131,7 +131,6 @@ public class WholeFileReader extends SourceReader {
                         currentFile = file.getAbsolutePath();
                         if (rdr.ready()) {
                             endOfRecords = false;
-                            // read();
                             retval = true;
                         }
                         logger.debug(AleppoMessages.getString("FileSourceReader.5"));

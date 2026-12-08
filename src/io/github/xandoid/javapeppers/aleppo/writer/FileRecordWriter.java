@@ -82,7 +82,6 @@ public class FileRecordWriter extends DestinationWriter {
 
                     if (isBinary) {
                         Object o = ((RecordCapsule) record).getField(field).getData();
-                        // Class c = o.getClass();
                         if (o instanceof byte[]) {
                             fstream.write((byte[]) o);
                             fstream.flush();
@@ -352,7 +351,6 @@ public class FileRecordWriter extends DestinationWriter {
     private FileOutputStream fstream = null;
     protected String currentFile = null;
     private boolean append = false;
-    // private String delimiter = null;
     private boolean initialized = false;
     private String field = null;
     private boolean isBinary = false;

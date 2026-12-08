@@ -29,17 +29,14 @@ public class MqttTopicMonitor extends MqttReader implements MqttCallback {
         try {
             StringTokenizer stok = new StringTokenizer(topic, "|");
             if (stok.countTokens() > 0) {
-                //while (stok.hasMoreTokens()){
                 int n = stok.countTokens();
                 String[] theseTopics = new String[n];
                 byte[] theseQoS = new byte[n];
                 for (int j = 0; j < n; j++) {
                     theseTopics[j] = stok.nextToken();
-                    //System.out.println( theseTopics[j]);
                     theseQoS[j] = qos;
                 }
                 mqtt_sub.subscribe(theseTopics);
-                //}
             } else {
                 String[] theseTopics = new String[1];
                 byte[] theseQoS = new byte[1];
@@ -75,7 +72,6 @@ public class MqttTopicMonitor extends MqttReader implements MqttCallback {
     public void messageArrived(String topic, MqttMessage m) throws Exception {
         byte[] msg = m.getPayload();
         message = new String(msg);
-        //System.out.println( topic+":"+message);
         if (input.size() < maxQueueBuffer) {
             if (omit_topic) {
                 input.add((String) message);

@@ -67,7 +67,6 @@ public class SplitFileWriter extends DestinationWriter {
                     field = (String) pmap.get("field");
                     if (isBinary) {
                         Object o = ((RecordCapsule) record).getField(field).getData();
-                        // Class c = o.getClass();
                         if (o instanceof byte[]) {
                             fstream[isplit].write((byte[]) o);
                             fstream[isplit].flush();
@@ -218,7 +217,6 @@ public class SplitFileWriter extends DestinationWriter {
     private FileOutputStream[] fstream = null;
     protected String[] currentFile = null;
     private boolean append = false;
-    // private String delimiter = null;
     protected boolean initialized = false;
     private String field = null;
     private boolean isBinary = false;

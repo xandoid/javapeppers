@@ -259,7 +259,6 @@ public class MqttTaskLauncher {
     }
 
     private Hashtable<String, MqttBrokerInfo> btable = new Hashtable<>();
-    //private Hashtable<String, MqttTaskInfo> ttable = new Hashtable<String, MqttTaskInfo>();
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("MqttTaskLauncher");
 

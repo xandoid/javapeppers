@@ -255,24 +255,6 @@ public class RecordConnector extends FlowNode implements Runnable {
         logger.debug(AleppoMessages.getString("RecordConnector.12") + doHeader + AleppoMessages.getString("RecordConnector.13") + maxrows);
         if (dst != null || src != null) {
 
-//			if (doHeader && dst != null && src != null) {
-//				RecordCapsule temp = src.getHeaderRecord();
-//				for (int i = 0; i < dst.size(); i++) {
-//					if (processors != null && processors.size() > 0) {
-//						for (int j = 0; j < processors.size(); i++) {
-//							logger.debug(AleppoMessages.getString("RecordConnector.14") + processors.elementAt(j));
-//							temp = processors.elementAt(j).processRecord(temp);
-//							if (temp == null) {
-//								break;
-//							}
-//						}
-//					}
-//					if( !headerSet && temp != null ){
-//						dst.elementAt(i).setHeaderRecord(temp);	
-//						headerSet = true;
-//					}
-//				}
-//			}
 
             while (moved < maxrows && moveRecord()) {
                 logger.debug(AleppoMessages.getString("RecordConnector.15") + moved);
@@ -434,11 +416,9 @@ public class RecordConnector extends FlowNode implements Runnable {
 
     private long maxrows = Long.MAX_VALUE;
     private long minrows = 0L;
-    //protected Properties props = null;
     private Random rangen = new Random();
     private AbstractRecordSource src = null;
     private Vector<RecordDestination> dst = new Vector<>();
-    // private RecordFilter filt = null;
     private long moved = 0L;
     private long read = 0L;
     private long delivered = 0L;

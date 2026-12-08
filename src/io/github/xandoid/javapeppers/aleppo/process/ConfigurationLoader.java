@@ -273,24 +273,14 @@ public class ConfigurationLoader {
                 props = new Properties();
             }
 
-            // The source for the dataflow will be one of three types
-            // 1) An aggregator, meaning that data from multiple sources are
-            // combined
-            // at the beginning of the flow. The data need not be related, but
-            // often is will be related by some key. This is somewhat like a
-            // join
-            // in a relational model.
-            // 2) A concentrator, meaning that data from one source is
-            // accumulated
-            // for
-            // a specific key and when the key changes, the record is allowed to
-            // flow through the system.
-            // 3) A single source (file,queue,query, UI, etc) that provides one
-            // data
-            // record to the data flow each time it is asked.
-            //
-            // There will always only be one of these types, never more than
-            // one.
+            // The connector's records come from exactly one of:
+            // 1) an aggregator, which combines records from several sources at
+            //    the start of the flow (often related by a key, somewhat like a
+            //    join in a relational model);
+            // 2) a concentrator, which accumulates one source's records for a
+            //    key and lets the combined record through when the key changes;
+            // 3) a single source (a file, queue, query, UI and so on) that
+            //    provides one record each time it is asked.
 
             // Check for aggregator. There may not be one, but that is fine.
             AggregateSource src_agg = null;
@@ -639,9 +629,6 @@ public class ConfigurationLoader {
 
         if (flow_observers.size() > 0) {
             for (FlowEventListener flow_observer : flow_observers) {
-                // System.out.println( "Adding observer:
-                // "+flow_observer.getClass().toGenericString()+ " to "+
-                // temp.getClass().toGenericString() );
                 temp.addFlowEventListener(flow_observer);
             }
         }
@@ -1168,8 +1155,6 @@ public class ConfigurationLoader {
             value = value.replace("@I_NUM@", getInstanceNumber(instance_num));
             value = value.replace("@I_CHAR@", getInstanceString(instance_num));
             map.put(name, value);
-            // map.put(attmap.item(i).getNodeName(),
-            // attmap.item(i).getNodeValue());
             logger.debug(AleppoMessages.getString("ConfigurationLoader.54") + attmap.item(i).getNodeName()
                     + AleppoMessages.getString("ConfigurationLoader.55") + attmap.item(i).getNodeValue());
         }

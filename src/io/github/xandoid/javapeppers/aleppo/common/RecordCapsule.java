@@ -214,7 +214,6 @@ public class RecordCapsule extends DataCapsule {
                 }
                 KeySpecification kspec = new KeySpecification(field.getName(), fields.size() - 1, type);
                 keys.add(kspec);
-                // keys.add(new KeySpecification(fields.size() - 1, type));
             }
         }
         return retval;

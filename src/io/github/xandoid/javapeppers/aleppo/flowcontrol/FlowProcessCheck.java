@@ -75,13 +75,9 @@ public class FlowProcessCheck extends AleppoRunnable {
         try (Statement stmt = c.createStatement()) {
             try (ResultSet rs = stmt.executeQuery(sqlString)) {
 
-                // While processing the result set, only count each step number
-                // once. Count
-                // each row that hasa a STATUS equal to 'S' since there will
-                // only be one 'S'
-                // entry for any given step number. The process was successful
-                // if the total
-                // success count equals the distinct number of steps.
+                // Count each step number once, and each row with STATUS 'S'
+                // (a step has at most one 'S' row). The flow succeeded if the
+                // number of successes equals the number of distinct steps.
                 while (rs.next()) {
                     int step = rs.getInt(1);
                     if (step != oldstep) {

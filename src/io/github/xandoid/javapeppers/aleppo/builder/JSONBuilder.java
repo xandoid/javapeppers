@@ -22,7 +22,6 @@ public class JSONBuilder extends NullBuilder {
 
     public Object buildRecord(RecordCapsule r) {
 
-        //System.out.println( r.toString());
         String bar = buildJSON(r);
         if (bar != null) {
             r.addDataCapsule(new DataCapsule(outputField, bar), false);

@@ -32,7 +32,6 @@ public class FlowCountMonitorUI extends FlowCountMonitor implements ActionListen
         datafields[2] = new JTextField();
         datafields[2].setColumns(15);
         entry_panel.add(datafields[2]);
-        //entry_panel.add(exitbtn);
         GridLayout l = new GridLayout(1, 1);
         p.setLayout(l);
         p.add(entry_panel);
@@ -67,7 +66,6 @@ public class FlowCountMonitorUI extends FlowCountMonitor implements ActionListen
         }
     }
 
-    // private JTextField data = new JTextField(50);
     private JButton exitbtn = new JButton("RESET");
     private JFrame frame = null;
     private JTextField[] datafields = null;

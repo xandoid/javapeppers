@@ -33,7 +33,6 @@ public class HashSplitGenerator extends RecordTransform {
                     hashtotal += (int) hex[i] + i;
                 }
                 int split = hashtotal % splits;
-                //split = (split * 997) % splits;
                 input.addDataCapsule(new DataCapsule("split", split), false);
             }
         }

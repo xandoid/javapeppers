@@ -13,9 +13,6 @@ public class MQGetter {
     // Constructors
     //***********************************************************************
     public MQGetter() {
-        //  MQEnvironment.hostname  = hostname;
-        //  MQEnvironment.port      = port;
-        //  MQEnvironment.channel   = channel;
     }
 
     //***********************************************************************

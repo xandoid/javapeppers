@@ -193,7 +193,6 @@ public class FileOutput extends NullObserver {
     protected BufferedWriter wrtr = null;
     protected String currentFile = null;
     private boolean append = false;
-    // private String delimiter = null;
     private boolean initialized = false;
 
     private String basefile = null;
