@@ -139,8 +139,13 @@ record could still report success.
 from tag `v1.1`. Its SHA-256 checksum is
 
 ```
-d46788f7ce0c1dbca38e939085aa8573679d3891094e7d92cf2380a3f2bc1da2
+2fbca8578135b2e811d71747c85cb3cdb3fc07678cd159ff20c27b46f9d26740
 ```
+
+(Rebuilt on December 8, 2026, after the repository history was rewritten
+to remove personal and internal details from old commits. Only the text of
+PDFWriter's test document changed; other classes differ only in line
+numbers.)
 
 Check a download with `shasum -a 256 javapeppers-1.1.jar` (macOS) or
 `sha256sum javapeppers-1.1.jar` (Linux). The build is reproducible: building
@@ -286,8 +291,13 @@ on Java 21 and 25.
 from tag `v1.0`. Its SHA-256 checksum is
 
 ```
-7e1d9d75b82cb9994d82db3f7a526db4b9665244d1cca9203c11e146ed818e1f
+a90167c19a48fb8c24908862893efa086c00091f6b5b88dc0db9d751bc33733b
 ```
+
+(Rebuilt on December 8, 2026, after the repository history was rewritten
+to remove personal and internal details from old commits. Only the text of
+PDFWriter's test document changed; other classes differ only in line
+numbers.)
 
 Check a download with `shasum -a 256 javapeppers-1.0.jar` (macOS) or
 `sha256sum javapeppers-1.0.jar` (Linux). The build is reproducible: building
