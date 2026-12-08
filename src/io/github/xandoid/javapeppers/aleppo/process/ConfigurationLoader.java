@@ -100,6 +100,115 @@ public class ConfigurationLoader {
     }
 
     /**
+     * A problem {@link #check(String)} found.
+     *
+     * @param path    the element it is in, as the index of each element on the
+     *                way down from the dataflow element (empty for the dataflow
+     *                element itself), or null if it isn't in one (the text
+     *                isn't XML, say)
+     * @param message what is wrong
+     */
+    public record Problem(List<Integer> path, String message) {
+    }
+
+    /**
+     * Checks a config without setting anything up, and reports every problem
+     * found rather than stopping at the first: XML that can't be read,
+     * unknown elements, what dataflow.xsd finds, and for each component its
+     * class (that it exists, can be created and is the right kind) and its
+     * settings. Components are created to ask for their settings, but never
+     * initialized: no file is opened and nothing is connected to.
+     * <p>
+     * A config with no problems should load, but loading can still fail on
+     * what only setting up finds (a missing input file, an unreachable broker).
+     *
+     * @return the problems, in document order; empty if there are none
+     */
+    public static List<Problem> check(String config) {
+        List<Problem> problems = new ArrayList<>();
+        Document doc;
+        try {
+            doc = SafeXmlParsers.newDocumentBuilder().parse(new ByteArrayInputStream(config.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (SAXParseException e) {
+            problems.add(new Problem(null, "line " + e.getLineNumber() + ": " + e.getMessage()));
+            return problems;
+        } catch (SAXException | IOException | ParserConfigurationException e) {
+            problems.add(new Problem(null, String.valueOf(e.getMessage())));
+            return problems;
+        }
+        Element root = doc.getDocumentElement();
+        if (!root.getNodeName().equals(AleppoConstants.ALEPPO_CONFIG_DATAFLOW_TAG)) {
+            problems.add(new Problem(List.of(), "the root element must be <dataflow>, not <" + root.getNodeName() + ">"));
+            return problems;
+        }
+        for (Map.Entry<Element, String> p : schemaProblems(root)) {
+            problems.add(new Problem(p.getKey() == null ? null : elementPath(p.getKey()), p.getValue()));
+        }
+        checkTree(root, problems);
+        // Document order: by path, problems outside any element first.
+        problems.sort(Comparator.comparing(Problem::path, Comparator.nullsFirst((a, b) -> {
+            for (int i = 0; i < Math.min(a.size(), b.size()); i++) {
+                if (!a.get(i).equals(b.get(i))) {
+                    return Integer.compare(a.get(i), b.get(i));
+                }
+            }
+            return Integer.compare(a.size(), b.size());
+        })));
+        return problems;
+    }
+
+    /** The checks of {@link #check(String)} for one element and those inside it. */
+    private static void checkTree(Element e, List<Problem> problems) {
+        String name = e.getNodeName();
+        List<Integer> path = elementPath(e);
+        if (!KNOWN_ELEMENTS.contains(name)) {
+            String hint = closest(name);
+            problems.add(new Problem(path, "<" + name + "> at " + path(e.getParentNode())
+                    + " isn't a known element" + (hint == null ? "" : " (did you mean <" + hint + ">?)")));
+            return; // what is inside it isn't read
+        }
+        Class<?> kind = ComponentCatalog.ELEMENTS.get(name);
+        if (kind != null && e.hasAttribute(AleppoConstants.ALEPPO_CONFIG_ALL_PARAM_CLASS)) {
+            // (A missing class attribute is reported by the schema.)
+            try {
+                instantiate(e, kind); // created and its settings checked, never initialized
+            } catch (ConfigException | SecretException ex) {
+                problems.add(new Problem(path, ex.getMessage()));
+            }
+        }
+        if (name.equals(AleppoConstants.ALEPPO_CONFIG_DESTINATION_TAG)
+                && e.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_WRITER_TAG).getLength() == 0) {
+            problems.add(new Problem(path, describe(e) + " has no <writer>"));
+        }
+        if (name.equals(AleppoConstants.ALEPPO_CONFIG_CONNECTOR_TAG)
+                && e.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_DESTINATION_TAG).getLength() == 0
+                && (e.getElementsByTagName(AleppoConstants.ALEPPO_CONFIG_SOURCE_TAG).getLength() > 0)) {
+            problems.add(new Problem(path, describe(e) + " has no <destination>"));
+        }
+        NodeList children = e.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child) {
+                checkTree(child, problems);
+            }
+        }
+    }
+
+    /** An element's path: the index of each element on the way down from the root. */
+    private static List<Integer> elementPath(Element e) {
+        Deque<Integer> path = new ArrayDeque<>();
+        for (Node n = e; n.getParentNode() instanceof Element parent; n = parent) {
+            int index = 0;
+            for (Node s = n.getPreviousSibling(); s != null; s = s.getPreviousSibling()) {
+                if (s instanceof Element) {
+                    index++;
+                }
+            }
+            path.addFirst(index);
+        }
+        return List.copyOf(path);
+    }
+
+    /**
      * Convenience method to load a file into a string and pass it on to the
      * configuration loader method that takes a string as input.
      *
@@ -722,12 +831,28 @@ public class ConfigurationLoader {
      * @throws ConfigException naming the element and what is wrong
      */
     private static void checkAgainstSchema(Element dataflow) {
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<Element, String> p : schemaProblems(dataflow)) {
+            problems.add((p.getKey() == null ? "" : describe(p.getKey()) + ": ") + p.getValue());
+        }
+        if (!problems.isEmpty()) {
+            // The first few, without repeats; a value error is reported twice.
+            throw new ConfigException(String.join(" ", new LinkedHashSet<>(problems)
+                    .stream().limit(3).toList()));
+        }
+    }
+
+    /**
+     * What dataflow.xsd finds wrong with the dataflow element: each problem
+     * with the element it is in (null if the validator doesn't say).
+     */
+    private static List<Map.Entry<Element, String>> schemaProblems(Element dataflow) {
         Schema schema = DataflowSchema.SCHEMA;
+        List<Map.Entry<Element, String>> problems = new ArrayList<>();
         if (schema == null) {
-            return;
+            return problems;
         }
         Validator validator = schema.newValidator();
-        List<String> problems = new ArrayList<>();
         try {
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
@@ -742,7 +867,10 @@ public class ConfigurationLoader {
                     if (message.matches("^cvc-(datatype-valid|pattern-valid|enumeration-valid)[\\w.-]*:.*")) {
                         return;
                     }
-                    problems.add(where(validator) + plain(message));
+                    Map.Entry<Element, String> p = new AbstractMap.SimpleImmutableEntry<>(where(validator), plain(message));
+                    if (!problems.contains(p)) {
+                        problems.add(p);
+                    }
                 }
 
                 public void fatalError(SAXParseException e) throws SAXParseException {
@@ -751,22 +879,18 @@ public class ConfigurationLoader {
             });
             validator.validate(new DOMSource(dataflow));
         } catch (SAXException | IOException e) {
-            problems.add(plain(e.getMessage()));
+            problems.add(new AbstractMap.SimpleImmutableEntry<>(null, plain(e.getMessage())));
         }
-        if (!problems.isEmpty()) {
-            // The first few, without repeats; a value error is reported twice.
-            throw new ConfigException(String.join(" ", new LinkedHashSet<>(problems)
-                    .stream().limit(3).toList()));
-        }
+        return problems;
     }
 
-    /** "<writer> at dataflow/connector/process: " for the element being checked. */
-    private static String where(Validator v) {
+    /** The element the validator is in, or null if it doesn't say. */
+    private static Element where(Validator v) {
         try {
             Object node = v.getProperty("http://apache.org/xml/properties/dom/current-element-node");
-            return node instanceof Element e ? describe(e) + ": " : "";
+            return node instanceof Element e ? e : null;
         } catch (SAXException e) {
-            return ""; // the validator doesn't say where it is
+            return null;
         }
     }
 
