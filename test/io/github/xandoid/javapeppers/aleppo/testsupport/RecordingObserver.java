@@ -3,7 +3,7 @@ package io.github.xandoid.javapeppers.aleppo.testsupport;
 import io.github.xandoid.javapeppers.aleppo.common.FlowEventListener;
 import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 import io.github.xandoid.javapeppers.aleppo.connector.ConnectorListener;
-import io.github.xandoid.javapeppers.aleppo.connector.MultiplexConnector;
+import io.github.xandoid.javapeppers.aleppo.connector.ConnectorMultiplexer;
 import io.github.xandoid.javapeppers.aleppo.connector.MultiplexListener;
 import io.github.xandoid.javapeppers.aleppo.connector.RecordConnector;
 
@@ -39,7 +39,7 @@ public class RecordingObserver implements ConnectorListener, MultiplexListener, 
     }
 
     @Override
-    public void allConnectorsFinished(MultiplexConnector multiplexer) {
+    public void allConnectorsFinished(ConnectorMultiplexer multiplexer) {
         record(multiplexer, null);
     }
 

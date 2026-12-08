@@ -1,10 +1,10 @@
 package io.github.xandoid.javapeppers.aleppo.connector;
 
 /**
- * Told when every connector a MultiplexConnector started has finished.
+ * Told when every connector a ConnectorMultiplexer started has finished.
  */
 @FunctionalInterface
 public interface MultiplexListener {
 
-    void allConnectorsFinished(MultiplexConnector multiplexer);
+    void allConnectorsFinished(ConnectorMultiplexer multiplexer);
 }

@@ -24,13 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * MultiplexConnector runs one RecordConnector thread per source and tells its
+ * ConnectorMultiplexer runs one RecordConnector thread per source and tells its
  * own observers once, after every connector has finished.
  */
-class MultiplexConnectorTest {
+class ConnectorMultiplexerTest {
 
     /**
-     * MultiplexConnector.initialize takes concrete RecordSources, so this is a
+     * ConnectorMultiplexer.initialize takes concrete RecordSources, so this is a
      * RecordSource that serves records from memory. It waits on a gate before
      * serving anything, so the test controls when the connector threads finish.
      */
@@ -64,7 +64,7 @@ class MultiplexConnectorTest {
     void manySourcesFeedOneDestinationAndObserversHearOnceWhenAllAreDone() throws Exception {
         CountDownLatch gate = new CountDownLatch(1);
         var out = CapturingWriter.destination();
-        MultiplexConnector mux = new MultiplexConnector();
+        ConnectorMultiplexer mux = new ConnectorMultiplexer();
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -95,7 +95,7 @@ class MultiplexConnectorTest {
      * Forces the start-up race: initialize() can't finish its setup until
      * every connector has already finished.
      */
-    static class SlowSetupMultiplexer extends MultiplexConnector {
+    static class SlowSetupMultiplexer extends ConnectorMultiplexer {
         private final CountDownLatch allFinished;
 
         SlowSetupMultiplexer(int connectors) {
@@ -125,7 +125,7 @@ class MultiplexConnectorTest {
     void observersHearOnceEvenIfEveryConnectorFinishesBeforeSetupDoes() throws Exception {
         CountDownLatch open = new CountDownLatch(0);
         var out = CapturingWriter.destination();
-        MultiplexConnector mux = new SlowSetupMultiplexer(2);
+        ConnectorMultiplexer mux = new SlowSetupMultiplexer(2);
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -141,7 +141,7 @@ class MultiplexConnectorTest {
 
     @Test
     void initializingWithNoSourcesNotifiesAtOnce() throws Exception {
-        MultiplexConnector mux = new MultiplexConnector();
+        ConnectorMultiplexer mux = new ConnectorMultiplexer();
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -155,7 +155,7 @@ class MultiplexConnectorTest {
         CountDownLatch open = new CountDownLatch(0);
         var first = CapturingWriter.destination();
         var second = CapturingWriter.destination();
-        MultiplexConnector mux = new MultiplexConnector();
+        ConnectorMultiplexer mux = new ConnectorMultiplexer();
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -173,7 +173,7 @@ class MultiplexConnectorTest {
     void mismatchedSourceAndDestinationCountsAreRejected() throws Exception {
         CountDownLatch open = new CountDownLatch(0);
         var out = CapturingWriter.destination();
-        MultiplexConnector mux = new MultiplexConnector();
+        ConnectorMultiplexer mux = new ConnectorMultiplexer();
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -193,7 +193,7 @@ class MultiplexConnectorTest {
         CountDownLatch gate = new CountDownLatch(1);
         var first = CapturingWriter.destination();
         var second = CapturingWriter.destination();
-        MultiplexConnector mux = new MultiplexConnector();
+        ConnectorMultiplexer mux = new ConnectorMultiplexer();
         RecordingObserver observer = new RecordingObserver();
         mux.addListener(observer);
 
@@ -206,5 +206,13 @@ class MultiplexConnectorTest {
         assertEquals(1, observer.await(1, Duration.ofSeconds(10)).size());
         assertEquals(List.of("x", "y"), first.writer().records().stream().map(r -> field(r, "S")).toList());
         assertEquals(List.of("x", "y"), second.writer().records().stream().map(r -> field(r, "S")).toList());
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void theOldNameStillWorksUntil3() {
+        ConnectorMultiplexer m = new MultiplexConnector();
+
+        assertTrue(m.setMode(RecordConnector.CONNECT_MODE_DUPLICATE), "it is a ConnectorMultiplexer");
     }
 }

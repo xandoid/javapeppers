@@ -33,6 +33,11 @@ new `ComponentCatalog` command lists every component and its settings (see
   under the old file name is found, with a warning. One still compiled
   against the old interface can't work and is reported, not silently
   skipped.
+- **`MultiplexConnector` is now `ConnectorMultiplexer`.** It was never a
+  connector (a config can't name it): it runs several RecordConnectors and
+  says when all have finished. The old name still compiles, deprecated, until
+  3.0. A `MultiplexListener` now receives a `ConnectorMultiplexer`, so change
+  the parameter type of `allConnectorsFinished` in your listeners.
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
 

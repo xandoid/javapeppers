@@ -255,12 +255,9 @@ public class ConfigurationLoader {
     private RecordConnector createConnector(Element n) {
         RecordConnector retval = null;
 
-        // This is the class that was defined to provide the source to
-        // destination data flow. Although it could be a custom
-        // class, it is typically either one of these:
-        // io.github.xandoid.javapeppers.aleppo.connector.RecordConnector
-        // io.github.xandoid.javapeppers.aleppo.connector.MultiplexConnector.
-        //
+        // The class that moves records from the source to the destinations:
+        // io.github.xandoid.javapeppers.aleppo.connector.RecordConnector, or a
+        // subclass of it.
         retval = instantiate(n, RecordConnector.class);
 
         if (retval != null) {
