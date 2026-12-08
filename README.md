@@ -55,6 +55,28 @@ declares a type with `optional("retries", "...", "0").count()`,
 `.flag()`, `.number()`, `.oneOf("lf", "crlf")`, `.file()`, `.folder()` or
 `.secret()`; the last three aren't checked, but tell editors what to offer.
 
+## The config editor
+
+`FlowEditor` is a Swing window for building and editing dataflow configs.
+The flow is shown as a tree; selecting an element shows a form with its class
+and a field for each setting its class takes (dropdowns for flags and choices,
+file pickers, a warning for passwords saved as plain text), each with its
+description. The XML is shown as it will be saved, and the problems
+`ConfigurationLoader` finds are listed as you type, without setting anything
+up. Opening and saving a config keeps its comments, attribute order and
+formatting: only what you change is rewritten.
+
+```
+mvn -q compile exec:java -Dexec.mainClass=io.github.xandoid.javapeppers.aleppo.editor.FlowEditor \
+    -Dexec.args="path/to/config.xml"
+```
+
+Its arguments are an optional config to open, `--package com.example.flows`
+(repeatable) to offer your own components too, and `--dark` for the dark
+theme. It uses FlatLaf when it is on the classpath (the Maven build includes
+it; projects that depend on javapeppers don't get it) and the system look
+otherwise.
+
 ## The component catalog
 
 `ComponentCatalog` lists every component a config can use, the element each

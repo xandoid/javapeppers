@@ -48,6 +48,13 @@ new `ComponentCatalog` command lists every component and its settings (see
   can use, as JSON for tools or Markdown for people: each one's class, the
   element it goes in, and its settings with type, default, choices and
   description. `--package` adds your own packages.
+- **Config editor.** `FlowEditor` (in `aleppo.editor`) is a Swing window
+  for building and editing dataflow configs: a tree of the flow, a form per
+  element with a field for each setting, the XML as it will be saved, and
+  problems listed as you type. Saving keeps comments and formatting. FlatLaf
+  is an optional runtime dependency for its look.
+- **`ConfigurationLoader.check(String)`** reports every problem in a config
+  with the element it is in, without setting anything up.
 - **Editor suggestions.** `dataflow.xsd` now includes a generated
   `dataflow-components.xsd`, so an editor using the schema suggests the
   built-in classes for each element and the settings they take, with their

@@ -156,7 +156,8 @@ public final class ConfigDocument {
     /**
      * Adds a child element, written as {@code xml} (one element, on one or more
      * lines), at {@code index} among the parent's child elements (its number of
-     * children to add it last). It is indented one step deeper than the parent.
+     * children to add it last). It is indented one step deeper than the parent;
+     * tabs at the start of its lines become this document's indent step.
      *
      * @return the new element's path
      */
@@ -167,7 +168,8 @@ public final class ConfigDocument {
         }
         String parentIndent = indentOf(p.start());
         String childIndent = parentIndent + indentUnit();
-        String block = indentLines(xml.strip(), childIndent);
+        // A tab at the start of a line in xml is one indent step of this document.
+        String block = indentLines(xml.strip(), childIndent, indentUnit());
         if (p.selfClosing()) {
             // <x a="1"/>  ->  <x a="1">\n    child\n</x>
             int slash = p.startTagEnd() - 2;
@@ -325,15 +327,20 @@ public final class ConfigDocument {
         return "    ";
     }
 
-    private static String indentLines(String xml, String indent) {
+    private static String indentLines(String xml, String indent, String unit) {
         StringBuilder sb = new StringBuilder();
         String[] lines = xml.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) {
                 sb.append('\n');
             }
-            if (!lines[i].isBlank()) {
-                sb.append(indent).append(lines[i].stripTrailing());
+            String line = lines[i].stripTrailing();
+            int tabs = 0;
+            while (tabs < line.length() && line.charAt(tabs) == '\t') {
+                tabs++;
+            }
+            if (!line.isBlank()) {
+                sb.append(indent).append(unit.repeat(tabs)).append(line.substring(tabs));
             }
         }
         return sb.toString();

@@ -143,6 +143,17 @@
             <version>1.1.4</version>
         </dependency>
 
+        <!-- The config editor's look (FlowEditor). Optional and runtime only: the
+             editor falls back to the system look without it, and projects
+             using the library don't get it. -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.8</version>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Tests (test/) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
