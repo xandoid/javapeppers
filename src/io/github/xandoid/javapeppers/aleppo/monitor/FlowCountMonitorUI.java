@@ -8,6 +8,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+/**
+ * A FlowCountMonitor that also shows the counts in a small window.
+ */
 public class FlowCountMonitorUI extends FlowCountMonitor implements ActionListener {
 
     public boolean initialize(RecordCapsule rc) {

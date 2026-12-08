@@ -4,6 +4,10 @@ import org.apache.logging.log4j.LogManager;
 
 import java.io.*;
 
+/**
+ * Reads a file one record (line) at a time, keeping the current record and a
+ * count.
+ */
 public class RecordFile {
 
     public RecordFile() {

@@ -11,6 +11,11 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Types;
 
+/**
+ * Parses fixed-width text: each line becomes a record, with each field cut from
+ * its position and length and converted to its type, as the format file named
+ * by the file setting gives them.
+ */
 public class FixedFormatParser extends KeyedRecordParser {
 
     public boolean addField(FieldSpecification field) {

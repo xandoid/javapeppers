@@ -3,6 +3,9 @@ package io.github.xandoid.javapeppers.aleppo;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
+/**
+ * Looks up the Aleppo framework's log and error messages in aleppo_messages.properties.
+ */
 public class AleppoMessages {
     private static final String BUNDLE_NAME = "io.github.xandoid.javapeppers.aleppo.aleppo_messages";
 

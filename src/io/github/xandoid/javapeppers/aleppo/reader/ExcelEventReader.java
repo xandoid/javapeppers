@@ -13,6 +13,12 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.util.*;
 
+/**
+ * Reads the rows of an .xls worksheet as records, with POI's event API, which
+ * uses little memory for big workbooks. The workbook, worksheet and other
+ * settings come from the properties file, under the prefix given by the pfx
+ * setting.
+ */
 public class ExcelEventReader extends SourceReader implements FilenameFilter, ExcelReaderEventModel.Listener {
 
     @Override

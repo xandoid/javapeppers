@@ -4,6 +4,10 @@ import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import com.itextpdf.text.Document;
 
+/**
+ * Makes an empty iText PDF Document for each record, for PDFWriter to fill in.
+ * It is test code.
+ */
 public class DocumentBuilder extends NullBuilder {
 
     public Object buildHeader(RecordCapsule r) {

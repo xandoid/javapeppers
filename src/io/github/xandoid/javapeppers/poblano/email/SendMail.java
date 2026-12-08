@@ -14,6 +14,10 @@ import java.util.StringTokenizer;
 import javax.mail.*;
 import javax.mail.internet.*;
 
+/**
+ * A command that sends one mail message, described by a properties file
+ * (mailto, mailfrom, replyTo, mail.subject and so on).
+ */
 public class SendMail {
 
     public void sendMail(String propfile) {

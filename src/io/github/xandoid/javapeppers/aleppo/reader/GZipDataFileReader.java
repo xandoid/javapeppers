@@ -6,6 +6,10 @@ import org.apache.logging.log4j.LogManager;
 import java.io.*;
 import java.util.zip.GZIPInputStream;
 
+/**
+ * A FileSourceReader for gzipped files: reads the lines of the uncompressed
+ * text.
+ */
 public class GZipDataFileReader extends FileSourceReader {
 
     /**

@@ -8,6 +8,11 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
+/**
+ * Assigns each record to one of a number of splits by hashing a field's value
+ * (or the part of it from start to end), and adds the split number as a field
+ * named split. Records with the same value always get the same split.
+ */
 public class HashSplitGenerator extends RecordTransform {
 
     @Override

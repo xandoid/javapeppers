@@ -5,6 +5,11 @@ import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 
+/**
+ * A process step that passes each record on unchanged, after waiting the
+ * number of milliseconds given by the delay setting (none by default). Useful
+ * for testing and as a placeholder.
+ */
 public class NullAction extends RecordProcessor {
 
     @Override

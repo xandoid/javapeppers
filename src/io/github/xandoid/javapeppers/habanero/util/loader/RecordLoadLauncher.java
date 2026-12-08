@@ -10,6 +10,10 @@ import java.io.File;
 import java.util.LinkedList;
 import java.util.Properties;
 
+/**
+ * Starts a RecordLoader for the files in the loader.loaddir folder, and logs
+ * how many records each processed when it finishes.
+ */
 public class RecordLoadLauncher extends UtlRunnable implements ProcessListener {
 
     public RecordLoadLauncher() {

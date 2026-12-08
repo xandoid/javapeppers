@@ -3,6 +3,10 @@ package io.github.xandoid.javapeppers.aleppo.monitor;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 
+/**
+ * The base of monitors: process steps that look at each record (doMonitor),
+ * count it and pass it on unchanged.
+ */
 public abstract class MonitorProcess extends RecordProcessor {
 
     /**

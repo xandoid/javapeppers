@@ -4,6 +4,10 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
+/**
+ * A base class for applications configured by an XML properties file, named by
+ * the app.property.file system property.
+ */
 public class BaseApplication {
 
     public void initialize() {

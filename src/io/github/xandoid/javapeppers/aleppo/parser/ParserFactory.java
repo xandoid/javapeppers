@@ -9,6 +9,11 @@ import org.apache.logging.log4j.LogManager;
 import java.io.*;
 import java.util.ArrayList;
 
+/**
+ * Creates fixed-format and delimited parsers, reading their format files: one
+ * line per field, giving its name, type, whether it is a key, and (for fixed
+ * format) its start and length.
+ */
 public class ParserFactory {
 
     public static RecordParser createParser(int type, Object args) {

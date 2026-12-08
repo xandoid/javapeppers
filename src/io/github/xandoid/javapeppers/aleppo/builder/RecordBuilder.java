@@ -3,6 +3,11 @@ package io.github.xandoid.javapeppers.aleppo.builder;
 import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 
+/**
+ * The base class of builders: a builder turns each record into what its
+ * destination's writer writes (a line of text, a JSON object, a row), and can
+ * make a header from a record's field names.
+ */
 public abstract class RecordBuilder extends FlowNode {
 
     /**

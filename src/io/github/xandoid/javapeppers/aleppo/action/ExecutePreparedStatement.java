@@ -15,6 +15,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 
+/**
+ * Runs a prepared database statement for each record whose first output field
+ * is still empty: the fields setting names the record fields for its
+ * parameters, in order, and output the fields to put its results in. The
+ * connection and statement come from the db.* properties (see keypfx).
+ */
 public class ExecutePreparedStatement extends RecordProcessor {
 
     @Override

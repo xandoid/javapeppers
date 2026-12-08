@@ -6,6 +6,12 @@ import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 
+/**
+ * Fills in a template (the file setting) from each record: each @NAME@ is
+ * replaced by the value of the field NAME. The result goes in the field named
+ * by output_tag, in a new record, or added to the input record if append is
+ * yes.
+ */
 public class TemplateTransform extends RecordTransform {
 
     @Override

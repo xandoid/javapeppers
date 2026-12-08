@@ -9,6 +9,10 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 import java.sql.Timestamp;
 import java.util.GregorianCalendar;
 
+/**
+ * Adds the current time to each record, as a field named by the ts_label setting
+ * ("timestamp" by default).
+ */
 public class AddTimestamp extends RecordProcessor {
 
     @Override

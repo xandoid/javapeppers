@@ -5,6 +5,10 @@ import io.github.xandoid.javapeppers.habanero.util.process.Process;
 import java.util.LinkedList;
 import java.util.Properties;
 
+/**
+ * A skeleton for a Process that loads records from files: as it is, it does
+ * nothing.
+ */
 public class RecordLoader extends Process {
 
     //***********************************************************************

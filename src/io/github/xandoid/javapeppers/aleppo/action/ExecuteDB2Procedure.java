@@ -9,6 +9,10 @@ import org.apache.logging.log4j.Logger;
 
 import java.sql.SQLException;
 
+/**
+ * Calls a DB2 stored procedure: db.proc names it and db.query gives the call,
+ * with the connection from the db.* properties (see the keypfx setting).
+ */
 public class ExecuteDB2Procedure extends ExecuteDBProcedure {
 
     @Override

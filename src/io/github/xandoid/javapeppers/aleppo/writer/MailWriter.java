@@ -19,6 +19,11 @@ import javax.mail.internet.MimeMultipart;
 import java.util.Properties;
 import java.util.StringTokenizer;
 
+/**
+ * Mails each record: to the mail.addresses.sendto recipients (separated by
+ * '|'), from mail.address.sentfrom, with the subject mail.subject. All its
+ * settings come from the properties file.
+ */
 public class MailWriter extends DestinationWriter {
 
     public boolean close() {

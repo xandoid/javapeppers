@@ -6,6 +6,10 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 
+/**
+ * The base of process steps that call a database stored procedure. Subclasses
+ * connect, set the procedure's parameters and call it.
+ */
 public abstract class ExecuteDBProcedure extends RecordProcessor {
 
     @Override

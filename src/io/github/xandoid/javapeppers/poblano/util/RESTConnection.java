@@ -10,6 +10,10 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.TreeMap;
 
+/**
+ * Makes a request to a REST service over HTTP: GET by default or POST, with
+ * request headers, Basic authentication and a payload.
+ */
 public class RESTConnection {
 
     public RESTConnection(String urlstring, String uid, String pwd) {

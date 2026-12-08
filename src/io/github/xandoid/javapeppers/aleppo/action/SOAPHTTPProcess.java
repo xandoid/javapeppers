@@ -16,6 +16,11 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 
+/**
+ * Calls a SOAP service for each record: it fills in the request template named
+ * by the file setting from the record's fields and posts it to the url
+ * setting, with Basic authentication if userid and pwd are given.
+ */
 public class SOAPHTTPProcess extends RecordProcessor {
 
     public boolean doInitialization() {

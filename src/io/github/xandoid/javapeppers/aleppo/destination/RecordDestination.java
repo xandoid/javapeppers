@@ -7,6 +7,10 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
+/**
+ * Where a connector's records go: a builder formats each record and a writer
+ * writes it. It counts the records and stops at a maximum, if one is set.
+ */
 public class RecordDestination {
 
     /**

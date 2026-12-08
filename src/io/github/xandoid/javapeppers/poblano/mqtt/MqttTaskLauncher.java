@@ -12,6 +12,10 @@ import org.apache.logging.log4j.LogManager;
 import java.io.File;
 import java.util.Hashtable;
 
+/**
+ * Starts the MQTT tasks a configuration file describes, each with its brokers,
+ * topics and other settings.
+ */
 public class MqttTaskLauncher {
 
     /**

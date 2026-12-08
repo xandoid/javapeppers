@@ -2,6 +2,10 @@ package io.github.xandoid.javapeppers.poblano.mqtt.task;
 
 import java.util.Hashtable;
 
+/**
+ * What starts an MQTT task: its name, its publish and subscribe brokers and
+ * topics, and any other settings from the configuration file.
+ */
 public class MqttTaskInfo {
 
     public MqttTaskInfo(String name) {

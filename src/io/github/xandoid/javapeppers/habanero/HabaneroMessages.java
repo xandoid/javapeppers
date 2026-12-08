@@ -3,6 +3,9 @@ package io.github.xandoid.javapeppers.habanero;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
+/**
+ * Looks up the habanero utilities' log and error messages in messages.properties.
+ */
 public class HabaneroMessages {
     private static final String BUNDLE_NAME = "io.github.xandoid.javapeppers.habanero.messages";
 

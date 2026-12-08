@@ -4,6 +4,9 @@ import org.apache.logging.log4j.LogManager;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 
+/**
+ * An MQTT task that logs each message it receives.
+ */
 public class MqttLoggerTask extends MqttTaskNode {
 
     public MqttLoggerTask() {

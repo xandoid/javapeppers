@@ -8,6 +8,9 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 
+/**
+ * A DbApplication that runs the query in its query.string property.
+ */
 public class DbQueryApp extends DbApplication {
 
     public DbQueryApp() {

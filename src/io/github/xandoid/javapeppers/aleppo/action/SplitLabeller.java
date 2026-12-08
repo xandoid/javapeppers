@@ -6,6 +6,11 @@ import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 
+/**
+ * Numbers records across a number of splits, round-robin: each record gets a
+ * field (split_label, "split" by default) holding 1, 2, ... up to split_count,
+ * then 1 again. A SplitFileWriter can then spread them across files.
+ */
 public class SplitLabeller extends RecordProcessor {
 
     @Override

@@ -6,6 +6,10 @@ import io.github.xandoid.javapeppers.aleppo.common.KeySpecification;
 
 import java.util.ArrayList;
 
+/**
+ * The base of parsers that know their records' fields (from a format file):
+ * their positions, types and which of them make up the key.
+ */
 public abstract class KeyedRecordParser extends FlowNode implements RecordParser {
 
     public boolean addField(FieldSpecification field) {

@@ -10,6 +10,12 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.*;
 
+/**
+ * Replaces a field's value with generated data of the kind the type setting
+ * names (passport_number, national_id, token_sample, integer, timestamp, date
+ * or ip_address), to anonymize records. The other settings shape the generated
+ * values.
+ */
 public class SanitizeTransform extends RecordTransform {
 
     public boolean doInitialization() {

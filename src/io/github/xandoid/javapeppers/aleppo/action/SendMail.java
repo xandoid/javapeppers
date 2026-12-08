@@ -22,6 +22,11 @@ import javax.mail.internet.MimeMultipart;
 import java.io.File;
 import java.util.StringTokenizer;
 
+/**
+ * Sends a mail message for each record, through the mail.smtp.host server: to
+ * the mail.addresses.sendto recipients, with the message text, or the record's
+ * data when mail.send_capsule_data is true, and optionally attachments.
+ */
 public class SendMail extends RecordProcessor {
 
     @Override

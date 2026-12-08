@@ -5,6 +5,10 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
+/**
+ * A task run on its own thread, which tells its ProcessListeners when it
+ * finishes. Subclasses implement run and call fireProcessFinished.
+ */
 public abstract class Process implements Runnable {
 
     // ***********************************************************************

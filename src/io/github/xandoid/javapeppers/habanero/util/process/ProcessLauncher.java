@@ -5,6 +5,10 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
+/**
+ * Starts a Process, from a properties file, and reports how long it took when
+ * it finishes. Subclasses create the process (createProcess).
+ */
 public abstract class ProcessLauncher implements ProcessListener {
 
     /**

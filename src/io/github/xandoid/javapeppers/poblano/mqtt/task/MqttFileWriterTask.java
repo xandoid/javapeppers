@@ -9,6 +9,10 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.GregorianCalendar;
 
+/**
+ * An MQTT task that writes each message it receives to a file (its filename
+ * setting), one line per message, with the time it arrived.
+ */
 public class MqttFileWriterTask extends MqttTaskNode {
 
     public MqttFileWriterTask() {

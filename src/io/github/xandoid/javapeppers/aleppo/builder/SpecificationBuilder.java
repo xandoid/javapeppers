@@ -6,6 +6,11 @@ import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
+/**
+ * Describes a record's fields as a format file, which ParserFactory reads, so
+ * the file a flow writes can be parsed again later. See buildRecord for the
+ * layout.
+ */
 public class SpecificationBuilder extends NullBuilder {
 
     /**

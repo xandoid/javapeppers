@@ -8,6 +8,11 @@ import org.apache.logging.log4j.LogManager;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+/**
+ * Parses an XML element (as XMLDocReader reads them) into a record named by
+ * its name attribute, or by the element itself, with a field for each child
+ * element, holding that element.
+ */
 public class XMLNodeParser extends FlowNode implements RecordParser {
 
     public RecordCapsule parseRecord(Object input) {

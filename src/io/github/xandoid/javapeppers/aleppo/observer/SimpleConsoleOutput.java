@@ -2,6 +2,10 @@ package io.github.xandoid.javapeppers.aleppo.observer;
 
 import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 
+/**
+ * An observer that prints each event to standard output, with the name of the
+ * component that published it.
+ */
 public class SimpleConsoleOutput extends NullObserver {
 
 

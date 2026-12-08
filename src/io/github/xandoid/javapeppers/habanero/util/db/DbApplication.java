@@ -3,6 +3,11 @@ package io.github.xandoid.javapeppers.habanero.util.db;
 import io.github.xandoid.javapeppers.habanero.util.misc.LoginApplication;
 import org.apache.logging.log4j.LogManager;
 
+/**
+ * A base class for console applications that use a database: it connects
+ * with the db.url and db.driver properties, after asking for a login if
+ * do.login is set.
+ */
 public class DbApplication extends LoginApplication {
 
     public DbApplication() {

@@ -17,6 +17,11 @@ import java.util.List;
 import java.util.StringTokenizer;
 import java.util.stream.Stream;
 
+/**
+ * Lists a folder (the root setting), one entry per read, sorted: files (with
+ * list_files, and only those with the given extensions) and folders (with
+ * list_dirs), including subfolders with recurse.
+ */
 public class FileTreeReader extends SourceReader {
 
     @Override

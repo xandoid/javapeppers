@@ -3,6 +3,10 @@ package io.github.xandoid.javapeppers.aleppo.reader;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 
+/**
+ * The base of readers that take records from a user interface (see UIPrompt).
+ * It takes a record layout instead of settings.
+ */
 public abstract class UISourceReader extends SourceReader {
 
     public abstract boolean initialize(RecordCapsule rc);

@@ -14,6 +14,13 @@ import java.sql.*;
 import java.util.GregorianCalendar;
 import java.util.Properties;
 
+/**
+ * The base of flow-control steps. When run, it looks itself up (by its
+ * stepname setting) in the flow configuration table, skips itself if the step
+ * already succeeded for this flow, runs doRun otherwise, and records the
+ * outcome, with a try count, in the flow status table. Subclasses implement
+ * doRun and isSuccessfulRun.
+ */
 public abstract class FlowProcessStep extends AleppoRunnable {
 
     @Override

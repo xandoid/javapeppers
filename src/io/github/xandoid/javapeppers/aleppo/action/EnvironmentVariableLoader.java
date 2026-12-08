@@ -8,6 +8,11 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordProcessor;
 
 import java.util.StringTokenizer;
 
+/**
+ * Adds environment variables to each record, and to the connector's
+ * properties: the varlist setting names them, separated by '|'. They are read
+ * for every record, in case they change between records.
+ */
 public class EnvironmentVariableLoader extends RecordProcessor {
 
     @Override

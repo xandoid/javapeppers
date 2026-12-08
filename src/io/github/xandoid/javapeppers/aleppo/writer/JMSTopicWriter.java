@@ -8,6 +8,9 @@ import org.apache.activemq.ActiveMQConnectionFactory;
 import javax.jms.*;
 
 /**
+ * Publishes each record as a message on a JMS topic (jms.topic, on the broker
+ * at jms.host and jms.port).
+ *
  * @author Gary Anderson
  */
 public class JMSTopicWriter extends DestinationWriter {

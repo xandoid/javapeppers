@@ -7,6 +7,10 @@ import io.github.xandoid.javapeppers.sambal.fields.TokenField;
 
 import java.util.ArrayList;
 
+/**
+ * The base of process steps that add generated (Sambal) fields to each
+ * record. Subclasses set up the fields (initializeFields).
+ */
 public abstract class SambalRecordProcessor extends RecordProcessor {
 
     public boolean doInitialization() {

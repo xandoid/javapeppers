@@ -12,6 +12,11 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.Properties;
 
+/**
+ * Where a connector's records come from: a reader reads the raw input and a
+ * parser turns each piece into a record. It counts the records and stops at a
+ * maximum, if one is set.
+ */
 public class RecordSource implements AbstractRecordSource, Configurable {
 
     /**

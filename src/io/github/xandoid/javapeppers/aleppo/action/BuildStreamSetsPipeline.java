@@ -10,6 +10,12 @@ import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 
 import java.io.*;
 
+/**
+ * Builds a StreamSets pipeline definition for the table each record describes
+ * (its SOURCE, SCHEMA and TABLE_NAME fields), from the template file named by
+ * the file setting, and sets the record's ss_output_file_name field to the
+ * name of the file to write it to.
+ */
 public class BuildStreamSetsPipeline extends RecordProcessor {
 
     @Override

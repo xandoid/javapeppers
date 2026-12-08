@@ -16,6 +16,10 @@ import java.security.PublicKey;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 
+/**
+ * Encrypts a field with RSA, using the public key in the file named by
+ * key_file: it reads input_field and writes the result to output_field.
+ */
 public class EncryptionTransform extends RecordTransform {
 
     @Override

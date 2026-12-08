@@ -6,6 +6,11 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.HashMap;
 
+/**
+ * An AggregateSource that joins its sources by key: the first source drives,
+ * and each of its records is joined with the record of the same key from each
+ * other source, or with empty fields if that source has none.
+ */
 public class KeyedAggregateSource extends AggregateSource {
 
     public int getRecordKey() {

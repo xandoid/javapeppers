@@ -7,6 +7,9 @@ package io.github.xandoid.javapeppers.poblano.mq;
 import com.ibm.mq.*;
 import com.ibm.mq.constants.CMQC;
 
+/**
+ * Reads messages from an IBM MQ queue.
+ */
 public class MQGetter {
 
     //***********************************************************************

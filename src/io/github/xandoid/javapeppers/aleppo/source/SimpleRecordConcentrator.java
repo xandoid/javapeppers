@@ -4,6 +4,10 @@ import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 
 import java.util.Properties;
 
+/**
+ * A concentrator that adds up the numeric (Integer, Double and Float) non-key
+ * fields of the records that share a key.
+ */
 public class SimpleRecordConcentrator extends SourceConcentrator {
 
     @Override

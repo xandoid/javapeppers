@@ -12,6 +12,11 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.GregorianCalendar;
 
+/**
+ * Counts the records going by and reports the count and rates (overall and
+ * since the last report) every interval records and at the end, to the log and,
+ * with do_notify, as a JSON event to the flow's observers.
+ */
 public class FlowCountMonitor extends MonitorProcess {
 
     @Override

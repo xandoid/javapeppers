@@ -7,6 +7,10 @@ import io.github.xandoid.javapeppers.sambal.fields.DataField;
 
 import java.util.ArrayList;
 
+/**
+ * Generates test records with the Sambal framework: each read makes a record
+ * with a field for each of its DataFields, holding that field's next value.
+ */
 public class SambalReader extends SourceReader {
 
     public boolean initialize(ArrayList<DataField> f) {

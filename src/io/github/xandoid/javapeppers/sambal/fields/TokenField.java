@@ -9,6 +9,10 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.Random;
 
+/**
+ * A generated field of one of many kinds: random digits or letters, numbers,
+ * dates, identity values, literals, samples from a list, national id numbers.
+ */
 public class TokenField extends DataField {
 
     public TokenField(String name) {

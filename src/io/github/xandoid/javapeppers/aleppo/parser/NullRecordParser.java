@@ -8,6 +8,11 @@ import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
+/**
+ * Wraps whatever the reader read, unchanged, in a record: one field (named by
+ * the field setting, "data" by default) in a record named by the record
+ * setting ("record").
+ */
 public class NullRecordParser extends FlowNode implements RecordParser {
 
     public RecordCapsule parseRecord(Object input) {

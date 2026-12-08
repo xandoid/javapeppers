@@ -19,6 +19,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.StringTokenizer;
 
+/**
+ * Reads the rows of an .xls worksheet as records. The workbook, worksheet and
+ * other settings come from the properties file, under the prefix given by the
+ * pfx setting.
+ */
 public class ExcelReader extends SourceReader implements FilenameFilter {
 
     @Override

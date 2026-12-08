@@ -11,6 +11,12 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.TreeMap;
 
+/**
+ * Counts how often each value of each field occurs, and when the flow ends
+ * writes a report to the file named by the file setting: each field's non-null
+ * count and share, its smallest and largest value, how many distinct values it
+ * has, and the values with their counts.
+ */
 public class FieldFrequency extends MonitorProcess {
 
     @Override

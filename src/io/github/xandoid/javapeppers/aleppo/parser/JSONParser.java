@@ -14,6 +14,10 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 
+/**
+ * Parses a JSON object into a record: the fields setting names the members to
+ * read (separated by '|'). With doTS, a timestamp is added.
+ */
 public class JSONParser extends NullRecordParser {
 
     @Override

@@ -10,6 +10,10 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+/**
+ * A writer that shows each record in a small window, a field per field of the
+ * record layout it was given.
+ */
 public class UIDisplay extends UIRecordWriter implements ActionListener {
 
     /**

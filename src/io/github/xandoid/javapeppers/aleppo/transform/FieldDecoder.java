@@ -10,6 +10,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 
+/**
+ * Decodes a field (the field setting) holding base64-encoded, gzipped text,
+ * replacing its value with the text.
+ */
 public class FieldDecoder extends RecordTransform {
 
     @Override

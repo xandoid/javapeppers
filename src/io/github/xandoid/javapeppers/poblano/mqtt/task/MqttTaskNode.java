@@ -14,6 +14,11 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 import java.util.Hashtable;
 
+/**
+ * The base of MQTT tasks: it connects to the task's subscribe and publish
+ * brokers, subscribes to its topic, and passes each message received to the
+ * task.
+ */
 public abstract class MqttTaskNode extends MqttSubscriber implements MqttCallback {
 
     public MqttTaskNode() {

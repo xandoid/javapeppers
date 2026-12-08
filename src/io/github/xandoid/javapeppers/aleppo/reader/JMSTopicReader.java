@@ -10,6 +10,9 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
+ * Reads the messages published on a JMS topic (jms.topic, on the broker at
+ * jms.host and jms.port), one message per read.
+ *
  * @author Gary Anderson
  */
 public class JMSTopicReader extends SourceReader implements MessageListener {

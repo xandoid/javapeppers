@@ -13,6 +13,12 @@ import java.math.BigDecimal;
 import java.sql.Types;
 import java.util.Objects;
 
+/**
+ * Parses delimited text: each line becomes a record with a field per value.
+ * The delimiter setting gives the separator; with a comma, values in CSV quotes
+ * are unquoted. A format file (the file setting) names and types the fields;
+ * without one they are named FIELD1, FIELD2 and so on.
+ */
 public class DelimiterParser extends KeyedRecordParser {
 
     /** A parser for comma-separated values (as in a config, where its delimiter setting can change that). */

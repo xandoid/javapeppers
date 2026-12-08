@@ -9,6 +9,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Properties;
 
+/**
+ * A window that counts the messages arriving on MQTT topics, a counter per
+ * topic. The broker and topics come from a properties file.
+ */
 public class MqttMessageCounterPanel {
 
     /**

@@ -1,5 +1,9 @@
 package io.github.xandoid.javapeppers.aleppo.common;
 
+/**
+ * Names used across the Aleppo framework: the elements and attributes of a
+ * dataflow config, and the metadata keys of DataCapsules.
+ */
 public class AleppoConstants {
 
     // Specify some constant strings for the meta-data used in DataCapsules

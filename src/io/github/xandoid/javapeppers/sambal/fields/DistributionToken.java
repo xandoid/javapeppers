@@ -2,6 +2,10 @@ package io.github.xandoid.javapeppers.sambal.fields;
 
 import io.github.xandoid.javapeppers.sambal.util.UtilityGenerator;
 
+/**
+ * A generated field whose values follow a gaussian distribution, with the
+ * mean, standard deviation and bounds given.
+ */
 public class DistributionToken extends TokenField {
 
     public DistributionToken(String name) {

@@ -13,6 +13,11 @@ import java.util.Iterator;
 import java.util.Properties;
 import java.util.TreeMap;
 
+/**
+ * Gathers statistics (count, mean, standard deviation, minimum, maximum and
+ * so on) for each numeric field, and when the flow ends writes them to the file
+ * named by the file setting.
+ */
 public class FieldStatistics extends MonitorProcess {
 
     public void done() {

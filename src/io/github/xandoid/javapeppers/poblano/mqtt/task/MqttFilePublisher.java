@@ -8,6 +8,10 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 
+/**
+ * An MQTT task that publishes each line of a file (its file setting) to its
+ * publish topic.
+ */
 public class MqttFilePublisher extends MqttTaskNode {
 
     public MqttFilePublisher() {

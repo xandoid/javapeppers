@@ -13,6 +13,10 @@ import io.github.xandoid.javapeppers.habanero.util.xml.SafeXmlParsers;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 
+/**
+ * Reads an XML document (the file setting) and returns each element named by
+ * the nodename setting in turn, for XMLNodeParser to parse.
+ */
 public class XMLDocReader extends FileSourceReader {
 
     public XMLDocReader() {

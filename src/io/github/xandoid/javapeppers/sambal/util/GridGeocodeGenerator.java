@@ -10,6 +10,11 @@ import org.apache.logging.log4j.LogManager;
 import java.util.Random;
 import java.util.TreeMap;
 
+/**
+ * Adds a random location to each record: a latitude and longitude field
+ * (lat_tag and long_tag), inside the bounds given by min_lat, max_lat, min_long
+ * and max_long.
+ */
 public class GridGeocodeGenerator extends RecordProcessor {
 
     @SuppressWarnings("unchecked")

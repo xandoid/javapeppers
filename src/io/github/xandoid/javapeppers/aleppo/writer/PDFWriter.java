@@ -4,6 +4,10 @@ import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import com.itextpdf.text.*;
 import org.apache.logging.log4j.LogManager;
 
+/**
+ * Writes a fixed test document into each iText PDF Document it is given (see
+ * DocumentBuilder). It is test code.
+ */
 public class PDFWriter extends DestinationWriter {
 
     public boolean close() {

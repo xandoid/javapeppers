@@ -13,6 +13,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
+/**
+ * A reader that asks the user for each record in a small window, with an entry
+ * field per field of the record layout it was given.
+ */
 public class UIPrompt extends UISourceReader implements ActionListener {
 
     public UIPrompt() {

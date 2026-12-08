@@ -6,6 +6,9 @@ import org.apache.logging.log4j.LogManager;
 import java.io.*;
 import java.util.zip.GZIPOutputStream;
 
+/**
+ * A SplitFileWriter whose files are gzipped.
+ */
 public class GZIPDataFileWriter extends SplitFileWriter {
     /**
      * Starts writing one split's gzipped file.

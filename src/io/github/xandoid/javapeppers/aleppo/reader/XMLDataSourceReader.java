@@ -13,6 +13,10 @@ import java.util.StringTokenizer;
 //       since the Object could not be read in another context as it
 //       was passed through the flow.
 
+/**
+ * A DBSourceReader that returns each row as XML: a data_name element with an
+ * element per column, and the key_fields marked as the key.
+ */
 public class XMLDataSourceReader extends DBSourceReader {
 
     private String dataname = "data";

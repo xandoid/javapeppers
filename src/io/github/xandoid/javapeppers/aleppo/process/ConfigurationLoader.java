@@ -45,6 +45,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.*;
 
+/**
+ * Reads a dataflow config and sets up its connectors, ready to run: it checks
+ * the config (unknown elements, dataflow.xsd, each component's class and
+ * settings), creates each component and gives it its settings. A config with a
+ * mistake loads nothing, and the mistake is logged. check(String) reports
+ * every problem without setting anything up.
+ */
 public class ConfigurationLoader {
 
     public ArrayList<RecordConnector> initializeWithString(String configString) {

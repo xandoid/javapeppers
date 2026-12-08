@@ -11,6 +11,11 @@ import org.apache.logging.log4j.LogManager;
 import javax.xml.transform.stream.StreamSource;
 import java.io.StringReader;
 
+/**
+ * Meant to filter records with an XSLT stylesheet. It loads the stylesheet
+ * named by the file setting, but passes every record: the filtering was never
+ * implemented.
+ */
 public class TransformFilter extends RecordFilter {
 
     @Override

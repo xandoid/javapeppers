@@ -10,6 +10,9 @@ import java.awt.*;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 
+/**
+ * A counter that shows how many messages have arrived on an MQTT topic.
+ */
 public class MsgCounterField extends JPanel implements MqttCallback {
 
     private static final long serialVersionUID = 1L;

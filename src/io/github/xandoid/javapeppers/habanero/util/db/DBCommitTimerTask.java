@@ -4,6 +4,10 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.TimerTask;
 
+/**
+ * A timer task that commits a database connection, for committing on a
+ * schedule.
+ */
 public class DBCommitTimerTask extends TimerTask {
 
     public DBCommitTimerTask(Connection con) {

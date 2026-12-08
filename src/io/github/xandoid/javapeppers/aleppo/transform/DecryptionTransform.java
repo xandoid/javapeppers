@@ -16,6 +16,11 @@ import java.security.PrivateKey;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 
+/**
+ * Decrypts a field with RSA, using the private key in the file named by
+ * key_file: it reads input_field and writes the result to output_field.
+ * EncryptionTransform does the reverse.
+ */
 public class DecryptionTransform extends RecordTransform {
 
     @Override

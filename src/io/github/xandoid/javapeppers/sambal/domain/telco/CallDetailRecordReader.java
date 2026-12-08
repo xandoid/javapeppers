@@ -10,6 +10,11 @@ import java.util.GregorianCalendar;
 import java.util.Random;
 import java.util.StringTokenizer;
 
+/**
+ * Generates telephone call detail records for testing: calling and called
+ * numbers built from the country, area and prefix codes given, call types,
+ * times and durations.
+ */
 public class CallDetailRecordReader extends SourceReader {
 
     /**

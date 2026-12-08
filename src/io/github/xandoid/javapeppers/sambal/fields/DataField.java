@@ -1,5 +1,9 @@
 package io.github.xandoid.javapeppers.sambal.fields;
 
+/**
+ * A generated field: it has a name and produces a value each time it is
+ * asked (getNextValue), remembering the current one.
+ */
 public abstract class DataField {
 
 

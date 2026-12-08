@@ -10,6 +10,10 @@ import javax.mail.Session;
 import javax.mail.Transport;
 import java.util.Properties;
 
+/**
+ * Sends mail through an SMTP server, with the host, user and password from
+ * properties (mail.smtp.host, mail.uid, mail.pwd) or given directly.
+ */
 public class SMTPEmailAgent {
 
     /**

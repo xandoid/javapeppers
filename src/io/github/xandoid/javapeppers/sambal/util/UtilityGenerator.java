@@ -8,6 +8,11 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Random;
 
+/**
+ * Generates random test data: numbers, strings, dates and timestamps,
+ * passport and national id numbers, IP addresses, and samples from gaussian
+ * distributions.
+ */
 public class UtilityGenerator {
 
     /**

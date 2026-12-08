@@ -6,6 +6,10 @@ package io.github.xandoid.javapeppers.poblano.mq;
 
 import com.ibm.mq.MQEnvironment;
 
+/**
+ * Reads an IBM MQ queue on its own thread and passes the text of each message
+ * to an MQListener.
+ */
 public class MQSubscriber implements Runnable {
 
     //***********************************************************************

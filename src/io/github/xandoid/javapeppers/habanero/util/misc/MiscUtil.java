@@ -16,6 +16,11 @@ import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/**
+ * Assorted helpers: loading XML properties files and files from the
+ * classpath, console input, SQL type names, filling in %name% tokens from
+ * properties, hex and base64 encoding, and masking credentials in logs.
+ */
 public class MiscUtil {
 
     /**
