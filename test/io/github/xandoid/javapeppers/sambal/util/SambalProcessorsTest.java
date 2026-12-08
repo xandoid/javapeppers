@@ -36,8 +36,9 @@ class SambalProcessorsTest {
     private static void assertInGrid(RecordCapsule rec) {
         double lat = (Double) field(rec, "LAT");
         double lon = (Double) field(rec, "LON");
-        assertTrue(lat >= 40.0 && lat < 41.0, "lat " + lat);
-        assertTrue(lon >= -75.0 && lon < -74.0, "lon " + lon);
+        // Inclusive: a grid point can be the maximum itself.
+        assertTrue(lat >= 40.0 && lat <= 41.0, "lat " + lat);
+        assertTrue(lon >= -75.0 && lon <= -74.0, "lon " + lon);
         assertEquals("REAL", rec.getField("LAT").getMetaData("typeName"));
     }
 
