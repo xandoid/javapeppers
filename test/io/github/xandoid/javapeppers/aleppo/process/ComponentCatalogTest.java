@@ -170,6 +170,74 @@ class ComponentCatalogTest {
         assertTrue(md.contains("### LogRecordWriter\n\n`" + PKG + "writer.LogRecordWriter`\n\nTakes no settings."));
     }
 
+    // ---- the generated files ----------------------------------------------------------
+
+    /** The catalog of the library's own classes, as the checked-in files are generated from. */
+    private static ComponentCatalog libraryOnly() {
+        return catalog.only(c -> !isTestClass(c.className()));
+    }
+
+    private static final String REGENERATE = " is out of date: regenerate it with ComponentCatalog (see its header)";
+
+    @Test
+    void theCheckedInComponentsXsdMatchesTheCode() throws Exception {
+        Path xsd = Path.of("src/io/github/xandoid/javapeppers/aleppo/process/dataflow-components.xsd");
+
+        assertEquals(libraryOnly().toXsd(), Files.readString(xsd), xsd + REGENERATE);
+    }
+
+    @Test
+    void theCheckedInComponentReferenceMatchesTheCode() throws Exception {
+        Path md = Path.of("docs/components.md");
+
+        assertEquals(libraryOnly().toMarkdown(), Files.readString(md), md + REGENERATE);
+    }
+
+    /** dataflow.xsd as an editor reads it: from its file, following the include. */
+    private static javax.xml.validation.Validator editorValidator() throws Exception {
+        javax.xml.validation.SchemaFactory f =
+                javax.xml.validation.SchemaFactory.newInstance(javax.xml.XMLConstants.W3C_XML_SCHEMA_NS_URI);
+        return f.newSchema(Path.of("src/io/github/xandoid/javapeppers/aleppo/process/dataflow.xsd").toFile()).newValidator();
+    }
+
+    private static void validate(String config) throws Exception {
+        editorValidator().validate(new javax.xml.transform.stream.StreamSource(new StringReader(config)));
+    }
+
+    private static String flow(String writer) {
+        return "<dataflow><connector class=\"" + PKG + "connector.RecordConnector\">"
+                + "<source class=\"" + PKG + "source.RecordSource\"><reader class=\"" + PKG + "reader.FileSourceReader\" file=\"in.txt\"/></source>"
+                + "<destination>" + writer + "</destination></connector></dataflow>";
+    }
+
+    @Test
+    void anEditorCanLoadTheSchemaAndItsInclude() throws Exception {
+        validate(flow("<writer class=\"" + PKG + "writer.HttpWriter\" url=\"http://x\" method=\"PUT\" retries=\"2\"/>"));
+    }
+
+    @Test
+    void theSuggestionsRejectNothing() throws Exception {
+        // Any class, any attribute and any value: ConfigurationLoader checks each class's own settings.
+        validate(flow("<writer class=\"com.example.MyWriter\" method=\"GET\" append=\"sometimes\" colour=\"red\"/>"));
+    }
+
+    @Test
+    void theSchemaSuggestsEachElementsClassesAndSettings() throws Exception {
+        String xsd = Files.readString(Path.of("src/io/github/xandoid/javapeppers/aleppo/process/dataflow-components.xsd"));
+        String writerClasses = xsd.substring(xsd.indexOf("<xs:simpleType name=\"writerClass\">"),
+                xsd.indexOf("<xs:attributeGroup name=\"writerSettings\">"));
+        String writerSettings = xsd.substring(xsd.indexOf("<xs:attributeGroup name=\"writerSettings\">"),
+                xsd.indexOf("</xs:attributeGroup>", xsd.indexOf("<xs:attributeGroup name=\"writerSettings\">")));
+
+        assertTrue(writerClasses.contains("<xs:enumeration value=\"" + PKG + "writer.HttpWriter\">"));
+        assertFalse(writerClasses.contains("reader.FileSourceReader"));
+        assertTrue(writerSettings.contains("<xs:attribute name=\"method\">"));
+        assertTrue(writerSettings.contains("HttpWriter: the HTTP method (POST, PUT, PATCH; default POST)"));
+        assertTrue(writerSettings.contains("<xs:enumeration value=\"PATCH\"/>"));
+        assertTrue(writerSettings.contains("<xs:attribute name=\"append\" type=\"suggestFlag\">"));
+        assertFalse(writerSettings.contains("name=\"header.\""), "a family of settings can't be declared");
+    }
+
     // ---- the command ------------------------------------------------------------------
 
     private static String[] run(int expectedStatus, String... args) {
@@ -201,7 +269,7 @@ class ComponentCatalogTest {
 
     @Test
     void theCommandRejectsBadOptions() {
-        assertTrue(run(2, "--format", "yaml")[1].contains("--format must be json or markdown, not yaml"));
+        assertTrue(run(2, "--format", "yaml")[1].contains("--format must be json, markdown or xsd, not yaml"));
         assertTrue(run(2, "--verbose")[1].contains("unknown option --verbose"));
         assertTrue(run(2, "--out")[1].contains("--out needs a file name"));
         assertTrue(run(0, "--help")[0].startsWith("Usage: ComponentCatalog"));

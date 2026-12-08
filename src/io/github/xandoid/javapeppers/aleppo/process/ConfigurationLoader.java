@@ -655,6 +655,42 @@ public class ConfigurationLoader {
     private static final class DataflowSchema {
         static final Schema SCHEMA = load();
 
+        private static final String COMPONENTS_XSD = "dataflow-components.xsd";
+
+        /** A schema file next to this class, for the schema factory. */
+        private static org.w3c.dom.ls.LSInput classpathSchema(String name) {
+            URL url = ConfigurationLoader.class.getResource(name);
+            if (url == null) {
+                return null; // reported by the factory as a missing include
+            }
+            return new org.w3c.dom.ls.LSInput() {
+                private String systemId = url.toString();
+
+                public java.io.Reader getCharacterStream() { return null; }
+                public void setCharacterStream(java.io.Reader r) { }
+                public InputStream getByteStream() {
+                    try {
+                        return url.openStream();
+                    } catch (IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                }
+                public void setByteStream(InputStream b) { }
+                public String getStringData() { return null; }
+                public void setStringData(String d) { }
+                public String getSystemId() { return systemId; }
+                public void setSystemId(String id) { systemId = id; }
+                public String getPublicId() { return null; }
+                public void setPublicId(String id) { }
+                public String getBaseURI() { return null; }
+                public void setBaseURI(String b) { }
+                public String getEncoding() { return null; }
+                public void setEncoding(String e) { }
+                public boolean getCertifiedText() { return false; }
+                public void setCertifiedText(boolean c) { }
+            };
+        }
+
         private static Schema load() {
             URL url = ConfigurationLoader.class.getResource("dataflow.xsd");
             if (url == null) {
@@ -666,6 +702,10 @@ public class ConfigurationLoader {
                 factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
                 factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
                 factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+                // dataflow.xsd includes dataflow-components.xsd. External access
+                // stays off: the include is served from the classpath, and only it.
+                factory.setResourceResolver((type, namespace, publicId, systemId, baseUri) ->
+                        systemId != null && systemId.endsWith(COMPONENTS_XSD) ? classpathSchema(COMPONENTS_XSD) : null);
                 return factory.newSchema(new StreamSource(in, url.toString()));
             } catch (IOException | SAXException e) {
                 logger.error("dataflow.xsd couldn't be loaded, so configs aren't checked against it: " + e);

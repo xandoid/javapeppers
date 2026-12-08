@@ -48,6 +48,11 @@ new `ComponentCatalog` command lists every component and its settings (see
   can use, as JSON for tools or Markdown for people: each one's class, the
   element it goes in, and its settings with type, default, choices and
   description. `--package` adds your own packages.
+- **Editor suggestions.** `dataflow.xsd` now includes a generated
+  `dataflow-components.xsd`, so an editor using the schema suggests the
+  built-in classes for each element and the settings they take, with their
+  descriptions. The suggestions accept anything; the loader still checks
+  each class's own settings. `ComponentCatalog --format xsd` regenerates it.
 - `DelimiterParser` has a no-argument constructor (comma-separated).
 - `FlowControlReader` and `FlowControlWriter` declare their settings, so
   configs using them are checked like the rest.
