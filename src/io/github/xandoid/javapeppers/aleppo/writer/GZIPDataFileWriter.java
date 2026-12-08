@@ -38,7 +38,8 @@ public class GZIPDataFileWriter extends SplitFileWriter {
                 logger.debug(AleppoMessages.getString("FileSourceReader.5")); //$NON-NLS-1$
 
             } catch (IOException ioe) {
-                logger.error(ioe.toString());
+                openFailed(file, ioe);
+                logger.error("Can't open " + file + ": " + getOpenFailure());
             }
         }
         initialized = retval;

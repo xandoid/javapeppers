@@ -79,6 +79,13 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **A file writer that couldn't open its file was run anyway,** and the run
+  failed on its first record with a NullPointerException. Now the config is
+  rejected when it loads, before any record is read, saying why:
+  `FileRecordWriter couldn't open its file: the folder out doesn't exist`
+  (also for SplitFileWriter and GZIPDataFileWriter). Writers keep the reason
+  (`DestinationWriter.getOpenFailure()`). SplitFileWriter no longer prints
+  each file's name to standard output.
 - **`ConfigurationLoader.initialize(name)` found configs only on the
   classpath,** so `ProcessLauncher examples/flow.xml` failed with "Unable to
   load file". It now reads a file on disk by that path if there is one, and

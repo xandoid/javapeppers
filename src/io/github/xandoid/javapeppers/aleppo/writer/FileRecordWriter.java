@@ -234,7 +234,8 @@ public class FileRecordWriter extends DestinationWriter {
                 written.add(file.getAbsoluteFile());
                 retval = true;
             } catch (IOException ioe) {
-                logger.error(ioe.toString());
+                openFailed(file, ioe);
+                logger.error("Can't open " + file + ": " + getOpenFailure());
             }
         }
         initialized = retval;

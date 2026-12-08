@@ -673,24 +673,27 @@ public class ConfigurationLoader {
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
-            ((FileRecordWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+            boolean opened = ((FileRecordWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
                     .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+            requireOpened(retval, nl.item(0), opened);
         } else if (name.equals("io.github.xandoid.javapeppers.aleppo.writer.SplitFileWriter")) { //$NON-NLS-1$
             retval = new SplitFileWriter();
             checkSettings(retval, nl.item(0)); // before it opens its file
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
-            ((SplitFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+            boolean opened = ((SplitFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
                     .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+            requireOpened(retval, nl.item(0), opened);
         } else if (name.equals("io.github.xandoid.javapeppers.aleppo.writer.GZIPDataFileWriter")) { //$NON-NLS-1$
             retval = new GZIPDataFileWriter();
             checkSettings(retval, nl.item(0)); // before it opens its file
             retval.setPmap(getAttributes(nl.item(0)));
             retval.setProperties(props);
 
-            ((GZIPDataFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
+            boolean opened = ((GZIPDataFileWriter) retval).initialize(getAttributeFromNode(nl.item(0), "file"), Boolean //$NON-NLS-1$
                     .parseBoolean(getAttributeFromNode(nl.item(0), "append"))); //$NON-NLS-1$
+            requireOpened(retval, nl.item(0), opened);
         } else {
             retval = instantiate(nl.item(0), DestinationWriter.class);
 
@@ -716,6 +719,18 @@ public class ConfigurationLoader {
      * @param nl The document section that specifies the builder
      * @return A RecordBuilder instance or null.
      */
+    /**
+     * Stops the load if a file writer couldn't open its file. It used to be
+     * run anyway, and failed on its first record with a NullPointerException.
+     */
+    private static void requireOpened(DestinationWriter writer, Node n, boolean opened) {
+        if (!opened) {
+            String why = writer.getOpenFailure();
+            throw new ConfigException(describe(n) + ": " + writer.getClass().getSimpleName()
+                    + " couldn't open its file" + (why == null ? "" : ": " + why));
+        }
+    }
+
     private RecordBuilder createBuilder(NodeList nl) {
         RecordBuilder retval = null;
         if (nl.getLength() == 0) {

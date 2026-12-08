@@ -50,6 +50,30 @@ public abstract class DestinationWriter implements Configurable {
 
     public abstract void activate();
 
+    /**
+     * @return why the writer couldn't open its output ("the folder out
+     * doesn't exist"), or null if it could, or hasn't tried
+     */
+    public String getOpenFailure() {
+        return openFailure;
+    }
+
+    /** Records why {@code file} couldn't be opened, in words a config's author can act on. */
+    protected void openFailed(java.io.File file, java.io.IOException e) {
+        java.io.File parent = file.getAbsoluteFile().getParentFile();
+        if (parent != null && !parent.exists()) {
+            openFailure = "the folder " + parent + " doesn't exist";
+        } else if (file.isDirectory()) {
+            openFailure = file + " is a folder, not a file";
+        } else if (parent != null && !parent.canWrite()) {
+            openFailure = "the folder " + parent + " can't be written to";
+        } else {
+            openFailure = file + ": " + e.getMessage();
+        }
+    }
+
+    private String openFailure;
+
 
     public void setProperties(Properties props) {
         this.props = props;

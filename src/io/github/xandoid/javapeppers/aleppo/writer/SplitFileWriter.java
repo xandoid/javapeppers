@@ -134,7 +134,8 @@ public class SplitFileWriter extends DestinationWriter {
                 }
                 retval = true;
             } catch (IOException ioe) {
-                logger.error(ioe.toString());
+                openFailed(file, ioe);
+                logger.error("Can't open " + file + ": " + getOpenFailure());
             }
         }
         initialized = retval;
@@ -198,7 +199,6 @@ public class SplitFileWriter extends DestinationWriter {
         try {
             for (int i = 0; i < splits; i++) {
                 String temp = myfilename + i + suffix;
-                System.out.println(temp);
                 if (myfilename.startsWith("file://")) { //$NON-NLS-1$
                     uri = new URI(temp);
                     f = new File(uri);

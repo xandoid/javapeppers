@@ -453,6 +453,38 @@ class ConfigurationErrorsTest {
         }
     }
 
+    // ---- writers that can't open their file ------------------------------------------
+
+    @Test
+    void aWriterWhoseFolderIsMissingStopsTheLoadAndSaysWhy() {
+        Path missing = dir.resolve("no-such-folder");
+
+        String errors = rejected(flow(reader, "", builder + fileWriter("file=\"" + missing.resolve("out.csv") + "\"")));
+
+        // It used to load, then fail on its first record with a NullPointerException.
+        assertMentions(errors, "<writer> at dataflow/connector/destination: FileRecordWriter couldn't open its file: "
+                + "the folder " + missing + " doesn't exist");
+    }
+
+    @Test
+    void splitAndGzipWritersSayWhyToo() {
+        Path missing = dir.resolve("no-such-folder");
+        for (String cls : List.of("SplitFileWriter", "GZIPDataFileWriter")) {
+            String writer = "<writer class=\"" + PKG + "writer." + cls + "\" file=\"" + missing.resolve("part") + "\" splits=\"2\"/>";
+
+            assertMentions(rejected(flow(reader, "", builder + writer)),
+                    cls + " couldn't open its file: the folder " + missing + " doesn't exist");
+        }
+    }
+
+    @Test
+    void aWriterWhoseFileIsAFolderSaysSo() throws Exception {
+        Path folder = Files.createDirectory(dir.resolve("out.csv"));
+
+        assertMentions(rejected(flow(reader, "", builder + fileWriter("file=\"" + folder + "\""))),
+                "FileRecordWriter couldn't open its file: " + folder + " is a folder, not a file");
+    }
+
     // ---- typed settings ---------------------------------------------------------------
 
     @Test
