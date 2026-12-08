@@ -1,7 +1,3 @@
-/**
- *
- */
-
 package io.github.xandoid.javapeppers.habanero.util.xml;
 
 import net.sf.saxon.Configuration;

@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.sambal.util;
 
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;

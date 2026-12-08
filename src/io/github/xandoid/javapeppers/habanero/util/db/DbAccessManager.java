@@ -1,7 +1,3 @@
-/**
- *
- */
-
 package io.github.xandoid.javapeppers.habanero.util.db;
 
 import io.github.xandoid.javapeppers.habanero.HabaneroMessages;

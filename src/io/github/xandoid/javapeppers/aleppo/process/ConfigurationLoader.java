@@ -1,5 +1,3 @@
-/* 
- */
 package io.github.xandoid.javapeppers.aleppo.process;
 
 import io.github.xandoid.javapeppers.habanero.util.misc.LegacyNames;

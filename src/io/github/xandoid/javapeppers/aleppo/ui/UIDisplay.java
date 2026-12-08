@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.ui;
 
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;

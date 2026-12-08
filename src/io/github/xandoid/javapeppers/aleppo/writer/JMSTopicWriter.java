@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.writer;
 
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
@@ -15,11 +12,6 @@ import javax.jms.*;
  */
 public class JMSTopicWriter extends DestinationWriter {
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.writer.DestinationWriter#close()
-     */
     @Override
     public boolean close() {
 
@@ -38,11 +30,6 @@ public class JMSTopicWriter extends DestinationWriter {
         return true;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.writer.DestinationWriter#reset()
-     */
     @Override
     public boolean reset() {
         close();
@@ -50,11 +37,6 @@ public class JMSTopicWriter extends DestinationWriter {
         return initialized;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.writer.DestinationWriter#write(java.lang.Object)
-     */
     @Override
     public boolean write(Object data) {
         boolean retval = true;

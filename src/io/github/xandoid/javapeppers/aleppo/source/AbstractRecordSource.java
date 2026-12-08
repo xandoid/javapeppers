@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.source;
 
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;

@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.habanero.util.xml;
 
 import io.github.xandoid.javapeppers.habanero.util.misc.UtlRunnable;

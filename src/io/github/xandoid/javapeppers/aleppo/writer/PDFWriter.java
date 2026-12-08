@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.writer;
 
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
@@ -37,7 +34,7 @@ public class PDFWriter extends DestinationWriter {
                 list2.add(new ListItem("Utilization summary"));
                 list.add(list2);
                 doc.add(list);
-                doc.add(new Chunk("\n\n\n\tTest document\n\t\t(created by com.javapeppers.aleppo.writer.PDFWriter)"));
+                doc.add(new Chunk("\n\n\n\tTest document\n\t\t(created by io.github.xandoid.javapeppers.aleppo.writer.PDFWriter)"));
                 doc.close();
             } catch (DocumentException e) {
                 logger.error(e.toString());

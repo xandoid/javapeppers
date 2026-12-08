@@ -1,15 +1,4 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.common;
-
-/**
- * Revision History
- * ----------------------------------------------------------------------------
- * date      author      Description
- * --------- ----------- -------------------------------------------------------
- * 03Dec2015 gfa			Added a getParameter convenience method.
- */
 
 import io.github.xandoid.javapeppers.habanero.util.event.ListenerList;
 import org.apache.logging.log4j.LogManager;
@@ -18,23 +7,20 @@ import java.util.Properties;
 import java.util.TreeMap;
 
 /**
- * The FlowNode is a abstract base class for any record processing node that is
- * executed by the com.javapeppers.aleppo framework.
- *
- * It's only real function is to be initialized with the parameter map which
- * contains node specific data that allows granular customization of the nodes
- * behavior.
- *
- *
- * It also stores a RecordCapsule object containing information such as
- * properties and dynamic data that is passing through the dataflow channel.
- *
- * A node can publish events (such as monitoring statistics) to the
- * FlowEventListeners added to it; see {@link #fireFlowEvent(Object)}.
- *
- * @author gfa
- *
- *
+ * The base class of the components a dataflow is built from: connectors,
+ * readers, parsers, process steps (filters, transforms, monitors, actions),
+ * builders and observers.
+ * <p>
+ * A node is set up from the attributes of its element in the config, which
+ * {@link #initialize(TreeMap)} puts in {@link #pmap} before calling
+ * {@link #doInitialization()}; {@link #getParameter(String)} reads one as text.
+ * The attributes it accepts are declared by {@link #settings()}, so the loader
+ * can reject a misspelled or missing one. The connector's properties file, if
+ * it has one, is shared through {@link #setProperties(Properties)}, and the
+ * record data a node works on through {@link #setProcessData(RecordCapsule)}.
+ * <p>
+ * A node can also publish events (monitoring statistics, for example) to the
+ * {@link FlowEventListener}s added to it; see {@link #fireFlowEvent(Object)}.
  */
 public abstract class FlowNode implements Configurable {
 

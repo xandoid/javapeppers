@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.reader;
 
 import io.github.xandoid.javapeppers.aleppo.common.Settings;

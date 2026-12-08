@@ -1,7 +1,3 @@
-/**
- *
- */
-
 package io.github.xandoid.javapeppers.aleppo.filter;
 
 import io.github.xandoid.javapeppers.aleppo.common.Settings;

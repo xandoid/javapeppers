@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.habanero.util.db;
 
 import java.sql.Connection;

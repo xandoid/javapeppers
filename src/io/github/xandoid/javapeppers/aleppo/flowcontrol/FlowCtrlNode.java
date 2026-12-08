@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.flowcontrol;
 
 import io.github.xandoid.javapeppers.aleppo.AleppoMessages;

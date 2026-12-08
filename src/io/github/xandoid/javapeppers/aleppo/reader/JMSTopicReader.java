@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.reader;
 
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
@@ -17,11 +14,6 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 public class JMSTopicReader extends SourceReader implements MessageListener {
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.reader.SourceReader#close()
-     */
     @Override
     public boolean close() {
         try {
@@ -39,11 +31,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
         return true;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.reader.SourceReader#reset()
-     */
     @Override
     public boolean reset() {
         close();
@@ -51,11 +38,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
         return initialized;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.reader.SourceReader#read()
-     */
     @Override
     public Object read() {
         // Blocks until a message is available. Messages are queued as they
@@ -68,11 +50,6 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see com.javapeppers.aleppo.common.FlowNode#doInitialization()
-     */
     @Override
     public boolean doInitialization() {
         boolean retval = false;
@@ -111,9 +88,7 @@ public class JMSTopicReader extends SourceReader implements MessageListener {
     private boolean initialized = false;
     private final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
 
-    /* (non-Javadoc)
-     * @see javax.jms.MessageListener#onMessage(javax.jms.Message)
-     */
+    @Override
     public void onMessage(Message arg0) {
         if (arg0 instanceof TextMessage) {
             TextMessage msg = (TextMessage) arg0;

@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.poblano.email;
 
 import io.github.xandoid.javapeppers.habanero.util.secrets.SecretResolver;

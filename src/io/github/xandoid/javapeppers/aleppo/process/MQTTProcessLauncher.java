@@ -1,6 +1,3 @@
-/**
- *
- */
 package io.github.xandoid.javapeppers.aleppo.process;
 
 import io.github.xandoid.javapeppers.aleppo.connector.ConnectorListener;
@@ -113,11 +110,7 @@ public class MQTTProcessLauncher extends MqttSubscriber implements ConnectorList
 
     private MQTTProcessLauncher bar = null;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see io.github.xandoid.javapeppers.mqttclient.MqttCallback#connectionLost(java.lang.Throwable)
-     */
+    @Override
     public void connectionLost(Throwable arg0) {
         // TODO Auto-generated method stub
 
