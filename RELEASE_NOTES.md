@@ -120,6 +120,12 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **`FixedFormatParser` lost a field cut short by the end of the line.**
+  When a line's trailing spaces had been stripped, its last field read as
+  null; it now gets the part that is there (a field starting past the end is
+  still null). A blank line now gives no record instead of a record of
+  nulls, for both layout parsers, and `FixedFormatParser` skips `dummy...`
+  fields as `DelimiterParser` does.
 - **A fixed-format parser with a line missing its start and length** was
   created anyway and threw `StringIndexOutOfBoundsException` on the first
   record. `ParserFactory` now refuses to create it, logging the file and

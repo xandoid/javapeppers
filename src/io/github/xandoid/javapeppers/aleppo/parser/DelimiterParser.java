@@ -1,6 +1,5 @@
 package io.github.xandoid.javapeppers.aleppo.parser;
 
-import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.AleppoMessages;
@@ -48,25 +47,15 @@ public class DelimiterParser extends LayoutRecordParser {
 
         logger.debug("Input record:" + input);
 
-        if (input instanceof String line && !line.isEmpty()) {
+        if (input instanceof String line && !line.isBlank()) {
             List<String> tokens = split(line, delimiter);
             logger.debug(AleppoMessages.getString("DelimiterParser.0") + tokens.size());
 
             retval = new RecordCapsule("record", "record");
             if (!fields.isEmpty()) {
                 for (FieldSpecification field : fields) {
-                    if (field.getName().startsWith("dummy")) {
-                        continue;
-                    }
                     // A line may have fewer values than the layout; the rest are null.
-                    String text = field.getField_num() < tokens.size() ? tokens.get(field.getField_num()) : null;
-                    DataCapsule dc = new DataCapsule(field.getName(), convert(field, text));
-                    retval.addDataCapsule(dc, field.isKey());
-                    dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, field.getType());
-                    dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, field.getLength());
-                    dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, field.getTypeName());
-                    dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_POSITION_KEY, field.getField_num() + 1);
-                    dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, field.isKey());
+                    addField(retval, field, field.getField_num() < tokens.size() ? tokens.get(field.getField_num()) : null);
                 }
             } else {
                 for (int i = 0; i < tokens.size(); i++) {

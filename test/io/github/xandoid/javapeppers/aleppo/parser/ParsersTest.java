@@ -358,6 +358,44 @@ class ParsersTest {
     }
 
     @Test
+    void aFieldCutShortByTheEndOfTheLineKeepsWhatIsThere() throws IOException {
+        Path fmt = format("ID,INTEGER,false,1,3\nNAME,VARCHAR,false,4,6\nCODE,VARCHAR,false,10,2\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString());
+
+        // The padding after "Ann" was stripped; NAME used to be null.
+        RecordCapsule rec = p.parseRecord("042Ann");
+
+        assertEquals("Ann", field(rec, "NAME"));
+        assertNull(field(rec, "CODE"), "a field starting after the end of the line");
+    }
+
+    @Test
+    void aBlankLineGivesNoRecord() throws IOException {
+        RecordParser fixed = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER,
+                format("ID,INTEGER,false,1,3\n").toString());
+        RecordParser delimited = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "|");
+
+        assertNull(fixed.parseRecord(""));
+        assertNull(fixed.parseRecord("   "));
+        assertNull(delimited.parseRecord("   "));
+    }
+
+    @Test
+    void fixedFormatDummyFieldsAreSkippedAndMetadataIsSet() throws IOException {
+        Path fmt = format("ID,INTEGER,true,1,3\ndummy1,VARCHAR,false,4,2\nNAME,VARCHAR,false,6,3\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString());
+
+        RecordCapsule rec = p.parseRecord("042xxAnn");
+
+        assertEquals(Map.of("ID", 42, "NAME", "Ann"), fields(rec));
+        assertEquals(Types.INTEGER, rec.getField("ID").getMetaData("type"));
+        assertEquals(3, rec.getField("NAME").getMetaData("length"));
+        assertEquals(3, rec.getField("NAME").getMetaData("position"));
+        assertEquals(true, rec.getField("ID").getMetaData("isKey"));
+        assertEquals("42", rec.getKeyString());
+    }
+
+    @Test
     void fixedFormatParserReadsAFieldEndingAtTheEndOfTheLine() throws IOException {
         Path fmt = format("ID,INTEGER,false,1,3\nNAME,VARCHAR,false,4,3\n");
         RecordParser p = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString());

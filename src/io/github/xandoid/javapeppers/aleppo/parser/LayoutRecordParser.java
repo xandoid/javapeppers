@@ -1,7 +1,10 @@
 package io.github.xandoid.javapeppers.aleppo.parser;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
+import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.FieldSpecification;
 import io.github.xandoid.javapeppers.aleppo.common.FlowNode;
+import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.habanero.util.db.DbUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -35,6 +38,29 @@ public abstract class LayoutRecordParser extends FlowNode implements RecordParse
     /** The layout's fields, in order; the list can't be changed. */
     public List<FieldSpecification> getFields() {
         return Collections.unmodifiableList(fields);
+    }
+
+    /**
+     * Adds a field's value to a record, with the field's metadata (type, type
+     * name, length, position and whether it is a key), unless the field is a
+     * dummy (its name starts with "dummy"), which is skipped.
+     *
+     * @param record The record being built.
+     * @param field  The field's specification.
+     * @param text   The field's text from the line, or null; converted with
+     *               {@link #convert(FieldSpecification, String)}.
+     */
+    protected void addField(RecordCapsule record, FieldSpecification field, String text) {
+        if (field.getName() != null && field.getName().startsWith("dummy")) {
+            return;
+        }
+        DataCapsule dc = new DataCapsule(field.getName(), convert(field, text));
+        dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, field.getType());
+        dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, field.getLength());
+        dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, field.getTypeName());
+        dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_POSITION_KEY, field.getField_num() + 1);
+        dc.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, field.isKey());
+        record.addDataCapsule(dc, field.isKey());
     }
 
     /**
