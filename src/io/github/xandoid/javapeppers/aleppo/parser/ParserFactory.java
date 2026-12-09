@@ -46,7 +46,7 @@ public class ParserFactory {
         logger.debug(AleppoMessages.getString("ParserFactory.1") + delimiter + " " + formatfile);
         DelimiterParser retval = new DelimiterParser(delimiter);
 
-        if (formatfile != null && !addFieldSpecifications(retval, formatfile)) {
+        if (formatfile != null && !addFieldSpecifications(retval, formatfile, false)) {
             return null;
         }
         return retval;
@@ -55,14 +55,22 @@ public class ParserFactory {
     private static FixedFormatParser createFixedFormatParser(String formatfile) {
         FixedFormatParser retval = new FixedFormatParser();
 
-        if (!addFieldSpecifications(retval, formatfile)) {
+        if (!addFieldSpecifications(retval, formatfile, true)) {
             return null;
         }
 
         return retval;
     }
 
-    private static boolean addFieldSpecifications(KeyedRecordParser p, String formatfile) {
+    /**
+     * Reads a format file's lines (name, type, is-key[, start, length]) into
+     * the parser's field and key specifications. For a fixed-format parser,
+     * every line must have a start and length of 1 or more.
+     *
+     * @return false, with the problem logged, if the file can't be read or a
+     * line is wrong; the parser shouldn't be used then.
+     */
+    private static boolean addFieldSpecifications(KeyedRecordParser p, String formatfile, boolean fixed) {
         boolean retval = true;
         if (formatfile != null) {
             BufferedReader brdr = null;
@@ -110,8 +118,22 @@ public class ParserFactory {
                     int start = -1;
                     int len = -1;
                     if (tokens.length == 5) {
-                        start = Integer.parseInt(tokens[3]);
-                        len = Integer.parseInt(tokens[4]);
+                        try {
+                            start = Integer.parseInt(tokens[3].trim());
+                            len = Integer.parseInt(tokens[4].trim());
+                        } catch (NumberFormatException e) {
+                            logger.error(formatfile + ", field " + name + ": the start and length must be whole numbers, not \""
+                                    + tokens[3].trim() + "\" and \"" + tokens[4].trim() + "\"");
+                            return false;
+                        }
+                    }
+                    if (fixed && (start < 1 || len < 1)) {
+                        // Without this, the parser failed on the first record
+                        // (a start and length of -1 made it cut at -2).
+                        logger.error(formatfile + ", field " + name
+                                + ": a fixed-format field needs a start and length of 1 or more"
+                                + " (name, type, is-key, start, length)");
+                        return false;
                     }
 
                     // Build the fields spec and add to the parser

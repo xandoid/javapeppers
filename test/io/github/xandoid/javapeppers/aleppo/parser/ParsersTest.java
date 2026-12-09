@@ -22,6 +22,7 @@ import static io.github.xandoid.javapeppers.aleppo.testsupport.Records.record;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -169,6 +170,43 @@ class ParsersTest {
         assertEquals(42, field(rec, "ID"));
         assertEquals("Ann", field(rec, "NAME"));
         assertEquals(new BigDecimal("12.50"), field(rec, "AMT"));
+    }
+
+    @Test
+    void aFixedFormatLineWithoutStartAndLengthIsRejected() throws IOException {
+        // It used to make a parser that threw StringIndexOutOfBoundsException on the first record.
+        Path fmt = format("ID,INTEGER,true,1,3\nNAME,VARCHAR,false\n");
+
+        assertNull(ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString()));
+    }
+
+    @Test
+    void aFixedFormatStartOrLengthBelowOneIsRejected() throws IOException {
+        assertNull(ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, format("ID,INTEGER,true,0,3\n").toString()));
+        assertNull(ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, format("ID,INTEGER,true,1,0\n").toString()));
+    }
+
+    @Test
+    void aStartOrLengthThatIsNotANumberIsRejected() throws IOException {
+        Path fmt = format("ID,INTEGER,true,one,3\n");
+
+        assertNull(ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString()));
+        assertNull(ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()}));
+    }
+
+    @Test
+    void spacesAroundStartAndLengthAreAllowed() throws IOException {
+        Path fmt = format("ID,INTEGER,false, 1, 3\nNAME,VARCHAR,false, 4 , 3\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString());
+
+        assertEquals("Ann", field(p.parseRecord("042Ann"), "NAME"));
+    }
+
+    @Test
+    void aDelimitedParserDoesNotNeedStartAndLength() throws IOException {
+        Path fmt = format("ID,INTEGER,true\nNAME,VARCHAR,false,4,6\n");
+
+        assertNotNull(ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()}));
     }
 
     @Test

@@ -102,6 +102,14 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **A fixed-format parser with a line missing its start and length** was
+  created anyway and threw `StringIndexOutOfBoundsException` on the first
+  record. `ParserFactory` now refuses to create it, logging the file and
+  field; a start or length that isn't a whole number (which used to throw
+  out of the factory) is reported the same way, for both parsers. Spaces
+  around the numbers are allowed. `FieldSpecification` keeps only its
+  `(start, length, type)` constructor; the unused ones and `isBinary` are
+  removed.
 - **SimpleRecordConcentrator never returned totals.** It set each sum on the
   record instead of the field, returned the last record read rather than its
   totals, and never started over for a new key. Each record it returns now

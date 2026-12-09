@@ -31,7 +31,7 @@ public class FixedFormatBuilder extends NullBuilder {
     private boolean buildFields(RecordCapsule r) {
         boolean retval = false;
         if (r != null && r.getFieldCount() > 0) {
-            int start = 0;
+            int start = 1;
             for (int i = 0; i < r.getFieldCount(); i++) {
                 DataCapsule dc = r.getField(i);
                 int length = 10;
@@ -42,7 +42,12 @@ public class FixedFormatBuilder extends NullBuilder {
                 if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY) != null) {
                     type = MiscUtil.getSQLType(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY).toString());
                 }
-                addField(new FieldSpecification(start, length, type, false));
+                FieldSpecification fs = new FieldSpecification(start, length, type);
+                fs.setName(dc.getName());
+                fs.setField_num(i);
+                addField(fs);
+                // (start used to stay 0 for every field.)
+                start += length;
             }
             retval = true;
         }
