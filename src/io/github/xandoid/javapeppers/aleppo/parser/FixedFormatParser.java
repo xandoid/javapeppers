@@ -8,14 +8,11 @@ import io.github.xandoid.javapeppers.aleppo.common.FieldSpecification;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import org.apache.logging.log4j.LogManager;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.sql.Types;
 
 /**
  * Parses fixed-width text: each line becomes a record, with each field cut from
- * its position and length and converted to its type, as the format file named
- * by the file setting gives them.
+ * its position and length, as the format file named by the file setting gives
+ * them, and converted to its type as {@link LayoutRecordParser#convert} says.
  */
 public class FixedFormatParser extends LayoutRecordParser {
 
@@ -24,39 +21,14 @@ public class FixedFormatParser extends LayoutRecordParser {
         if (input instanceof String) {
             r = new RecordCapsule("record", "record");
             for (FieldSpecification fs : fields) {
-                String temp = null;
                 logger.debug(fs.getStart_pos() + ":" + fs.getLength() + ":" + fs.getType());
-                // Parse the fixed length section of the record and trim any
-                // leading or trailing blanks.
-                Object data = null;
-                // >= so a field ending exactly at the end of the line is read too.
-                if (((String) input).length() >= fs.getStart_pos() - 1 + fs.getLength()) {
-                    temp = ((String) input).substring(fs.getStart_pos() - 1, fs.getStart_pos() - 1 + fs.getLength()).trim();
-                    if (temp.length() > 0) {
-                        switch (fs.getType()) {
-
-                            case Types.INTEGER:
-                                try {
-                                    data = parseInteger(temp);
-                                } catch (NumberFormatException nfe) {
-                                    if (temp.trim().equals(".")) {
-                                        logger.debug("Treating . as null entry");
-                                    } else {
-                                        logger.error(nfe.toString());
-                                    }
-                                }
-                                break;
-                            // Convert decimal values to float so that we
-                            //	can normalize the format.
-                            case Types.DECIMAL:
-                                // BigDecimal keeps every digit; Float kept only about 7.
-                                data = new BigDecimal(temp);
-                                break;
-                            default:
-                                data = temp;
-                        }
-                    }
-                }
+                String line = (String) input;
+                // A line too short for the field gives null.
+                // (>= so a field ending exactly at the end of the line is read too.)
+                String text = line.length() >= fs.getStart_pos() - 1 + fs.getLength()
+                        ? line.substring(fs.getStart_pos() - 1, fs.getStart_pos() - 1 + fs.getLength()).trim()
+                        : null;
+                Object data = convert(fs, text);
                 DataCapsule foo = new DataCapsule(fs.getName(), data);
                 foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, fs.getType());
                 foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, fs.getLength());
@@ -68,22 +40,6 @@ public class FixedFormatParser extends LayoutRecordParser {
 
         }
         return r;
-    }
-
-    /**
-     * Parses a whole number exactly: an Integer when it fits, otherwise a Long
-     * (or BigInteger). A fractional part is truncated, as before. (This used to
-     * go through Float, which lost digits above 16,777,216.)
-     */
-    private static Number parseInteger(String s) {
-        BigInteger value = new BigDecimal(s.trim()).toBigInteger();
-        if (value.bitLength() < 32) {
-            return value.intValue();
-        }
-        if (value.bitLength() < 64) {
-            return value.longValue();
-        }
-        return value;
     }
 
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("FixedFormatParser");

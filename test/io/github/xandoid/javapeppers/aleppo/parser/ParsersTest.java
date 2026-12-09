@@ -94,6 +94,125 @@ class ParsersTest {
     }
 
     @Test
+    void theDelimiterIsTakenAsWritten() {
+        RecordParser dot = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, ".");
+        RecordParser plus = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "+");
+        RecordParser multi = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "::");
+
+        // "." used to be a regular expression matching every character.
+        assertEquals(Map.of("FIELD1", "a", "FIELD2", "b", "FIELD3", "c"), fields(dot.parseRecord("a.b.c")));
+        assertEquals(2, plus.parseRecord("a+b").getFieldCount());
+        assertEquals(Map.of("FIELD1", "a", "FIELD2", "b:c"), fields(multi.parseRecord("a::b:c")));
+    }
+
+    @Test
+    void backslashEscapesInTheDelimiter() {
+        RecordParser tab = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "\\t");
+        RecordParser escapedPipe = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "\\|");
+        RecordParser realTab = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "\t");
+
+        assertEquals(2, tab.parseRecord("a\tb").getFieldCount());
+        assertEquals(2, escapedPipe.parseRecord("a|b").getFieldCount());
+        assertEquals(2, realTab.parseRecord("a\tb").getFieldCount());
+    }
+
+    @Test
+    void quotesWorkWithAnyDelimiter() {
+        RecordParser pipe = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "|");
+        RecordParser tab = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "\t");
+
+        assertEquals(Map.of("FIELD1", "a|b", "FIELD2", "c"), fields(pipe.parseRecord("\"a|b\"|c")));
+        assertEquals("x\ty", field(tab.parseRecord("\"x\ty\"\tz"), "FIELD1"));
+    }
+
+    @Test
+    void quoteEdgeCases() {
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, ",");
+
+        assertEquals("b, c", field(p.parseRecord("a,  \"b, c\"  ,d"), "FIELD2"), "blanks around a quoted value");
+        assertEquals(" padded ", field(p.parseRecord("\" padded \",x"), "FIELD1"), "a quoted value keeps its spaces");
+        assertEquals("5\" pipe", field(p.parseRecord("5\" pipe,x"), "FIELD1"), "a quote inside a value is kept");
+        assertEquals("open, rest", field(p.parseRecord("\"open, rest"), "FIELD1"), "an unclosed quote takes the rest");
+        assertNull(field(p.parseRecord("\"\",x"), "FIELD1"), "empty quotes are blank");
+        assertEquals(3, p.parseRecord("a,b,").getFieldCount(), "a trailing delimiter ends with an empty value");
+    }
+
+    @Test
+    void withoutALayoutValuesAreTrimmedAndBlankIsNull() {
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, "|");
+
+        RecordCapsule rec = p.parseRecord(" a | |c");
+
+        assertEquals("a", field(rec, "FIELD1"));
+        assertNull(field(rec, "FIELD2"));
+    }
+
+    @Test
+    void numbersWithSpacesAndBigNumbersAreRead() throws IOException {
+        Path fmt = format("A,INTEGER,false\nB,INTEGER,false\nC,DECIMAL,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{",", fmt.toString()});
+
+        // " 2" and 3000000000 used to be read as null.
+        RecordCapsule rec = p.parseRecord("3000000000, 2 , 1.5");
+
+        assertEquals(3000000000L, field(rec, "A"));
+        assertEquals(2, field(rec, "B"));
+        assertEquals(new BigDecimal("1.5"), field(rec, "C"));
+    }
+
+    @Test
+    void badValuesAreNullAndDoNotEndTheFlow() throws IOException {
+        Path fmt = format("A,INTEGER,false\nB,DECIMAL,false\nC,TIMESTAMP,false\nD,DATE,false\nE,BOOLEAN,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{",", fmt.toString()});
+
+        // A bad DECIMAL used to throw NumberFormatException out of parseRecord.
+        RecordCapsule rec = assertDoesNotThrow(() -> p.parseRecord("x,abc,yesterday,2026-13-45,maybe"));
+
+        for (String f : List.of("A", "B", "C", "D", "E")) {
+            assertNull(field(rec, f), f);
+        }
+    }
+
+    @Test
+    void moreTypesAreConverted() throws IOException {
+        Path fmt = format("A,DOUBLE,false\nB,NUMERIC,false\nC,DATE,false\nD,TIMESTAMP,false\nE,BOOLEAN,false\nF,SMALLINT,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{",", fmt.toString()});
+
+        RecordCapsule rec = p.parseRecord("2.5,10.25,2026-12-09,2026-12-09-10.30.00,TRUE,7");
+
+        assertEquals(2.5d, field(rec, "A"));
+        assertEquals(new BigDecimal("10.25"), field(rec, "B"));
+        assertEquals(java.sql.Date.valueOf("2026-12-09"), field(rec, "C"));
+        assertEquals(java.sql.Timestamp.valueOf("2026-12-09 10:30:00"), field(rec, "D"));
+        assertEquals(true, field(rec, "E"));
+        assertEquals(7, field(rec, "F"));
+    }
+
+    @Test
+    void aFractionInAnIntegerFieldIsDroppedAndTheFieldStaysInteger() throws IOException {
+        Path fmt = format("A,INTEGER,false\n");
+        LayoutRecordParser p = (LayoutRecordParser) ParserFactory.createParser(ParserFactory.DELIMITED_PARSER,
+                new String[]{",", fmt.toString()});
+
+        // ".5" used to switch the field to FLOAT for every later record.
+        assertEquals(0, field(p.parseRecord(".5"), "A"));
+        assertEquals(1, field(p.parseRecord("1.5"), "A"));
+        assertEquals(Types.INTEGER, p.getFields().get(0).getType());
+    }
+
+    @Test
+    void theFixedFormatParserConvertsTheSameTypes() throws IOException {
+        Path fmt = format("A,BIGINT,false,1,11\nB,TIMESTAMP,false,12,19\nC,INTEGER,false,31,1\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, fmt.toString());
+
+        RecordCapsule rec = p.parseRecord("123456789012026-12-09 10:30:00.");
+
+        assertEquals(12345678901L, field(rec, "A"));
+        assertEquals(java.sql.Timestamp.valueOf("2026-12-09 10:30:00"), field(rec, "B"));
+        assertNull(field(rec, "C"), "a lone . is null");
+    }
+
+    @Test
     void delimiterParserAppliesTheFormatFileLayout() throws IOException {
         Path fmt = format("ID,INTEGER,true\nNAME,VARCHAR,false\nSCORE,DECIMAL,false\n");
         RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()});
@@ -115,7 +234,7 @@ class ParsersTest {
         RecordCapsule rec = p.parseRecord("12345678901|2.5|12:30:00|x");
 
         assertEquals(Types.BIGINT, rec.getField("ID").getMetaData("type"));
-        assertEquals("12345678901", field(rec, "ID"), "BIGINT values stay text, as before");
+        assertEquals(12345678901L, field(rec, "ID"), "BIGINT values are numbers");
         assertEquals(2.5f, field(rec, "RATE"));
         assertEquals(java.sql.Time.valueOf("12:30:00"), field(rec, "AT"));
         assertEquals(Types.REAL, rec.getField("CODE").getMetaData("type"), "a number is a type code");

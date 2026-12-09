@@ -416,7 +416,7 @@ XMLDataSourceReader: the element name for each row, when rows are written as XML
 
     <xs:attributeGroup name="parserSettings">
         <xs:attribute name="delimiter" type="xs:string">
-            <xs:annotation><xs:documentation>DelimiterParser: the separator between values; with , values in CSV quotes are unquoted</xs:documentation></xs:annotation>
+            <xs:annotation><xs:documentation>DelimiterParser: the separator between values, as written (\t for a tab); values in double quotes may contain it (default ,)</xs:documentation></xs:annotation>
         </xs:attribute>
         <xs:attribute name="doTS" type="suggestFlag">
             <xs:annotation><xs:documentation>JSONParser: true to add a timestamp (true or false; default false)</xs:documentation></xs:annotation>

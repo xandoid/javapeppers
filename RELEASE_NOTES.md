@@ -99,10 +99,24 @@ new `ComponentCatalog` command lists every component and its settings (see
   `java.sql.JDBCType` name (`bigint`, `blob`, `long varchar`, ...), a few
   database names (`varchar2`, `number`, `datetime`) and plain type codes,
   and an unknown name is logged as a warning naming the file and field. The
-  old names map as before (`varchar` is still `CHAR`). Fields typed `float`,
-  `real` or `time`, which used to be read as text, are now read by
-  `DelimiterParser` as numbers and times (a bad number is read as null, with
-  a warning, as a bad integer already was); `time` accepts `hh:mm:ss`.
+  old names map as before (`varchar` is still `CHAR`).
+- **Both layout parsers convert values the same way.** `DelimiterParser` and
+  `FixedFormatParser` used to convert different sets of types, each in its
+  own way. Now, for both: integer types (including
+  `bigint`) become an Integer, Long or BigInteger; `float`/`real`, `double`,
+  `decimal`/`numeric`, `date`, `time`, `timestamp` and `boolean` are
+  converted; other types stay text. A value that doesn't fit its type is
+  null, with one warning per field, instead of being silently null (a bad
+  integer), ending the flow (a bad decimal) or printing a stack trace (a bad
+  timestamp). A fraction in an integer field is dropped; `.5` no longer
+  turns the field into a float for later records.
+- **`DelimiterParser`'s delimiter is taken as written,** not as a regular
+  expression (`.` used to match every character), with `\t` for a tab and a
+  backslash before any other character meaning that character (so `\|`
+  still works). Quoted values work with any delimiter, not only commas.
+  Unquoted values are trimmed and quoted ones keep their spaces, with or
+  without a format file (without one, values used to keep their spaces and a
+  blank value wasn't null).
 
 ### Fixes
 

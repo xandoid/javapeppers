@@ -293,7 +293,7 @@ Takes no settings.
 
 | Setting | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `delimiter` | text |  |  | the separator between values; with , values in CSV quotes are unquoted |
+| `delimiter` | text |  | `,` | the separator between values, as written (\t for a tab); values in double quotes may contain it |
 | `file` | file |  |  | a format file naming and typing the fields |
 
 ### FixedFormatParser
