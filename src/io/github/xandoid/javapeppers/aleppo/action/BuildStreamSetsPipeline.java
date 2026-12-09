@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.action;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.habanero.util.secrets.SecretResolver;
@@ -183,13 +184,13 @@ public class BuildStreamSetsPipeline extends RecordProcessor {
         for (int i = 0; i < cnt; i++) {
             sb.append(tok_delim);
             if (cast) {
-                if (f.getField(i).getMetaData("typeName").equals("RAW")) {
+                if (f.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).equals("RAW")) {
                     sb.append(" RAWTOHEX(\\\"" + f.getField(i).getName() + "\\\") as \\\"" + f.getField(i).getName() + "\\\"");
-                } else if (f.getField(i).getMetaData("typeName").toString().startsWith("TIMESTAMP")) {
+                } else if (f.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).toString().startsWith("TIMESTAMP")) {
                     sb.append(" cast(\\\"" + f.getField(i).getName() + "\\\" as VARCHAR(35)) as \\\"" + f.getField(i).getName() + "\\\"");
-                } else if (f.getField(i).getMetaData("typeName").equals("BLOB")) {
+                } else if (f.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).equals("BLOB")) {
                     sb.append("utl_raw.cast_to_varchar2(dbms_lob.substr(\\\"" + f.getField(i).getName() + "\\\" ,2000,0)) as \\\"" + f.getField(i).getName() + "\\\"");
-                } else if (f.getField(i).getMetaData("typeName").equals("CLOB")) {
+                } else if (f.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).equals("CLOB")) {
                     sb.append("utl_raw.cast_to_varchar2(dbms_lob.substr(\\\"" + f.getField(i).getName() + "\\\",2000,0)) as \\\"" + f.getField(i).getName() + "\\\"");
                 } else if (f.getField(i).getName().equals("RID")) {
                     sb.append(" cast(\\\"" + f.getField(i).getName() + "\\\" as VARCHAR(35)) as \\\"" + f.getField(i).getName() + "\\\"");

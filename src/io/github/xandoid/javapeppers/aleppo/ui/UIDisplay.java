@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.ui;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
 import io.github.xandoid.javapeppers.aleppo.common.RecordCapsule;
 import io.github.xandoid.javapeppers.aleppo.writer.UIRecordWriter;
@@ -46,8 +47,8 @@ public class UIDisplay extends UIRecordWriter implements ActionListener {
             // the actual name stored by the DataCapsule. Add this to
             // the entry panel. Keep track of the maximum string length
             JLabel temp = new JLabel();
-            if (dc.getMetaData("display_name") != null) {
-                temp.setText(dc.getMetaData("display_name").toString());
+            if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_DISPLAY_NAME_KEY) != null) {
+                temp.setText(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_DISPLAY_NAME_KEY).toString());
             } else {
                 temp.setText(dc.getName());
             }
@@ -56,8 +57,8 @@ public class UIDisplay extends UIRecordWriter implements ActionListener {
 
             datafields[i] = new JTextField();
             datafields[i].setEditable(false);
-            if (dc.getMetaData("length") != null) {
-                int foo = Integer.valueOf(dc.getMetaData("length").toString());
+            if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
+                int foo = Integer.valueOf(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString());
                 foo = Math.min(foo, 50);
                 datafields[i].setColumns(foo);
             } else {

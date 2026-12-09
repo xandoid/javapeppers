@@ -9,7 +9,7 @@ import java.util.TreeMap;
 /**
  * The base class of the components a dataflow is built from: connectors,
  * readers, parsers, process steps (filters, transforms, monitors, actions),
- * builders and observers.
+ * builders, writers and observers.
  * <p>
  * A node is set up from the attributes of its element in the config, which
  * {@link #initialize(TreeMap)} puts in {@link #pmap} before calling

@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.sambal.util;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
@@ -88,13 +89,13 @@ public class GridGeocodeGenerator extends RecordProcessor {
             double lat = pick(min_lat, max_lat, lat_incr);
             double lon = pick(min_long, max_long, long_incr);
             DataCapsule dclat = new DataCapsule(lat_tag, lat);
-            dclat.setMetaData("typeName", "REAL");
-            dclat.setMetaData("type", java.sql.Types.REAL);
-            dclat.setMetaData("length", 10);
+            dclat.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, "REAL");
+            dclat.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, java.sql.Types.REAL);
+            dclat.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, 10);
             DataCapsule dclong = new DataCapsule(long_tag, lon);
-            dclong.setMetaData("typeName", "REAL");
-            dclong.setMetaData("type", java.sql.Types.REAL);
-            dclong.setMetaData("length", 10);
+            dclong.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, "REAL");
+            dclong.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, java.sql.Types.REAL);
+            dclong.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, 10);
 
             // (These used to log each field with the other's offset.)
             logger.debug("added " + lat_tag + " with value:" + lat);

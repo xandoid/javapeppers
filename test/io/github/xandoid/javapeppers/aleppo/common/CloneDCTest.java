@@ -26,7 +26,7 @@ class CloneDCTest {
         assertFalse(copy instanceof RecordCapsule);
         assertEquals("NAME", copy.getName());
         assertEquals("Ann", copy.getData());
-        assertEquals("VARCHAR", copy.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY));
+        assertEquals("VARCHAR", copy.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY));
         assertEquals(20, copy.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY));
         assertEquals("Name", copy.getMetaData("display_name"));
     }
@@ -67,7 +67,7 @@ class CloneDCTest {
         assertEquals(2, copy.getFieldCount());
         assertEquals(42, copy.getField("ID").getData());
         assertEquals("Ann", copy.getField("NAME").getData());
-        assertEquals("VARCHAR", copy.getField("NAME").getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY));
+        assertEquals("VARCHAR", copy.getField("NAME").getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY));
         assertTrue(copy.isKey("ID"));
         assertFalse(copy.isKey("NAME"));
         assertEquals("42", copy.getKeyString());

@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.builder;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
@@ -35,11 +36,11 @@ public class FixedFormatBuilder extends NullBuilder {
                 DataCapsule dc = r.getField(i);
                 int length = 10;
                 int type = java.sql.Types.VARCHAR;
-                if (dc.getMetaData("length") != null) {
-                    length = Integer.parseInt(dc.getMetaData("length").toString());
+                if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
+                    length = Integer.parseInt(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString());
                 }
-                if (dc.getMetaData("type") != null) {
-                    type = MiscUtil.getSQLType(dc.getMetaData("type").toString());
+                if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY) != null) {
+                    type = MiscUtil.getSQLType(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY).toString());
                 }
                 addField(new FieldSpecification(start, length, type, false));
             }

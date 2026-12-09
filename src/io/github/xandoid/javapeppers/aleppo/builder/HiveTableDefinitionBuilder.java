@@ -115,9 +115,9 @@ public class HiveTableDefinitionBuilder extends NullBuilder {
                 if (dc != null) {
 
                     boolean isNullable = !fc.isKey(dc.getName());
-                    if (dc.getMetaData("typeName") != null && dc.getMetaData("length") != null) {
-                        sb.append(addColumn(dc.getName(), xlate(dc.getMetaData("typeName").toString(), dc.getMetaData("length").toString(), dc.getMetaData("scale").toString()),
-                                Integer.parseInt((dc.getMetaData("length").toString())), Integer.parseInt((dc.getMetaData("scale").toString())), isNullable));
+                    if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY) != null && dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
+                        sb.append(addColumn(dc.getName(), xlate(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).toString(), dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString(), dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SCALE_KEY).toString()),
+                                Integer.parseInt((dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString())), Integer.parseInt((dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SCALE_KEY).toString())), isNullable));
                     }
                 }
                 colnum++;

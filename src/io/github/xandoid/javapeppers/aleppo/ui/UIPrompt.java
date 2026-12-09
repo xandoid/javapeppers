@@ -34,10 +34,10 @@ public class UIPrompt extends UISourceReader implements ActionListener {
         entry_panel.add(new JLabel("Press OK to run"));
         entry_panel.add(new JLabel());
         for (int i = 0; i < fieldcount; i++) {
-            entry_panel.add(new JLabel((String) rc.getField(i).getMetaData("display_name")));
+            entry_panel.add(new JLabel((String) rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_DISPLAY_NAME_KEY)));
             datafields[i] = new JTextField();
-            if (rc.getField(i).getMetaData("length") != null) {
-                datafields[i].setColumns(Integer.parseInt(rc.getField(i).getMetaData("length").toString()));
+            if (rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
+                datafields[i].setColumns(Integer.parseInt(rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString()));
             } else {
                 datafields[i].setColumns(40);
             }
@@ -62,8 +62,8 @@ public class UIPrompt extends UISourceReader implements ActionListener {
             retval = new RecordCapsule(rc.getName(), null);
             for (int i = 0; i < rc.getFieldCount(); i++) {
                 DataCapsule dc = new DataCapsule(rc.getField(i).getName(), null);
-                if (rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY) != null) {
-                    String typeName = rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY).toString();
+                if (rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY) != null) {
+                    String typeName = rc.getField(i).getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).toString();
                     String value = datafields[i].getText().trim();
                     if (value.length() != 0) {
                         if (typeName.equalsIgnoreCase("INTEGER")) {

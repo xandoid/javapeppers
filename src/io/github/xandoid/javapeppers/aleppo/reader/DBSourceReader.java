@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.reader;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.habanero.util.secrets.SecretResolver;
@@ -253,10 +254,10 @@ public class DBSourceReader extends SourceReader {
 
     protected void addField(RecordCapsule rc, String name, int type, Object value) {
         DataCapsule d = new DataCapsule(name, value);
-        d.setMetaData("type", type);
-        d.setMetaData("typeName", typeNameTable.get(name));
-        d.setMetaData("length", typeSizeTable.get(name));
-        d.setMetaData("scale", typeScaleTable.get(name));
+        d.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, type);
+        d.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, typeNameTable.get(name));
+        d.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, typeSizeTable.get(name));
+        d.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SCALE_KEY, typeScaleTable.get(name));
         rc.addDataCapsule(d, false);
 
     }

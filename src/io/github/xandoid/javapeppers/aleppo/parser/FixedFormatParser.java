@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.parser;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
@@ -62,11 +63,11 @@ public class FixedFormatParser extends KeyedRecordParser {
                     }
                 }
                 DataCapsule foo = new DataCapsule(fs.getName(), data);
-                foo.setMetaData("type", fs.getType());
-                foo.setMetaData("length", fs.getLength());
-                foo.setMetaData("typeName", fs.getTypeName());
-                foo.setMetaData("position", fs.getField_num() + 1);
-                foo.setMetaData("isKey", fs.isKey());
+                foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, fs.getType());
+                foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, fs.getLength());
+                foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, fs.getTypeName());
+                foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_POSITION_KEY, fs.getField_num() + 1);
+                foo.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, fs.isKey());
                 r.addDataCapsule(foo, fs.isKey());
             }
 

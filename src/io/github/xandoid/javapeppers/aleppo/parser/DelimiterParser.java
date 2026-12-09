@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.parser;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.AleppoMessages;
@@ -113,12 +114,12 @@ public class DelimiterParser extends KeyedRecordParser {
 
                             retval.addDataCapsule(bar, field.isKey());
 
-                            bar.setMetaData("isKey", isKeyField(field.getField_num()));
-                            bar.setMetaData("type", field.getType());
-                            bar.setMetaData("length", field.getLength());
-                            bar.setMetaData("typeName", field.getTypeName());
-                            bar.setMetaData("position", field.getField_num() + 1);
-                            bar.setMetaData("isKey", field.isKey());
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, isKeyField(field.getField_num()));
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, field.getType());
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, field.getLength());
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, field.getTypeName());
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_POSITION_KEY, field.getField_num() + 1);
+                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, field.isKey());
 
                             logger.debug(field.getType());
                             logger.debug(field.getTypeName());

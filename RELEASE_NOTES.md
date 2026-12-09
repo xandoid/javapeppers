@@ -38,6 +38,14 @@ new `ComponentCatalog` command lists every component and its settings (see
   says when all have finished. The old name still compiles, deprecated, until
   3.0. A `MultiplexListener` now receives a `ConnectorMultiplexer`, so change
   the parameter type of `allConnectorsFinished` in your listeners.
+- **`AleppoConstants` metadata keys:** `ALEPPO_DC_MDATA_TYPE_KEY` held
+  `"typeName"`, not the `"type"` code, so it is now
+  `ALEPPO_DC_MDATA_TYPE_NAME_KEY`; the code is `ALEPPO_DC_MDATA_SQL_TYPE_KEY`.
+  `ALEPPO_DC_MDATA_PRECISION_KEY` is removed (nothing set `"precision"`; use
+  `ALEPPO_DC_MDATA_SCALE_KEY`), as are the unused `ALEPPO_DB_SCHEMA_DEFAULT`,
+  `ALEPPO_DB_TABLE_DEFAULT` and `ALEPPO_CONFIG_XX_TAG`. The key strings
+  themselves are unchanged, and `AleppoConstants` can no longer be
+  instantiated or extended.
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
 

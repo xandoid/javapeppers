@@ -71,9 +71,9 @@ public class DDLBuilder extends NullBuilder {
                 if (dc != null) {
 
                     boolean isNullable = !rc.isKey(dc.getName());
-                    if (dc.getMetaData("typeName") != null && dc.getMetaData("length") != null) {
-                        sb.append(addColumn(dc.getName(), dc.getMetaData("typeName").toString(),
-                                Integer.parseInt((dc.getMetaData("length").toString())), isNullable));
+                    if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY) != null && dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
+                        sb.append(addColumn(dc.getName(), dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY).toString(),
+                                Integer.parseInt((dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString())), isNullable));
                         // Count only columns actually written, so a skipped field
                         // can't leave a leading comma.
                         colnum++;

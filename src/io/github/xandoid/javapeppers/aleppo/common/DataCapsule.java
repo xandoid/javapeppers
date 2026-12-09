@@ -24,8 +24,9 @@ import java.util.Map.Entry;
  * <p>
  * The standard metadata keys are:
  * <p>
- * ALEPPO_DC_MDATA_TYPE_KEY ALEPPO_DC_MDATA_LENGTH_KEY
- * ALEPPO_DC_MDATA_PRECISION_KEY ALEPPO_DC_MDATA_PROPERTIES_KEY
+ * the ALEPPO_DC_MDATA_..._KEY constants in AleppoConstants: the SQL type
+ * code, type name, length, scale, whether the field is a key, its position,
+ * a display name and properties.
  * <p>
  * Objects stored by the DataCapsule can be any type of Object, even other
  * DataCapsules (although in that case, a RecordCapsule should be chosen). The
@@ -43,7 +44,7 @@ public class DataCapsule implements Serializable {
     public DataCapsule(String name, Object data, String type, int len) {
         setName(name);
         setData(data);
-        setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY, type);
+        setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, type);
         setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, len);
     }
 
@@ -160,7 +161,7 @@ public class DataCapsule implements Serializable {
         if (data == null) {
             isNull = true;
         } else {
-            setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_KEY, data.getClass().getCanonicalName());
+            setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, data.getClass().getCanonicalName());
             isNull = false;
         }
     }

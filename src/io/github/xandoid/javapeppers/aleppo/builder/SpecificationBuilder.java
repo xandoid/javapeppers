@@ -1,5 +1,6 @@
 package io.github.xandoid.javapeppers.aleppo.builder;
 
+import io.github.xandoid.javapeppers.aleppo.common.AleppoConstants;
 import static io.github.xandoid.javapeppers.aleppo.common.Settings.*;
 import io.github.xandoid.javapeppers.aleppo.common.Settings;
 import io.github.xandoid.javapeppers.aleppo.common.DataCapsule;
@@ -47,9 +48,9 @@ public class SpecificationBuilder extends NullBuilder {
                 if (dc == null) {
                     continue;
                 }
-                Object typeName = dc.getMetaData("typeName");
-                int len = dc.getMetaData("length") != null ? Integer.parseInt(dc.getMetaData("length").toString()) : 1;
-                boolean isKey = dc.getMetaData("isKey") != null && Boolean.parseBoolean(dc.getMetaData("isKey").toString());
+                Object typeName = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY);
+                int len = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null ? Integer.parseInt(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString()) : 1;
+                boolean isKey = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY) != null && Boolean.parseBoolean(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY).toString());
 
                 sb.append(dc.getName())
                         .append(delimiter).append(sqlTypeName(typeName))
