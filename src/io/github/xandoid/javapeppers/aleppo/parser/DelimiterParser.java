@@ -81,7 +81,12 @@ public class DelimiterParser extends KeyedRecordParser {
                                     break;
                                 case Types.FLOAT:
                                 case Types.REAL:
-                                    data = Float.valueOf(temp);
+                                    try {
+                                        data = Float.valueOf(temp);
+                                    } catch (NumberFormatException nfe) {
+                                        // Null, as for a bad integer, rather than ending the flow.
+                                        logger.warn("field " + field.getName() + ": \"" + temp + "\" is not a number");
+                                    }
                                     break;
                                 // Convert decimal values to float so that we
                                 // can normalize the format.
@@ -90,7 +95,10 @@ public class DelimiterParser extends KeyedRecordParser {
                                     data = new BigDecimal(temp.trim());
                                     break;
                                 case Types.TIME:
-                                    data = DbUtil.parseDB2TimeString(temp);
+                                    // hh:mm:ss, or the time of a DB2 timestamp (yyyy-mm-dd-hh.mm.ss).
+                                    data = temp.trim().matches("\\d{2}:\\d{2}:\\d{2}")
+                                            ? java.sql.Time.valueOf(temp.trim())
+                                            : DbUtil.parseDB2TimeString(temp);
                                     break;
                                 case Types.TIMESTAMP:
                                     data = DbUtil.parseTimestampString(temp);

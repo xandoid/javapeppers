@@ -81,6 +81,16 @@ new `ComponentCatalog` command lists every component and its settings (see
   did); it now means false.
 - `TemplateTransform`'s `append` and `SanitizeTransform`'s `type` now match in
   any case (`YES`, `Passport_Number`), as the type check does.
+- **Format files know every standard SQL type name.** A parser format file's
+  type (and `MiscUtil.getSQLType`) used to recognize 11 names and silently
+  treat anything else, typos included, as `OTHER`. It now knows every
+  `java.sql.JDBCType` name (`bigint`, `blob`, `long varchar`, ...), a few
+  database names (`varchar2`, `number`, `datetime`) and plain type codes,
+  and an unknown name is logged as a warning naming the file and field. The
+  old names map as before (`varchar` is still `CHAR`). Fields typed `float`,
+  `real` or `time`, which used to be read as text, are now read by
+  `DelimiterParser` as numbers and times (a bad number is read as null, with
+  a warning, as a bad integer already was); `time` accepts `hh:mm:ss`.
 
 ### Fixes
 

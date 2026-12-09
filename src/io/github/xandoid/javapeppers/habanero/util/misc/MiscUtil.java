@@ -280,36 +280,70 @@ public class MiscUtil {
     }
 
     /**
-     * Given a String representation of a data type such as character, integer,
-     * etc. this will return the java.sql.Types values for that. It is a
-     * convenience function that should be reasonably accurate.
+     * Returns the java.sql.Types value for a type name such as varchar,
+     * integer or timestamp, or {@link java.sql.Types#OTHER} if the name isn't
+     * recognized (see {@link #sqlType(String)}, which says which).
      *
-     * @param s The String specifying the type
-     * @return A java.sql.Types value such as java.sql.Types.CHAR
+     * @param s The type name, in any case.
+     * @return A java.sql.Types value such as java.sql.Types.CHAR.
      */
     public static int getSQLType(String s) {
-        int retval = java.sql.Types.OTHER;
-        if (s != null) {
-            if (s.equalsIgnoreCase("char") || s.equalsIgnoreCase("varchar")
-                    || s.equalsIgnoreCase("character")) {
-                retval = java.sql.Types.CHAR;
-            } else if (s.equalsIgnoreCase("int")
-                    || s.equalsIgnoreCase("smallint")
-                    || s.equalsIgnoreCase("integer")) {
-                retval = java.sql.Types.INTEGER;
-            } else if (s.equalsIgnoreCase("DATE")) {
-                retval = java.sql.Types.DATE;
-            } else if (s.equalsIgnoreCase("timestamp")) {
-                retval = java.sql.Types.TIMESTAMP;
-            } else if (s.equalsIgnoreCase("decimal")) {
-                retval = java.sql.Types.DECIMAL;
-            } else if (s.equalsIgnoreCase("double")) {
-                retval = java.sql.Types.DOUBLE;
+        return sqlType(s).orElse(java.sql.Types.OTHER);
+    }
+
+    /**
+     * Returns the java.sql.Types value for a type name, or nothing if the
+     * name isn't recognized. Recognized, in any case and with spaces or
+     * underscores between words:
+     * <ul>
+     * <li>every {@link java.sql.JDBCType} name (bigint, blob, numeric,
+     * timestamp with timezone, ...);</li>
+     * <li>these names, mapped as they always have been: char, varchar and
+     * character as CHAR; int, smallint and integer as INTEGER;</li>
+     * <li>common database names: varchar2 and nvarchar2 as CHAR, number as
+     * NUMERIC, datetime as TIMESTAMP;</li>
+     * <li>a whole number, taken as a type code as it is, since drivers report
+     * codes of their own that java.sql.Types doesn't list.</li>
+     * </ul>
+     *
+     * @param s The type name.
+     * @return The type, or empty if s is null, blank or not recognized.
+     */
+    public static OptionalInt sqlType(String s) {
+        if (s == null || s.isBlank()) {
+            return OptionalInt.empty();
+        }
+        String name = s.trim().toUpperCase(Locale.ROOT).replaceAll("[\\s_]+", "_");
+        Integer alias = SQL_TYPE_ALIASES.get(name);
+        if (alias != null) {
+            return OptionalInt.of(alias);
+        }
+        if (name.matches("-?\\d+")) {
+            try {
+                return OptionalInt.of(Integer.parseInt(name));
+            } catch (NumberFormatException e) {
+                return OptionalInt.empty();
             }
         }
-        return retval;
-
+        for (java.sql.JDBCType t : java.sql.JDBCType.values()) {
+            if (t.getName().equals(name) || t.getName().equals(name.replace("_", ""))) {
+                return OptionalInt.of(t.getVendorTypeNumber());
+            }
+        }
+        return OptionalInt.empty();
     }
+
+    /** Type names that aren't JDBCType names, or that map differently. */
+    private static final Map<String, Integer> SQL_TYPE_ALIASES = Map.of(
+            "CHAR", java.sql.Types.CHAR,
+            "VARCHAR", java.sql.Types.CHAR,
+            "CHARACTER", java.sql.Types.CHAR,
+            "VARCHAR2", java.sql.Types.CHAR,
+            "NVARCHAR2", java.sql.Types.CHAR,
+            "INT", java.sql.Types.INTEGER,
+            "SMALLINT", java.sql.Types.INTEGER,
+            "NUMBER", java.sql.Types.NUMERIC,
+            "DATETIME", java.sql.Types.TIMESTAMP);
 
     /**
      * Decodes a string encoded by encodeB64String: base64, twice (the first pass

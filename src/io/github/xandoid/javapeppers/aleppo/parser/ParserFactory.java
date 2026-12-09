@@ -98,6 +98,11 @@ public class ParserFactory {
                     String name = tokens[0].trim();
                     String strType = tokens[1].trim();
                     int type = MiscUtil.getSQLType(strType);
+                    if (MiscUtil.sqlType(strType).isEmpty()) {
+                        // Used to be silent, so a typo such as "intger" went unnoticed.
+                        logger.warn(formatfile + ", field " + name + ": unknown type \"" + strType
+                                + "\", treated as OTHER");
+                    }
                     boolean isKey = Boolean.parseBoolean(tokens[2]);
 
                     // If there are more tokens, then pull in the

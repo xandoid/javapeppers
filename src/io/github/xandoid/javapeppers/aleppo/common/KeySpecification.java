@@ -48,7 +48,9 @@ public class KeySpecification {
         return name;
     }
 
-    /** Sets the key's name; null or blank means the key has no name. */
+    /** Sets the key's name; null is allowed, blank strings will be
+     * converted to null.
+     */
     public void setName(String name) {
         this.name = clean(name);
     }

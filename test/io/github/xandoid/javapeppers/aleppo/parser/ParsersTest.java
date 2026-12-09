@@ -104,6 +104,39 @@ class ParsersTest {
     }
 
     @Test
+    void typesThatUsedToBeUnknownAreRecognized() throws IOException {
+        Path fmt = format("ID,BIGINT,true\nRATE,FLOAT,false\nAT,TIME,false\nCODE,7,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()});
+
+        RecordCapsule rec = p.parseRecord("12345678901|2.5|12:30:00|x");
+
+        assertEquals(Types.BIGINT, rec.getField("ID").getMetaData("type"));
+        assertEquals("12345678901", field(rec, "ID"), "BIGINT values stay text, as before");
+        assertEquals(2.5f, field(rec, "RATE"));
+        assertEquals(java.sql.Time.valueOf("12:30:00"), field(rec, "AT"));
+        assertEquals(Types.REAL, rec.getField("CODE").getMetaData("type"), "a number is a type code");
+    }
+
+    @Test
+    void aBadFloatIsReadAsNull() throws IOException {
+        Path fmt = format("RATE,FLOAT,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()});
+
+        assertNull(field(p.parseRecord("abc"), "RATE"));
+    }
+
+    @Test
+    void anUnknownTypeIsStillReadAsText() throws IOException {
+        Path fmt = format("ID,intger,false\n");
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()});
+
+        RecordCapsule rec = p.parseRecord("7");
+
+        assertEquals("7", field(rec, "ID"));
+        assertEquals(Types.OTHER, rec.getField("ID").getMetaData("type"));
+    }
+
+    @Test
     void dummyFieldsInTheLayoutAreSkipped() throws IOException {
         Path fmt = format("ID,INTEGER,false\ndummy1,VARCHAR,false\nNAME,VARCHAR,false\n");
         RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", fmt.toString()});

@@ -126,8 +126,39 @@ class MiscUtilTest {
         assertEquals(Types.INTEGER, MiscUtil.getSQLType("SMALLINT"));
         assertEquals(Types.DECIMAL, MiscUtil.getSQLType("Decimal"));
         assertEquals(Types.TIMESTAMP, MiscUtil.getSQLType("timestamp"));
-        assertEquals(Types.OTHER, MiscUtil.getSQLType("blob"));
+        assertEquals(Types.OTHER, MiscUtil.getSQLType("intger"));
         assertEquals(Types.OTHER, MiscUtil.getSQLType(null));
+    }
+
+    @Test
+    void sqlTypeKnowsEveryJdbcTypeName() {
+        for (java.sql.JDBCType t : java.sql.JDBCType.values()) {
+            if (!java.util.Set.of("CHAR", "VARCHAR", "SMALLINT").contains(t.getName())) {
+                assertEquals(t.getVendorTypeNumber(), MiscUtil.sqlType(t.getName().toLowerCase()).getAsInt(), t.getName());
+            }
+        }
+        assertEquals(Types.BLOB, MiscUtil.getSQLType("blob"));
+        assertEquals(Types.BIGINT, MiscUtil.getSQLType("BigInt"));
+        assertEquals(Types.LONGVARCHAR, MiscUtil.getSQLType("long varchar"));
+        assertEquals(Types.TIMESTAMP_WITH_TIMEZONE, MiscUtil.getSQLType("timestamp with timezone"));
+    }
+
+    @Test
+    void sqlTypeKnowsCommonDatabaseNamesAndCodes() {
+        assertEquals(Types.CHAR, MiscUtil.getSQLType("varchar2"));
+        assertEquals(Types.NUMERIC, MiscUtil.getSQLType("NUMBER"));
+        assertEquals(Types.TIMESTAMP, MiscUtil.getSQLType("datetime"));
+        assertEquals(Types.INTEGER, MiscUtil.getSQLType(" int "));
+        assertEquals(Types.REAL, MiscUtil.getSQLType("7"));
+        assertEquals(-101, MiscUtil.getSQLType("-101"));
+    }
+
+    @Test
+    void sqlTypeIsEmptyForUnknownNames() {
+        assertTrue(MiscUtil.sqlType("intger").isEmpty());
+        assertTrue(MiscUtil.sqlType("").isEmpty());
+        assertTrue(MiscUtil.sqlType(null).isEmpty());
+        assertTrue(MiscUtil.sqlType("99999999999").isEmpty());
     }
 
     @Test
