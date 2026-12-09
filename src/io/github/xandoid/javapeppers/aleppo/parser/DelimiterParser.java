@@ -20,7 +20,7 @@ import java.util.Objects;
  * are unquoted. A format file (the file setting) names and types the fields;
  * without one they are named FIELD1, FIELD2 and so on.
  */
-public class DelimiterParser extends KeyedRecordParser {
+public class DelimiterParser extends LayoutRecordParser {
 
     /** A parser for comma-separated values (as in a config, where its delimiter setting can change that). */
     public DelimiterParser() {
@@ -114,18 +114,11 @@ public class DelimiterParser extends KeyedRecordParser {
 
                             retval.addDataCapsule(bar, field.isKey());
 
-                            bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, isKeyField(field.getField_num()));
                             bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY, field.getType());
                             bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY, field.getLength());
                             bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY, field.getTypeName());
                             bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_POSITION_KEY, field.getField_num() + 1);
                             bar.setMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY, field.isKey());
-
-                            logger.debug(field.getType());
-                            logger.debug(field.getTypeName());
-                            logger.debug(field.getField_num());
-                            logger.debug(field.getLength());
-                            logger.debug(field.isKey());
                         }
 
                     }
@@ -138,7 +131,9 @@ public class DelimiterParser extends KeyedRecordParser {
                             token = null;
                         }
                         DataCapsule bar = new DataCapsule("FIELD" + fieldnum++, token);
-                        retval.addDataCapsule(bar, isKeyField(idx++));
+                        // Without a format file, no field is a key.
+                        retval.addDataCapsule(bar, false);
+                        idx++;
                     }
                 }
             }

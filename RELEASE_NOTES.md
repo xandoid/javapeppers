@@ -46,6 +46,10 @@ new `ComponentCatalog` command lists every component and its settings (see
   `ALEPPO_DB_TABLE_DEFAULT` and `ALEPPO_CONFIG_XX_TAG`. The key strings
   themselves are unchanged, and `AleppoConstants` can no longer be
   instantiated or extended.
+- **`KeyedRecordParser` is now `LayoutRecordParser`,** the base of the
+  parsers that take their layout from a format file. Its unused key list
+  (`addKeySpecification`, `isKeyField`) is removed: a field's `isKey()` was
+  already what decided the key. It gains `getFields()`.
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
 

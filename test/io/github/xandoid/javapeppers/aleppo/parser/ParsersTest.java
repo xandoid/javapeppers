@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Types;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -24,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -135,6 +138,32 @@ class ParsersTest {
 
         assertEquals("7", field(rec, "ID"));
         assertEquals(Types.OTHER, rec.getField("ID").getMetaData("type"));
+    }
+
+    @Test
+    void theLayoutComesFromTheFormatFile() throws IOException {
+        Path fmt = format("ID,INTEGER,true\nNAME,VARCHAR,false\n");
+        LayoutRecordParser p = (LayoutRecordParser) ParserFactory.createParser(ParserFactory.DELIMITED_PARSER,
+                new String[]{"|", fmt.toString()});
+
+        assertEquals(List.of("ID", "NAME"), p.getFields().stream().map(f -> f.getName()).toList());
+        assertTrue(p.getFields().get(0).isKey());
+        assertFalse(p.getFields().get(1).isKey());
+        assertThrows(UnsupportedOperationException.class, () -> p.getFields().clear());
+
+        RecordCapsule rec = p.parseRecord("7|Ann");
+        assertEquals(true, rec.getField("ID").getMetaData("isKey"));
+        assertEquals(false, rec.getField("NAME").getMetaData("isKey"));
+    }
+
+    @Test
+    void withoutAFormatFileNoFieldIsAKey() {
+        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, new String[]{"|", null});
+
+        RecordCapsule rec = p.parseRecord("7|Ann");
+
+        assertEquals("", rec.getKeyString());
+        assertFalse(rec.isKey("FIELD1"));
     }
 
     @Test

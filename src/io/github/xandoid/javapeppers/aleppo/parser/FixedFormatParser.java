@@ -17,12 +17,7 @@ import java.sql.Types;
  * its position and length and converted to its type, as the format file named
  * by the file setting gives them.
  */
-public class FixedFormatParser extends KeyedRecordParser {
-
-    public boolean addField(FieldSpecification field) {
-        fields.add(field);
-        return true;
-    }
+public class FixedFormatParser extends LayoutRecordParser {
 
     public RecordCapsule parseRecord(Object input) {
         RecordCapsule r = null;

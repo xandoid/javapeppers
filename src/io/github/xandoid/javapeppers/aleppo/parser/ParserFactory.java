@@ -2,7 +2,6 @@ package io.github.xandoid.javapeppers.aleppo.parser;
 
 import io.github.xandoid.javapeppers.aleppo.AleppoMessages;
 import io.github.xandoid.javapeppers.aleppo.common.FieldSpecification;
-import io.github.xandoid.javapeppers.aleppo.common.KeySpecification;
 import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
 
@@ -70,7 +69,7 @@ public class ParserFactory {
      * @return false, with the problem logged, if the file can't be read or a
      * line is wrong; the parser shouldn't be used then.
      */
-    private static boolean addFieldSpecifications(KeyedRecordParser p, String formatfile, boolean fixed) {
+    private static boolean addFieldSpecifications(LayoutRecordParser p, String formatfile, boolean fixed) {
         boolean retval = true;
         if (formatfile != null) {
             BufferedReader brdr = null;
@@ -144,10 +143,6 @@ public class ParserFactory {
                     fs.setField_num(item);
 
                     p.addField(fs);
-                    if (isKey) {
-                        KeySpecification ks = new KeySpecification(item, type);
-                        p.addKeySpecification(ks);
-                    }
 
                     // Debug message
                     logger.debug(name + ":" + type + ":" + isKey + ":" + start + ":"
