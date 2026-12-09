@@ -1,8 +1,15 @@
 package io.github.xandoid.javapeppers.aleppo.common;
 
+import java.util.Objects;
+
 /**
- * Simple container to hold the position and type of a key in
+ * Simple container to hold the position and SQL type for a key in
  * a record structure.
+ * <p>
+ * The name is optional: a key made with only a position and type has none.
+ * A blank name is stored as no name. Two keys are equal when their names,
+ * positions and types are equal. The fields can be changed, so don't change
+ * a key while it is in a hash-based set or map.
  *
  * @author gfa
  */
@@ -14,7 +21,7 @@ public class KeySpecification {
     }
 
     public KeySpecification(String name, int pos, int type) {
-        this.name = name;
+        this.name = clean(name);
         this.field_position = pos;
         this.field_type = type;
     }
@@ -41,8 +48,31 @@ public class KeySpecification {
         return name;
     }
 
+    /** Sets the key's name; null or blank means the key has no name. */
     public void setName(String name) {
-        this.name = name;
+        this.name = clean(name);
+    }
+
+    private static String clean(String name) {
+        return name == null || name.isBlank() ? null : name;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof KeySpecification k
+                && field_position == k.field_position
+                && field_type == k.field_type
+                && Objects.equals(name, k.name));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, field_position, field_type);
+    }
+
+    @Override
+    public String toString() {
+        return "KeySpecification[name=" + name + ", position=" + field_position + ", type=" + field_type + "]";
     }
 
     protected int field_position = 0;
