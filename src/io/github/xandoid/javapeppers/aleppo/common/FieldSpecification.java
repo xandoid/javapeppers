@@ -5,6 +5,11 @@ package io.github.xandoid.javapeppers.aleppo.common;
  * (for delimited records) or by start and length (for fixed-format records).
  * ParserFactory builds them from a format file, and the parsers and
  * FixedFormatBuilder use them.
+ * <p>
+ * The type is a {@link java.sql.Types} code. The library uses those codes as
+ * its general type system for fields from any source (text files, JSON,
+ * generated data and databases alike), so this doesn't tie a field to JDBC. A
+ * driver's own codes, outside java.sql.Types, are allowed.
  *
  * @author gfa
  */

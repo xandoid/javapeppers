@@ -4,10 +4,15 @@ import java.util.Objects;
 
 /**
  * Simple container to hold the position and SQL type for a key in
- * a record structure.
+ * a record structure. Keys are used for any record, not only database rows.
+ * <p>
+ * The type is a {@link java.sql.Types} code. The library uses those codes as
+ * its general type system for fields from any source (text files, JSON,
+ * generated data and databases alike), so this doesn't tie a key to JDBC. A
+ * driver's own codes, outside java.sql.Types, are allowed.
  * <p>
  * The name is optional: a key made with only a position and type has none.
- * A blank name is stored as no name. Two keys are equal when their names,
+ * A blank name is stored as null. Two keys are equal when their names,
  * positions and types are equal. The fields can be changed, so don't change
  * a key while it is in a hash-based set or map.
  *
