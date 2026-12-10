@@ -174,13 +174,44 @@ class BuildersTest {
     @Test
     void specificationBuilderTranslatesJavaTypesOfUntypedFields() {
         // Untyped fields carry their Java class name as typeName.
-        assertEquals("N,INTEGER,false,1,1\nAMT,DECIMAL,false,2,1\nS,CHARACTER,false,3,1\n",
+        assertEquals("N,INTEGER,false,1,10\nAMT,DECIMAL,false,11,10\nS,CHARACTER,false,21,10\n",
                 new SpecificationBuilder(",").buildRecord(record("N", 5, "AMT", new java.math.BigDecimal("1.5"), "S", "x")));
     }
 
     @Test
+    void aDelimitedRecordWithoutLengthsRoundTripsThroughFixedFormat(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        // A delimited parser records a length of -1 for fields without positions.
+        java.nio.file.Path layout = java.nio.file.Files.writeString(dir.resolve("in.txt"), "ID,INTEGER,true\nNAME,VARCHAR,false\n");
+        RecordCapsule original = io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.delimited("|", layout.toString())
+                .parseRecord("7|Ann");
+        assertEquals(-1, original.getField("NAME").getMetaData("length"));
+
+        // The spec used to say -1 (rejected by the fixed-format parser), and the builder threw.
+        String spec = (String) new SpecificationBuilder(",").buildRecord(original);
+        assertEquals("ID,INTEGER,true,1,10\nNAME,VARCHAR,false,11,10\n", spec);
+        String line = assertDoesNotThrow(() -> (String) new FixedFormatBuilder("").buildRecord(original));
+        assertEquals("7         Ann       ", line);
+
+        RecordCapsule back = io.github.xandoid.javapeppers.aleppo.parser.ParserFactory
+                .fixedFormat(java.nio.file.Files.writeString(dir.resolve("out.txt"), spec).toString())
+                .parseRecord(line);
+        assertEquals(7, field(back, "ID"));
+        assertEquals("Ann", field(back, "NAME"));
+    }
+
+    @Test
+    void aLengthThatIsNotANumberUsesTheDefault() {
+        RecordCapsule rec = record("A", "x");
+        rec.getField("A").setMetaData("length", "wide");
+
+        assertEquals("A,CHARACTER,false,1,10\n", new SpecificationBuilder(",").buildRecord(rec));
+        assertEquals("x         ", new FixedFormatBuilder("").buildRecord(rec));
+    }
+
+    @Test
     void specificationBuilderDefaultsToCommas() {
-        assertEquals("A,CHARACTER,false,1,1\n", new SpecificationBuilder(null).buildRecord(record("A", "x")));
+        assertEquals("A,CHARACTER,false,1,10\n", new SpecificationBuilder(null).buildRecord(record("A", "x")));
     }
 
     @Test

@@ -31,7 +31,11 @@ public class SpecificationBuilder extends NullBuilder {
      * Start positions count from 1 and follow from the lengths, so the same
      * file drives a fixed-format parser (all five values) or a delimited one
      * (the first three). Type, length and is-key come from the field's
-     * typeName, length and isKey metadata (CHARACTER, 1 and false if absent).
+     * typeName, length and isKey metadata (CHARACTER and false if absent). A
+     * length that is missing, below 1 (a delimited parser records -1) or not a
+     * number is FixedFormatBuilder's default of 10, so the file matches what
+     * FixedFormatBuilder writes. (It used to be 1 if missing and was written
+     * as -1 if -1, which a fixed-format parser rejects.)
      * A field with no SQL type carries its Java class name as typeName (set
      * by DataCapsule), which is translated to the nearest SQL type.
      * (This used to write name, type, position, start, length, position,
@@ -49,7 +53,7 @@ public class SpecificationBuilder extends NullBuilder {
                     continue;
                 }
                 Object typeName = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_TYPE_NAME_KEY);
-                int len = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null ? Integer.parseInt(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString()) : 1;
+                int len = FixedFormatBuilder.lengthOf(dc);
                 boolean isKey = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY) != null && Boolean.parseBoolean(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_ISKEY_KEY).toString());
 
                 sb.append(dc.getName())

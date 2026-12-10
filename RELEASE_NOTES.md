@@ -124,6 +124,13 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **A record from a delimited parser couldn't be written as fixed format.**
+  `DelimiterParser` records a length of -1 for a field without a position;
+  `FixedFormatBuilder` threw on it, and `SpecificationBuilder` wrote the -1
+  into a format file the fixed-format parser rejects. Both now use one rule:
+  a length that is missing, below 1 or not a number is 10, so the spec
+  matches what `FixedFormatBuilder` writes. (`SpecificationBuilder` used 1
+  for a missing length.)
 - **A format file line with too few values moved every later field.** A
   line such as `NAME,VARCHAR` (no is-key) was skipped without a word, and
   each later field of a delimited record then read the next column's value.

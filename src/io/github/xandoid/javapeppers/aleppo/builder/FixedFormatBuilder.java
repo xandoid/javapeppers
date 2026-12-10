@@ -34,11 +34,8 @@ public class FixedFormatBuilder extends NullBuilder {
             int start = 1;
             for (int i = 0; i < r.getFieldCount(); i++) {
                 DataCapsule dc = r.getField(i);
-                int length = 10;
+                int length = lengthOf(dc);
                 int type = java.sql.Types.VARCHAR;
-                if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY) != null) {
-                    length = Integer.parseInt(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY).toString());
-                }
                 if (dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY) != null) {
                     type = MiscUtil.getSQLType(dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_SQL_TYPE_KEY).toString());
                 }
@@ -52,6 +49,31 @@ public class FixedFormatBuilder extends NullBuilder {
             retval = true;
         }
         return retval;
+    }
+
+    /** The width a field is given when its length isn't known. */
+    public static final int DEFAULT_LENGTH = 10;
+
+    /**
+     * A field's width: its length metadata if that is a whole number of 1 or
+     * more, otherwise {@link #DEFAULT_LENGTH}. (A delimited parser records -1
+     * for a field without a length, which used to make this builder throw.)
+     * SpecificationBuilder uses the same rule, so its format file describes
+     * what this builder writes.
+     */
+    static int lengthOf(DataCapsule dc) {
+        Object length = dc.getMetaData(AleppoConstants.ALEPPO_DC_MDATA_LENGTH_KEY);
+        if (length != null) {
+            try {
+                int n = Integer.parseInt(length.toString().trim());
+                if (n >= 1) {
+                    return n;
+                }
+            } catch (NumberFormatException e) {
+                // Not a number: use the default.
+            }
+        }
+        return DEFAULT_LENGTH;
     }
 
     public Object buildRecord(RecordCapsule r) {
