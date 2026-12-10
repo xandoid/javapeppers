@@ -58,7 +58,7 @@ public class ConfigurationLoader {
         ArrayList<RecordConnector> retval = new ArrayList<>();
         if (configString == null || configString.trim().length() == 0) {
             retval = null;
-            logger.error(AleppoMessages.getString(AleppoMessages.getString("ConfigurationLoader.11")));
+            logger.error(AleppoMessages.getString("ConfigurationLoader.11"));
         } else {
             try {
                 DocumentBuilder dbldr = SafeXmlParsers.newDocumentBuilder();
@@ -469,18 +469,11 @@ public class ConfigurationLoader {
                 checkSettings(new io.github.xandoid.javapeppers.aleppo.parser.DelimiterParser(","), nl.item(0));
             }
             if (name.equals("io.github.xandoid.javapeppers.aleppo.parser.FixedFormatParser")) {
-                retval = ParserFactory.createParser(ParserFactory.FIXED_FORMAT_PARSER, getAttributeFromNode(nl.item(0), "file"));
+                retval = ParserFactory.fixedFormat(getAttributeFromNode(nl.item(0), "file"));
             } else if (name.equals("io.github.xandoid.javapeppers.aleppo.parser.DelimiterParser")) {
-                String filename = getAttributeFromNode(nl.item(0), "file");
-                String delimiter = getAttributeFromNode(nl.item(0), "delimiter");
-
-                if (filename == null || filename.length() == 0) {
-                    logger.debug(AleppoMessages.getString("ConfigurationLoader.20"));
-                    retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, delimiter);
-                } else {
-                    String[] args = {delimiter, filename};
-                    retval = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER, args);
-                }
+                // Without a file setting, the fields are named FIELD1, FIELD2, ...
+                retval = ParserFactory.delimited(getAttributeFromNode(nl.item(0), "delimiter"),
+                        getAttributeFromNode(nl.item(0), "file"));
             } else if (name.equals("io.github.xandoid.javapeppers.aleppo.parser.NullRecordParser")) {
                 retval = new NullRecordParser();
                 checkSettings(retval, nl.item(0));

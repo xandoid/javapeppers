@@ -192,8 +192,7 @@ class BuildersTest {
         String line = (String) new FixedFormatBuilder("").buildRecord(original);
 
         io.github.xandoid.javapeppers.aleppo.parser.RecordParser parser =
-                io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.createParser(
-                        io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.FIXED_FORMAT_PARSER, spec.toString());
+                io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.fixedFormat(spec.toString());
         RecordCapsule back = parser.parseRecord(line);
 
         assertEquals(1, field(back, "ID"));
@@ -209,8 +208,7 @@ class BuildersTest {
                 (String) new SpecificationBuilder(",").buildRecord(typedRecord()));
 
         io.github.xandoid.javapeppers.aleppo.parser.RecordParser parser =
-                io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.createParser(
-                        io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.DELIMITED_PARSER, new String[]{"|", spec.toString()});
+                io.github.xandoid.javapeppers.aleppo.parser.ParserFactory.delimited("|", spec.toString());
         RecordCapsule back = parser.parseRecord("1|Ann|12.50");
 
         assertEquals(1, field(back, "ID"));

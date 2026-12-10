@@ -1,182 +1,164 @@
 package io.github.xandoid.javapeppers.aleppo.parser;
 
-import io.github.xandoid.javapeppers.aleppo.AleppoMessages;
 import io.github.xandoid.javapeppers.aleppo.common.FieldSpecification;
 import io.github.xandoid.javapeppers.habanero.util.misc.MiscUtil;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-import java.io.*;
-import java.util.ArrayList;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
- * Creates fixed-format and delimited parsers, reading their format files: one
- * line per field, giving its name, type, whether it is a key, and (for fixed
- * format) its start and length.
+ * Creates delimited and fixed-format parsers, reading their format files.
+ * <p>
+ * A format file has one line per field, in the order of the record's values:
+ * <pre>name, type, is-key[, start, length]</pre>
+ * The type is a SQL type name (see {@link MiscUtil#sqlType(String)}); is-key
+ * is true or false, in any case; start (counting from 1) and length are
+ * required for a fixed-format parser and ignored by a delimited one. Quotes
+ * are removed, and blank lines and lines starting with # are skipped.
+ * <p>
+ * A line that can't be read is an error naming the file and line, and no
+ * parser is made: the methods return null, with the problem logged.
  */
-public class ParserFactory {
+public final class ParserFactory {
 
-    public static RecordParser createParser(int type, Object args) {
-        RecordParser retval = null;
-
-        switch (type) {
-            case FIXED_FORMAT_PARSER:
-                if (args instanceof String) {
-                    retval = createFixedFormatParser((String) args);
-                }
-                break;
-            case DELIMITED_PARSER:
-                if (args instanceof String[] && ((String[]) args).length == 2) {
-                    retval = createDelimiterParser(((String[]) args)[0], ((String[]) args)[1]);
-                } else if (args instanceof String) {
-                    retval = createDelimiterParser((String) args, null);
-                }
-                break;
-            case XMLNODE_PARSER:
-                break;
-            default:
-                logger.error(AleppoMessages.getString("ParserFactory.0"));
-        }
-        return retval;
-    }
-
-
-    private static RecordParser createDelimiterParser(String delimiter, String formatfile) {
-
-        logger.debug(AleppoMessages.getString("ParserFactory.1") + delimiter + " " + formatfile);
-        DelimiterParser retval = new DelimiterParser(delimiter);
-
-        if (formatfile != null && !addFieldSpecifications(retval, formatfile, false)) {
-            return null;
-        }
-        return retval;
-    }
-
-    private static FixedFormatParser createFixedFormatParser(String formatfile) {
-        FixedFormatParser retval = new FixedFormatParser();
-
-        if (!addFieldSpecifications(retval, formatfile, true)) {
-            return null;
-        }
-
-        return retval;
+    private ParserFactory() {
     }
 
     /**
-     * Reads a format file's lines (name, type, is-key[, start, length]) into
-     * the parser's field and key specifications. For a fixed-format parser,
-     * every line must have a start and length of 1 or more.
+     * A delimited parser.
      *
+     * @param delimiter  The separator between values (see {@link DelimiterParser});
+     *                   null or empty means a comma.
+     * @param formatFile The format file naming, typing and keying the fields,
+     *                   or null or blank for none (fields FIELD1, FIELD2, ...).
+     * @return The parser, or null if the format file can't be read or is wrong.
+     */
+    public static DelimiterParser delimited(String delimiter, String formatFile) {
+        DelimiterParser parser = new DelimiterParser(delimiter);
+        if (formatFile == null || formatFile.isBlank()) {
+            return parser;
+        }
+        return readFormatFile(parser, formatFile.trim(), false) ? parser : null;
+    }
+
+    /**
+     * A fixed-format parser.
+     *
+     * @param formatFile The format file giving each field's name, type, is-key,
+     *                   start and length.
+     * @return The parser, or null if the format file is missing, can't be
+     * read or is wrong.
+     */
+    public static FixedFormatParser fixedFormat(String formatFile) {
+        if (formatFile == null || formatFile.isBlank()) {
+            logger.error("A fixed-format parser needs a format file (its file setting)");
+            return null;
+        }
+        FixedFormatParser parser = new FixedFormatParser();
+        return readFormatFile(parser, formatFile.trim(), true) ? parser : null;
+    }
+
+    /**
+     * Reads a format file's lines into the parser's fields.
+     *
+     * @param fixed true for a fixed-format parser, whose every field needs a
+     *              start and length of 1 or more.
      * @return false, with the problem logged, if the file can't be read or a
      * line is wrong; the parser shouldn't be used then.
      */
-    private static boolean addFieldSpecifications(LayoutRecordParser p, String formatfile, boolean fixed) {
-        boolean retval = true;
-        if (formatfile != null) {
-            BufferedReader brdr = null;
-            ArrayList<String[]> list = new ArrayList<>();
+    private static boolean readFormatFile(LayoutRecordParser parser, String formatFile, boolean fixed) {
+        List<String> lines;
+        try {
+            // Decoded leniently: a stray non-UTF-8 byte in a comment shouldn't stop the flow.
+            lines = new String(Files.readAllBytes(Path.of(formatFile)), StandardCharsets.UTF_8).lines().toList();
+        } catch (NoSuchFileException e) {
+            // (This used to call System.exit(1), ending the whole JVM.)
+            logger.error("Can't find the format file " + formatFile);
+            return false;
+        } catch (IOException e) {
+            logger.error("Can't read the format file " + formatFile + ": " + e);
+            return false;
+        }
 
-            try {
-
-                logger.debug(AleppoMessages.getString("ParserFactory.3") + formatfile);
-
-                brdr = new BufferedReader(new FileReader(new File(formatfile)));
-
-                // read all of the lines in the file and process
-                while (brdr.ready()) {
-                    String line = brdr.readLine();
-                    if (line != null && line.trim().length() > 0) {
-                        logger.debug(line);
-                        // remove quotes that are coming from the format file
-                        // if any are present.
-                        line = line.replace('"', ' ').trim();
-                        String[] tokens = line.trim().split(",", -1);
-                        if (tokens != null && tokens.length > 2) {
-                            list.add(tokens);
-                        }
-                    }
-                }
-                logger.debug(AleppoMessages.getString("ParserFactory.5") + list.size()
-                        + AleppoMessages.getString("ParserFactory.6"));
-
-                for (int item = 0; item < list.size(); item++) {
-
-                    String[] tokens = list.get(item);
-                    // Pull in the basic fields, name, type and isKey
-                    String name = tokens[0].trim();
-                    String strType = tokens[1].trim();
-                    int type = MiscUtil.getSQLType(strType);
-                    if (MiscUtil.sqlType(strType).isEmpty()) {
-                        // Used to be silent, so a typo such as "intger" went unnoticed.
-                        logger.warn(formatfile + ", field " + name + ": unknown type \"" + strType
-                                + "\", treated as OTHER");
-                    }
-                    boolean isKey = Boolean.parseBoolean(tokens[2]);
-
-                    // If there are more tokens, then pull in the
-                    // starting position and length for fixed format things.
-                    int start = -1;
-                    int len = -1;
-                    if (tokens.length == 5) {
-                        try {
-                            start = Integer.parseInt(tokens[3].trim());
-                            len = Integer.parseInt(tokens[4].trim());
-                        } catch (NumberFormatException e) {
-                            logger.error(formatfile + ", field " + name + ": the start and length must be whole numbers, not \""
-                                    + tokens[3].trim() + "\" and \"" + tokens[4].trim() + "\"");
-                            return false;
-                        }
-                    }
-                    if (fixed && (start < 1 || len < 1)) {
-                        // Without this, the parser failed on the first record
-                        // (a start and length of -1 made it cut at -2).
-                        logger.error(formatfile + ", field " + name
-                                + ": a fixed-format field needs a start and length of 1 or more"
-                                + " (name, type, is-key, start, length)");
-                        return false;
-                    }
-
-                    // Build the fields spec and add to the parser
-                    FieldSpecification fs = new FieldSpecification(start, len, type);
-                    fs.setKey(isKey);
-                    fs.setName(name);
-                    fs.setTypeName(strType);
-                    fs.setField_num(item);
-
-                    p.addField(fs);
-
-                    // Debug message
-                    logger.debug(name + ":" + type + ":" + isKey + ":" + start + ":"
-                            + len);
-                }
-
-            } catch (FileNotFoundException e) {
-                // Fail to create the parser. (This used to call System.exit(1),
-                // ending the whole JVM.)
-                logger.error(AleppoMessages.getString("ParserFactory.11") + " " + formatfile);
-                retval = false;
-            } catch (IOException e) {
-                logger.error(AleppoMessages.getString("ParserFactory.12")
-                        + e.toString());
-                retval = false;
-            } finally {
-                if (brdr != null) {
-                    try {
-                        brdr.close();
-                    } catch (IOException e) {
-                        logger.warn("Error closing " + formatfile + ": " + e);
-                    }
-                }
+        Set<String> names = new HashSet<>();
+        int fieldNum = 0;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).strip();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            String where = formatFile + ", line " + (i + 1);
+            String[] tokens = line.replace("\"", "").split(",", -1);
+            for (int t = 0; t < tokens.length; t++) {
+                tokens[t] = tokens[t].trim();
+            }
+            // Each line must be a field: a line that was skipped used to move
+            // every later field of a delimited record onto the next column.
+            if (tokens.length != 3 && tokens.length != 5) {
+                logger.error(where + ": expected 3 values (name, type, is-key) or 5 (name, type, is-key,"
+                        + " start, length), found " + tokens.length);
+                return false;
+            }
+            String name = tokens[0];
+            if (name.isEmpty()) {
+                logger.error(where + ": the field has no name");
+                return false;
+            }
+            if (!names.add(name) && !name.startsWith("dummy")) {
+                logger.warn(where + ": a second field named " + name
+                        + "; only the first can be found by name");
             }
 
+            String typeName = tokens[1];
+            if (MiscUtil.sqlType(typeName).isEmpty()) {
+                // Used to be silent, so a typo such as "intger" went unnoticed.
+                logger.warn(where + ", field " + name + ": unknown type \"" + typeName + "\", treated as OTHER");
+            }
+
+            String key = tokens[2];
+            if (!key.equalsIgnoreCase("true") && !key.equalsIgnoreCase("false")) {
+                // "yes", "Y" and "1" used to mean false, silently.
+                logger.error(where + ", field " + name + ": is-key must be true or false, not \"" + key + "\"");
+                return false;
+            }
+
+            int start = -1;
+            int length = -1;
+            if (tokens.length == 5) {
+                try {
+                    start = Integer.parseInt(tokens[3]);
+                    length = Integer.parseInt(tokens[4]);
+                } catch (NumberFormatException e) {
+                    logger.error(where + ", field " + name + ": the start and length must be whole numbers, not \""
+                            + tokens[3] + "\" and \"" + tokens[4] + "\"");
+                    return false;
+                }
+            }
+            if (fixed && (start < 1 || length < 1)) {
+                logger.error(where + ", field " + name
+                        + ": a fixed-format field needs a start and length of 1 or more"
+                        + " (name, type, is-key, start, length)");
+                return false;
+            }
+
+            FieldSpecification fs = new FieldSpecification(start, length, MiscUtil.getSQLType(typeName));
+            fs.setKey(Boolean.parseBoolean(key));
+            fs.setName(name);
+            fs.setTypeName(typeName);
+            fs.setField_num(fieldNum++);
+            parser.addField(fs);
         }
-        return retval;
+        logger.debug("Read " + fieldNum + " fields from " + formatFile);
+        return true;
     }
 
-    public static final int FIXED_FORMAT_PARSER = 1;
-    public static final int DELIMITED_PARSER = 2;
-    public static final int XMLNODE_PARSER = 3;
-    public static final int NULL_PARSER = 4;
-    public static final int JSON_PARSER = 5;
-
-    private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger("ParserFactory");
+    private static final Logger logger = LogManager.getLogger(ParserFactory.class);
 }

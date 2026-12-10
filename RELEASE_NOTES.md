@@ -50,6 +50,10 @@ new `ComponentCatalog` command lists every component and its settings (see
   parsers that take their layout from a format file. Its unused key list
   (`addKeySpecification`, `isKeyField`) is removed: a field's `isKey()` was
   already what decided the key. It gains `getFields()`.
+- **`ParserFactory.createParser(int, Object)` is replaced** by
+  `ParserFactory.delimited(delimiter, formatFile)` and
+  `ParserFactory.fixedFormat(formatFile)`, which return the parser's own
+  type. The `*_PARSER` constants are removed (three of them did nothing).
 - **Editor schema hint:** the path to `dataflow.xsd` in the repository
   changed; see the README for the new `xsi:noNamespaceSchemaLocation` value.
 
@@ -120,6 +124,13 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **A format file line with too few values moved every later field.** A
+  line such as `NAME,VARCHAR` (no is-key) was skipped without a word, and
+  each later field of a delimited record then read the next column's value.
+  It is now an error naming the file and line, as is a line with 4 or 6+
+  values, a field without a name, or an is-key other than true or false (in
+  any case; `yes` used to mean false). A second field with the same name is
+  a warning. Lines starting with `#` are comments.
 - **`FixedFormatParser` lost a field cut short by the end of the line.**
   When a line's trailing spaces had been stripped, its last field read as
   null; it now gets the part that is there (a field starting past the end is

@@ -11,8 +11,7 @@ public final class ParserFactoryExitProbe {
     }
 
     public static void main(String[] args) {
-        RecordParser p = ParserFactory.createParser(ParserFactory.DELIMITED_PARSER,
-                new String[]{",", "/no/such/dir/format.txt"});
+        RecordParser p = ParserFactory.delimited(",", "/no/such/dir/format.txt");
         System.out.println("returned " + (p == null ? "null" : p.getClass().getSimpleName()));
     }
 }
