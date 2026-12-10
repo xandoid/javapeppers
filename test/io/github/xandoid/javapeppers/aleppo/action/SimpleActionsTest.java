@@ -36,6 +36,32 @@ class SimpleActionsTest {
         assertTrue(System.nanoTime() - start >= 45_000_000L, "should have waited about 50 ms");
     }
 
+    @Test
+    void nullActionKeepsAnInterruptAndStopsWaiting() {
+        NullAction a = new NullAction();
+        a.initialize(params("delay", "60000"));
+        RecordCapsule rec = record("N", 1);
+
+        Thread.currentThread().interrupt();
+        try {
+            long start = System.nanoTime();
+            assertSame(rec, a.processRecord(rec));
+            assertTrue(System.nanoTime() - start < 5_000_000_000L, "shouldn't have waited the minute");
+            // The flag used to be cleared, so the flow couldn't see the request to stop.
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test
+    void nullActionTreatsABlankDelayAsNone() {
+        NullAction a = new NullAction();
+
+        assertTrue(assertDoesNotThrow(() -> a.initialize(params("delay", " "))));
+        assertSame(null, a.processRecord(null));
+    }
+
     // ---- AddTimestamp -------------------------------------------------------------
 
     @Test

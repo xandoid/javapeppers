@@ -124,6 +124,11 @@ new `ComponentCatalog` command lists every component and its settings (see
 
 ### Fixes
 
+- **`NullAction` swallowed interrupts.** Interrupted while waiting its
+  delay, it printed a stack trace and cleared the thread's interrupted flag,
+  so a flow asked to stop carried on. It now keeps the flag and passes the
+  record on. A blank `delay` now means none instead of failing when the flow
+  starts.
 - **A record from a delimited parser couldn't be written as fixed format.**
   `DelimiterParser` records a length of -1 for a field without a position;
   `FixedFormatBuilder` threw on it, and `SpecificationBuilder` wrote the -1
