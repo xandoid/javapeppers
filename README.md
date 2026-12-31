@@ -95,6 +95,12 @@ generated with `--format markdown --out docs/components.md`.
 Add `--package` to include your own components (they must be on the
 classpath).
 
+## Writing configs with Claude
+
+[`mcp/`](mcp/README.md) is an MCP server that lets Claude, or another
+assistant that speaks MCP, look up the components and check the configs it
+writes. It can't run them.
+
 ## Passwords and other secrets
 
 Settings in properties files and in dataflow configs can refer to secrets

@@ -29,13 +29,21 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
+      # install, not verify: the MCP server's build takes the library from
+      # the local Maven repository.
       - name: Build and run tests
-        run: mvn -B -ntp verify
+        run: mvn -B -ntp install
+
+      - name: Build and test the MCP server
+        run: mvn -B -ntp -f mcp/pom.xml verify
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: surefire-reports-jdk${{ matrix.java }}
-          path: target/surefire-reports/
+          path: |
+            target/surefire-reports/
+            mcp/target/surefire-reports/
+            mcp/target/failsafe-reports/
           retention-days: 14
